@@ -1,6 +1,6 @@
 [project]
 name = "hmlc"
-version = "0.0.0"
+version = "0.1.0"
 description = "Hierarchical multilabel text classification in Python with one API for training, prediction and evaluation."
 authors = [
     {name = "Julian Schelb", email = "julian.schelb@uni-konstanz.de"},
