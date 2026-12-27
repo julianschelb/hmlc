@@ -22,7 +22,17 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class CrossFit:
-    """Pooled held-out decisions, report and settings indexed by held position modulo two."""
+    """Pooled held-out decisions, report and settings indexed by held position modulo two.
+
+    Attributes:
+        predictions: The labels of every development document, decided with the settings of the
+            fold it was held out of. The scores are 1 for a label, so the threshold of 0.5 is
+            a placeholder.
+        report: The evaluation of these decisions. Its average precision ranks nothing and has
+            no meaning.
+        settings: The settings chosen for each of the two held-out folds; documents at even
+            positions form fold 0 and those at odd positions fold 1.
+    """
 
     predictions: Predictions
     report: Report
@@ -30,7 +40,23 @@ class CrossFit:
 
 
 def cross_fit(model: Classifier, dev: Any) -> CrossFit:
-    """Estimate a fixed GLiClass model on disjoint halves without retuning the caller."""
+    """Estimate a fixed GLiClass model on disjoint halves without retuning the caller.
+
+    The documents are split into two folds by position, without a seed. Each fold is decided
+    with the walk settings and the threshold tuned on the other fold, so no document is
+    evaluated with settings it helped to choose. The model itself keeps its settings.
+
+    Args:
+        model: A hierarchical, zero-shot or flat GLiClass model with fixed weights.
+        dev: At least two labelled development documents.
+
+    Returns:
+        The pooled decisions, their report and the settings of both folds.
+
+    Raises:
+        ConfigError: For another method.
+        CorpusError: For fewer than two documents, or documents of a test split.
+    """
     from hmlc.evaluation.evaluate import evaluate
 
     if model.info.name not in {"hierarchical-gliclass", "zero-shot-gliclass", "flat-gliclass"}:

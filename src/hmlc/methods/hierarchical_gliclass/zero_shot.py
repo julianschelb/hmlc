@@ -111,7 +111,6 @@ class ZeroShotGLiClass(GLiClassWalker):
     def _predict_rows(
         self, corpus: Corpus, *, top: int, trace: bool
     ) -> tuple[list[dict[str, float]], list[Decision]]:
-        c = self.config
         if self.threshold_tuned:
             t, k, norm = (
                 self.settings["expand_threshold"],
@@ -119,8 +118,7 @@ class ZeroShotGLiClass(GLiClassWalker):
                 self.settings["per_doc_norm"],
             )
         else:
-            grid = sorted(c.expand_thresholds)
-            t, k, norm = (0.1 if 0.1 in grid else grid[0]), max(c.max_children), False
+            (t, k), norm = self._untuned_walk(), False
         _, tree, labels = self._structures()
         decisions, _ = self._walk(labels, corpus.ids, corpus.texts, t, k)
         out = []

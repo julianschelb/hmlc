@@ -55,6 +55,9 @@ class Corpus(Sequence[Document]):
         taxonomy: The taxonomy to check the labels against. Without it, labels are checked when
             the corpus is used with a model.
         add_ancestors: Add missing ancestors to the labels instead of raising.
+        source_split: The split the documents come from, if known: ``"train"``, ``"dev"``,
+            ``"test"`` (set by ``load_dataset``) or ``"augmented"`` (set by ``augment``).
+            ``fit`` and ``tune`` use it to refuse test documents; subsets keep it.
 
     Raises:
         CorpusError: If two documents share an id.

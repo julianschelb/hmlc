@@ -10,10 +10,12 @@ level at a time, so passes of many documents share a batch.
 
 Tuning walks the development documents once with the loosest setting and records every decision;
 every setting of the grid is then evaluated exactly by replaying the walk on the recorded decisions
-(``replay``), since a stricter walk visits a subset of the same chunks. Prediction does the
-same: one loosest walk, decoded with the tuned setting, as ``hmc/methods/hgli/hgli.py`` does. With
-the bottom-up flow this matters: the flow sees the decisions of the deeper nodes the loose walk
-visited.
+(``replay``), since a stricter walk visits a subset of the same chunks. Prediction with a view or
+a decoder that reads those decisions does the same: one loosest walk, decoded with the tuned
+setting, as ``hmc/methods/hgli/hgli.py`` does. With the bottom-up flow this matters: the flow
+sees the decisions of the deeper nodes the loose walk visited. With the plain top-down products
+the tuned walk gives the same scores in fewer passes, so prediction then walks with the tuned
+setting directly.
 """
 
 from __future__ import annotations

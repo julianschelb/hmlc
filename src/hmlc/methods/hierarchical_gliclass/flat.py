@@ -90,6 +90,7 @@ class FlatGLiClass(HierarchicalGLiClass):
     presets = {"names": PRESETS["matched-names"], "rich": PRESETS["paper-full-v1"]}
     default_preset = "names"
     tunable: ClassVar[frozenset[str]] = frozenset({"per_doc_norm", "dev_max"})
+    accepts_partial_labels = False
 
     def __init__(self, taxonomy: Taxonomy, config: HGLiClassConfig | None = None, **kwargs: Any):
         kwargs.setdefault("sampler", flat_items)

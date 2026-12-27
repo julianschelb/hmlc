@@ -71,7 +71,10 @@ class WalkConfig(Config):
         if not (self.expand_thresholds and self.max_children and self.per_doc_norm):
             raise ConfigError(f"{name}: every tuning grid needs a value.")
         if any(not 0 <= t <= 1 for t in self.expand_thresholds) or min(self.max_children) < 1:
-            raise ConfigError("Use expansion thresholds in [0, 1] and positive child limits.")
+            raise ConfigError(
+                f"{name}: expand_thresholds must lie in [0, 1] and max_children must be at "
+                f"least 1, not {self.expand_thresholds} and {self.max_children}."
+            )
         if self.chunk_size < 1:
             raise ConfigError(f"{name}: chunk_size must be at least 1, not {self.chunk_size}.")
 
@@ -195,6 +198,15 @@ class GLiClassWalker(Classifier):
         scorer, tree, _ = self._structures()
         scorer.model.eval()
         return decide(scorer, tree, labels, keys, texts, t, k, walk_index=walk_index)
+
+    def _untuned_walk(self) -> tuple[float, int]:
+        """The expand threshold and the child limit of a walk before tuning.
+
+        The threshold is 0.1 if the grid offers it and the smallest value of the grid otherwise;
+        the child limit is the largest of its grid.
+        """
+        grid = sorted(self.config.expand_thresholds)
+        return (0.1 if 0.1 in grid else grid[0]), max(self.config.max_children)
 
     # ---------- Explanations ----------
 

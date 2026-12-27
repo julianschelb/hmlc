@@ -44,6 +44,7 @@ class _ClosingTextWrapper(io.TextIOWrapper):
         self._handle = handle
 
     def close(self) -> None:
+        """Close the text wrapper, then the file below it."""
         super().close()
         self._handle.close()
 

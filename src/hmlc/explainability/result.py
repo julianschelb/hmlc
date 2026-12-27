@@ -18,7 +18,14 @@ from hmlc.predictions import Prediction
 
 @dataclass(frozen=True)
 class Span:
-    """A half-open interval of the original text with a signed effect."""
+    """A half-open interval of the original text with a signed effect.
+
+    Attributes:
+        start: The first character of the span.
+        end: The character after its last.
+        effect: The estimated change of the local score that the span causes, in the units of
+            the evidence (``Evidence.units``). For a name match it is 1.
+    """
 
     start: int
     end: int
@@ -27,7 +34,25 @@ class Span:
 
 @dataclass(frozen=True)
 class Evidence:
-    """The target score and the cost and diagnostics of its estimation."""
+    """The target score and the cost and diagnostics of its estimation.
+
+    Attributes:
+        method: ``"decision"``, ``"sentence"``, ``"occlusion"``, ``"lime"`` or a custom name.
+        spans: The parts of the text with their effects, in reading order.
+        units: What an effect measures. The built-in methods measure the logit of the node in
+            one pass among its siblings, not the final score of the node.
+        passes: The model passes the estimate cost.
+        seed: The seed of the local fit, for ``"lime"``.
+        perturbations: The number of text variants scored.
+        r2: The weighted fit of the local linear model, for ``"lime"``.
+        stable: Whether the estimate can be trusted: ``False`` for a local fit of low rank or
+            without variance, and for a text without sentences.
+        counterfactual: Whether the walk never scored the node, so that the estimate forced a
+            decision the prediction did not make.
+        visible_end: The number of characters the model could read; spans end before it.
+        chunk: The siblings scored together with the node.
+        labels: Their label texts.
+    """
 
     method: str
     spans: tuple[Span, ...] = ()
@@ -49,7 +74,22 @@ Explainer = Callable[[str, str, Prediction], Evidence]
 
 @dataclass(frozen=True, repr=False)
 class Explanation:
-    """One exact decision with an optional estimate of the evidence for its local score."""
+    """One exact decision with an optional estimate of the evidence for its local score.
+
+    Attributes:
+        node: The node that is explained.
+        path: The names along its path.
+        status: ``"assigned"`` (its score reaches the threshold), ``"ancestor"`` (predicted only
+            because a descendant is) or ``"unselected"``.
+        labels: All predicted labels of the document.
+        score: The retained score of the node, as the threshold sees it; ``None`` if the
+            prediction did not retain the node.
+        threshold: The decision threshold of the prediction.
+        reason: The rule and the cause of the status, in words.
+        edges: The scored edges along the path of the node, from the top level down.
+        evidence: The matches of a name, or the estimated effects of parts of the text.
+        text: The document text, for rendering; it is not exported.
+    """
 
     node: str
     path: str

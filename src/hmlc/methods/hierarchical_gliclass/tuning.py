@@ -40,7 +40,12 @@ Rank = Callable[[float, dict[str, Any]], tuple[float, ...]]
 
 @dataclass(frozen=True)
 class Tuned:
-    """The best setting, with its threshold, and its development hF1."""
+    """The best setting, with its threshold, and its development hF1.
+
+    Attributes:
+        dev_hf1: The hF1 of the setting on the development documents, as a fraction.
+        setting: The setting, including ``per_doc_norm`` and ``threshold``.
+    """
 
     dev_hf1: float
     setting: dict[str, Any]

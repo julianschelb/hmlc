@@ -32,7 +32,12 @@ def preserve_random_state() -> Iterator[None]:
 
 @dataclass(frozen=True)
 class Restart:
-    """Save and restore all state at an optimiser boundary for a matching run."""
+    """Save and restore all state at an optimiser boundary for a matching run.
+
+    Attributes:
+        path: The checkpoint file.
+        identity: The digest of the run; a checkpoint of another run is refused.
+    """
 
     path: Path
     identity: str
@@ -69,10 +74,17 @@ class Restart:
         import torch
 
         if not self.path.is_file():
-            raise ConfigError("Missing checkpoint. Choose a completed update to resume.")
+            raise ConfigError(
+                f"Missing checkpoint: {self.path} does not exist, so there is no completed "
+                "update to resume from. Run without resume=True."
+            )
         state = torch.load(self.path, map_location="cpu", weights_only=True)
         if state.get("identity") != self.identity:
-            raise ConfigError("Checkpoint does not match the data or settings. Start a new run.")
+            raise ConfigError(
+                f"Checkpoint {self.path} does not match the data or settings of this run "
+                "(documents, order, settings, scorer or device). Start a new run with another "
+                "file."
+            )
         model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
         scheduler.load_state_dict(state["scheduler"])

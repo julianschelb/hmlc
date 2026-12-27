@@ -8,6 +8,16 @@ documents), and for trained methods ``_train``; ``_tune`` when it tunes more tha
 every method: converting and validating inputs, holding out a development set, tuning the
 threshold, building ``Predictions``, warning about untuned thresholds and about nodes a model
 cannot score, and the saved model folder (``hmlc.methods.persistence``).
+
+The life of a model, in the order of the sections of ``Classifier``:
+
+1. **Construction** resolves the config from a preset and keyword settings.
+2. **Training:** ``fit`` converts the inputs, holds out a development set if none is given,
+   trains (``_train``) and then calls ``tune``, which chooses the inference settings and the
+   threshold on the development set (``_tune``).
+3. **Prediction:** ``predict`` scores documents (``_score``) and attaches the threshold;
+   ``explain`` reads one decision from a prediction; ``evaluate`` compares with gold labels.
+4. **Persistence:** ``save`` writes a folder and ``load`` builds the model from it.
 """
 
 from __future__ import annotations
@@ -54,6 +64,12 @@ MIN_DOCS_FOR_SPLIT = 20
 class Classifier(ABC):
     """Base class of every method.
 
+    A subclass must implement ``_score`` (node scores for documents). A method that learns from
+    training documents also implements ``_train``. Optional hooks: ``_tune`` for inference
+    settings beyond the threshold, ``_state`` and ``_set_state`` for small state in
+    ``hmlc.json``, ``_save_state`` and ``_load_state`` for files such as weights, and
+    ``_evidence`` for local explanations. Everything else is the same for every method.
+
     Args:
         taxonomy: The taxonomy whose nodes the method assigns, or the path of a ``taxonomy.tsv``.
         config: A complete config of the method's config class.
@@ -67,6 +83,7 @@ class Classifier(ABC):
     Attributes:
         taxonomy: The taxonomy.
         config: The settings.
+        preset: The name of the preset the config came from; ``None`` for a config passed in.
         runtime: The device, precision, inference batch size and progress choice.
         threshold: The decision threshold: tuned on dev, or the method's default before tuning.
         threshold_tuned: Whether the threshold was tuned.
@@ -90,6 +107,8 @@ class Classifier(ABC):
     summary_fields: ClassVar[tuple[str, ...]] = ()
     uses_callbacks: ClassVar[bool] = False
     """Whether training calls the callbacks of ``fit`` (or passes them to the members)."""
+    accepts_partial_labels: ClassVar[bool] = False
+    """Whether training accepts documents labelled only down to an ``observed_depth``."""
 
     def __init__(
         self,
@@ -145,7 +164,7 @@ class Classifier(ABC):
         """Whether the method cannot predict before it is trained."""
         return self.info.requires_training
 
-    # ---------- The verbs ----------
+    # ---------- Training ----------
 
     def fit(self, train: Any = None, dev: Any = None, *, callbacks: Sequence[Any] = ()) -> Self:
         """Train on labelled documents and tune on development documents.
@@ -171,6 +190,32 @@ class Classifier(ABC):
             LabelError: Without training documents for a method that needs them.
             CorpusError: For inputs that cannot be read, or too few documents to hold out a
                 development set.
+
+        A model that was trained before continues from its current weights; build a new model
+        to train from the start. If training fails or is interrupted, the model refuses to
+        predict and to be saved, because its weights are then in an unknown state.
+        """
+        train_corpus, dev_corpus = self._fit_corpora(train, dev)
+        if callbacks and not self.uses_callbacks:
+            warnings.warn(
+                f"{type(self).__name__} trains without epochs and does not call the callbacks "
+                "of fit.",
+                HMLCWarning,
+                stacklevel=2,
+            )
+        if train_corpus is not None and self.trains:
+            self._run_training(train_corpus, dev_corpus, callbacks)
+        if train_corpus is not None:
+            self.label_counts = train_corpus.label_counts()
+        if dev_corpus is not None:
+            self.tune(dev_corpus)
+        return self
+
+    def _fit_corpora(self, train: Any, dev: Any) -> tuple[Corpus | None, Corpus | None]:
+        """The training and development documents of a fit, converted and checked.
+
+        Without ``dev``, a method that uses training documents holds some of them out, and a
+        zero-shot method tunes on the training documents.
         """
         name = type(self).__name__
         train_corpus = (
@@ -180,7 +225,7 @@ class Classifier(ABC):
         )
         if (
             train_corpus is not None
-            and (self.info.name != "hierarchical-gliclass" or dev is None)
+            and not (self.accepts_partial_labels and dev is not None)
             and any(getattr(doc, "observed_depth", None) is not None for doc in train_corpus)
         ):
             raise LabelError(
@@ -206,28 +251,37 @@ class Classifier(ABC):
             from hmlc.preprocessing import check_splits
 
             check_splits(train=train_corpus, dev=dev_corpus)
-        if callbacks and not self.uses_callbacks:
-            warnings.warn(
-                f"{name} trains without epochs and does not call the callbacks of fit.",
-                HMLCWarning,
-                stacklevel=2,
+        return train_corpus, dev_corpus
+
+    def _run_training(self, train: Corpus, dev: Corpus | None, callbacks: Sequence[Any]) -> None:
+        """Train and record the result; a fit that fails leaves the model marked as failed."""
+        self._generation = object()
+        self.history = []
+        try:
+            self._train(train, dev, callbacks)
+        except BaseException:
+            self._failed_fit = True
+            raise
+        self._failed_fit = False
+        self.trained_on = len(train)
+        self._known_nodes = frozenset(self.taxonomy.nodes)
+
+    def _hold_out(self, train: Corpus) -> tuple[Corpus, Corpus]:
+        """Split a development set off the training documents, with the config's seed."""
+        if len(train) < MIN_DOCS_FOR_SPLIT:
+            raise CorpusError(
+                f"{len(train)} training documents are too few to hold out a development set. "
+                "Pass dev=... with labelled documents."
             )
-        if train_corpus is not None and self.trains:
-            self._generation = object()
-            self.history = []
-            try:
-                self._train(train_corpus, dev_corpus, callbacks)
-            except BaseException:
-                self._failed_fit = True
-                raise
-            self._failed_fit = False
-            self.trained_on = len(train_corpus)
-            self._known_nodes = frozenset(self.taxonomy.nodes)
-        if train_corpus is not None:
-            self.label_counts = train_corpus.label_counts()
-        if dev_corpus is not None:
-            self.tune(dev_corpus)
-        return self
+        rest, dev = train.split(DEV_FRACTION, seed=self.config.seed, max_size=DEV_MAX)
+        logger.info(
+            "%s: no development set given; holding out %d of %d training documents (seed %d)",
+            type(self).__name__,
+            len(dev),
+            len(train),
+            self.config.seed,
+        )
+        return rest, dev
 
     def tune(self, dev: Any, **overrides: Any) -> Self:
         """Choose the inference settings and the decision threshold on development documents.
@@ -282,6 +336,8 @@ class Classifier(ABC):
         )
         return self
 
+    # ---------- Prediction ----------
+
     def predict(
         self,
         docs: Any,
@@ -291,6 +347,10 @@ class Classifier(ABC):
         trace: bool = False,
     ) -> Predictions:
         """Score documents and attach the threshold.
+
+        A prediction keeps the ``top`` best nodes of a document. A node that is missing from
+        its scores was not retained: it was never visited, scored 0 or fell below the cap. Only a
+        prediction made with ``trace=True`` records which nodes the method visited.
 
         Args:
             docs: The documents, in any accepted form.
@@ -316,18 +376,30 @@ class Classifier(ABC):
                 )
                 for doc, row, detail in zip(corpus, scores, details, strict=True)
             ]
+        # A method that rescales the scores of a document reports the scores before that step.
+        raw_scores = [dict(d.raw) if d.raw else None for d in details] or None
         return Predictions(
             corpus.ids,
             scores,
             taxonomy=self.taxonomy,
             threshold=cut,
             traces=traces,
-            raw=[dict(d.raw) if d.raw else None for d in details] or None,
+            raw=raw_scores,
         )
 
     def _predict_rows(
         self, corpus: Corpus, *, top: int, trace: bool
     ) -> tuple[list[dict[str, float]], list[Decision]]:
+        """The scores of every document and, if recorded, the details of each decision.
+
+        The default scores with ``_score`` and, for a trace, describes the decision rule in
+        words. A method overrides this to record more: the edges of a walk, the matches of a
+        name, or the scores before a per-document normalisation (``Decision.raw``).
+
+        Returns:
+            One score dict per document, and one ``Decision`` per document. The second list is
+            empty when nothing was recorded.
+        """
         scores = self._score(corpus, top=top)
         if not trace:
             return scores, []
@@ -354,6 +426,10 @@ class Classifier(ABC):
     ) -> Explanation:
         """Explain one decision, optionally reusing a prediction made with trace=True.
 
+        ``"decision"`` reads the recorded decision and costs no model call beyond the
+        prediction. The other methods estimate which parts of the text moved one local score,
+        with further model passes.
+
         Args:
             doc: One text or document.
             node: Node to inspect, even if the classifier did not assign it.
@@ -361,6 +437,15 @@ class Classifier(ABC):
             prediction: The traced prediction for the same document and model.
             seed: Seed for the local surrogate.
             perturbations: Number of combinations in its design.
+
+        Returns:
+            The status of the node, the reason and, for the other methods, the evidence.
+
+        Raises:
+            CorpusError: For more than one document.
+            UnknownNodeError: For a node that is not in the taxonomy.
+            ConfigError: For a method this classifier does not support, or a prediction that
+                does not belong to this model, document and threshold.
         """
         from hmlc.explainability import explain
 
@@ -386,8 +471,9 @@ class Classifier(ABC):
         raise ConfigError(f"{self.info.name} has no local evidence scorer. Use method='decision'.")
 
     def predict_scores(self, docs: Any, *, top: int = TOP_NODES) -> list[dict[str, float]]:
-        """The raw node scores of documents: one dict of node to score per document, best first.
+        """The node scores of documents as plain dicts: node to score per document, best first.
 
+        These are the scores the threshold applies to, after any per-document normalisation.
         This is the low-level interface for research code, such as fusing the scores of several
         methods; ``predict`` gives the rich result objects. Ties keep the order of the node ids,
         so the order is the same in every process.
@@ -458,7 +544,10 @@ class Classifier(ABC):
             ModelFolderError: If the folder holds other files.
         """
         if self._failed_fit:
-            raise NotFittedError("An interrupted fit cannot be saved. Restore a completed model.")
+            raise NotFittedError(
+                "A model whose last fit failed or was interrupted cannot be saved. Build a new "
+                "model and fit it, or load a completed model."
+            )
         return persistence.save(self, path)
 
     @classmethod
@@ -477,6 +566,18 @@ class Classifier(ABC):
 
         Called on ``Classifier`` itself (or through ``hmlc.load``), it loads any method. Large
         weights load from the folder on first use, so keep the folder while the model is in use.
+
+        Args:
+            path: The folder given to ``save``.
+            device: Where the model runs, as for the constructor.
+            precision: Its precision, as for the constructor.
+            inference_batch_size: Documents per batch when scoring, or ``"auto"``.
+            scorer: The custom decision model of a model that was saved with one.
+            encoder: The custom dense encoder of a model that was saved with one.
+            progress: Show progress bars.
+
+        Returns:
+            The model, with its threshold, tuned settings and training record.
 
         Raises:
             ModelFolderError: If the folder holds no saved model, or another method than this
@@ -499,7 +600,9 @@ class Classifier(ABC):
     def _check_trained(self) -> None:
         if self._failed_fit:
             raise NotFittedError(
-                "Training failed. Restore a completed model or resume from a checkpoint."
+                "The last fit of this model failed or was interrupted, so its weights are in an "
+                "unknown state. Build a new model and fit it, load a completed model, or resume "
+                "a hierarchical GLiClass from its checkpoint with resume=True."
             )
         if self.requires_training and self.trained_on is None:
             raise NotFittedError(
@@ -537,34 +640,23 @@ class Classifier(ABC):
                 stacklevel=4,
             )
 
-    def _hold_out(self, train: Corpus) -> tuple[Corpus, Corpus]:
-        if len(train) < MIN_DOCS_FOR_SPLIT:
-            raise CorpusError(
-                f"{len(train)} training documents are too few to hold out a development set. "
-                "Pass dev=... with labelled documents."
-            )
-        rest, dev = train.split(DEV_FRACTION, seed=self.config.seed, max_size=DEV_MAX)
-        logger.info(
-            "%s: no development set given; holding out %d of %d training documents (seed %d)",
-            type(self).__name__,
-            len(dev),
-            len(train),
-            self.config.seed,
-        )
-        return rest, dev
-
     def __repr__(self) -> str:
         fields = ", ".join(f"{k}={getattr(self.config, k)!r}" for k in self.summary_fields)
         if self.trained_on is not None:
-            state = f"fitted on {self.trained_on:,} documents"
+            state = f"fitted on {_documents(self.trained_on)}"
         else:
             state = "not trained" if self.trains else ""
         if self.threshold_tuned:
-            tuned = f"threshold {self.threshold:.3g} tuned on {self.tuned_on:,} dev documents"
+            tuned = f"threshold {self.threshold:.3g} tuned on {_documents(self.tuned_on, 'dev ')}"
         else:
             tuned = f"threshold {self.threshold:.3g} (default, not tuned)"
         parts = "; ".join(p for p in (fields, state, tuned) if p)
         return f"{type(self).__name__}({parts})"
+
+
+def _documents(count: int | None, kind: str = "") -> str:
+    """A count of documents in words: ``"1 dev document"``, ``"8 dev documents"``."""
+    return f"{count or 0:,} {kind}document" + ("" if count == 1 else "s")
 
 
 # =============================================================================
@@ -582,7 +674,11 @@ def load(
     encoder: Any = None,
     progress: bool = True,
 ) -> Classifier:
-    """Load any saved model: ``model = hmlc.load("my-model/")``."""
+    """Load any saved model: ``model = hmlc.load("my-model/")``.
+
+    The arguments are those of ``Classifier.load``. Only load folders you trust: a folder holds
+    model weights.
+    """
     return Classifier.load(
         path,
         device=device,

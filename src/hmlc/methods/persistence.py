@@ -10,8 +10,17 @@ A folder holds:
 
 A model is written to a new folder next to the target, which replaces the target only when it is
 complete; ``hmlc.json`` is written last, as the mark of a complete folder. The folder of a saved
-model can be overwritten; any other folder that is not empty is refused, so that saving never
-deletes files HMLC did not write.
+model is replaced as a whole, with everything in it, also files that were added to it by hand.
+Any other folder that is not empty is refused, so that saving never replaces a folder that is
+not a saved model.
+
+Two formats are read. Format 2 (``hmlc.json``) binds the ordered taxonomy, the config and the
+tokenizer files to the saved state with two digests (``taxonomy_fingerprint`` and
+``identity``), and a folder that fails either check is refused. Format 1 is the format before
+these digests, in ``hmlc.json`` or, from before the rename of the package, ``shelver.json``; it
+loads with its own resolved config and never takes the current recommendation. The digests detect
+a folder that was changed or mixed up. They do not authenticate weights, so only load folders you
+trust.
 """
 
 from __future__ import annotations
@@ -34,13 +43,31 @@ if TYPE_CHECKING:
     from hmlc.methods.base import Classifier
 
 FORMAT_VERSION = 2
+"""The format this version writes."""
+LEGACY_FORMAT = 1
+"""The format without digests, which is still read."""
 STATE_FILE = "hmlc.json"
+LEGACY_STATE_FILE = "shelver.json"
+"""The metadata file of folders saved before the package was renamed."""
+REQUIRED_KEYS = ("method", "threshold", "threshold_tuned", "settings", "config")
+LEGACY_GLICLASS_KEYS = frozenset(
+    {
+        "model",
+        "language",
+        "revision",
+        "label_children",
+        "label_depth",
+        "label_words",
+        "bottom_up",
+    }
+)
+"""Settings a format 1 hierarchical GLiClass must name, since their defaults changed later."""
 
 
 def model_metadata(folder: Path) -> Path:
     """Find the current metadata or the original file in a pre-rename model folder."""
     current = folder / STATE_FILE
-    legacy = folder / "shelver.json"
+    legacy = folder / LEGACY_STATE_FILE
     if not current.exists() and legacy.is_file() and (folder / "taxonomy.tsv").is_file():
         return legacy
     return current
@@ -66,8 +93,15 @@ def _identity(folder: Path, state: dict[str, Any]) -> str:
     return digest.hexdigest()
 
 
-def save(model: Classifier, path: str | Path) -> Path:
-    """Write a model to a folder; see ``Classifier.save``."""
+def check_target(path: str | Path) -> Path:
+    """Refuse a folder that a model must not be saved into, before any work is done.
+
+    Returns:
+        The folder.
+
+    Raises:
+        ModelFolderError: For a file, or a folder that is not empty and holds no saved model.
+    """
     folder = Path(path)
     if folder.exists() and not folder.is_dir():
         raise ModelFolderError(f"{folder} is a file. Save the model into a folder.")
@@ -76,6 +110,12 @@ def save(model: Classifier, path: str | Path) -> Path:
             f"{folder} is not empty and holds no saved model. Save into a new or empty folder, "
             "or into the folder of a saved model to replace it."
         )
+    return folder
+
+
+def save(model: Classifier, path: str | Path) -> Path:
+    """Write a model to a folder; see ``Classifier.save``."""
+    folder = check_target(path)
     folder.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=f".{folder.name}-saving-", dir=folder.parent))
     try:
@@ -129,70 +169,107 @@ def _state(model: Classifier) -> dict[str, Any]:
 
 
 def load(cls: type[Classifier], path: str | Path, **runtime: Any) -> Classifier:
-    """Build a model from a saved folder; see ``Classifier.load``."""
+    """Build a model from a saved folder; see ``Classifier.load``.
+
+    The folder is checked before any model is built: the metadata and its format, the method,
+    the taxonomy against its fingerprint, the config, and the digest over the state and the
+    tokenizer files.
+    """
     from hmlc.methods.base import Classifier
     from hmlc.registry import get_method
 
     folder = Path(path)
-    state_file = model_metadata(folder)
-    if not state_file.exists():
-        raise ModelFolderError(
-            f"{folder} holds no saved model (no {STATE_FILE}). Pass the folder given to model.save."
-        )
-    state = read_json(state_file)
-    if not isinstance(state, dict) or state.get("format") not in (1, FORMAT_VERSION):
-        raise ModelFolderError("Unknown model format. Load with the version that saved it.")
-    if (
-        any(
-            key not in state
-            for key in ("method", "threshold", "threshold_tuned", "settings", "config")
-        )
-        or not (folder / "taxonomy.tsv").is_file()
-    ):
-        raise ModelFolderError(
-            "Missing model metadata or taxonomy. Restore the complete saved folder."
-        )
+    state = _read_state(folder)
     method = get_method(state["method"])
     if cls is not Classifier and not issubclass(method, cls):
         raise ModelFolderError(
             f"{folder} holds a {method.__name__} model, not a {cls.__name__}. Load it with "
             f"{method.__name__}.load or hmlc.load."
         )
+    taxonomy = _read_taxonomy(folder, state)
+    _check_config_and_identity(folder, state)
+    config = method.config_class.from_dict(state["config"])
+    model = method(taxonomy, config=config, **_custom_parts(folder, state, runtime))
+    _restore(model, state)
+    model._load_state(folder)
+    return model
+
+
+def _read_state(folder: Path) -> dict[str, Any]:
+    """The metadata of a saved model, with its format and required entries checked."""
+    state_file = model_metadata(folder)
+    if not state_file.exists():
+        raise ModelFolderError(
+            f"{folder} holds no saved model (no {STATE_FILE}). Pass the folder given to model.save."
+        )
+    state = read_json(state_file)
+    if not isinstance(state, dict) or state.get("format") not in (LEGACY_FORMAT, FORMAT_VERSION):
+        found = state.get("format") if isinstance(state, dict) else type(state).__name__
+        raise ModelFolderError(
+            f"{state_file} has the unknown model format {found!r}. Load the folder with the "
+            "HMLC version that saved it."
+        )
+    if any(key not in state for key in REQUIRED_KEYS) or not (folder / "taxonomy.tsv").is_file():
+        missing = [key for key in REQUIRED_KEYS if key not in state]
+        what = f"the entries {', '.join(missing)}" if missing else "its taxonomy.tsv"
+        raise ModelFolderError(
+            f"{folder} misses model metadata or its taxonomy ({what}). Restore the complete "
+            "saved folder."
+        )
+    return state
+
+
+def _read_taxonomy(folder: Path, state: dict[str, Any]) -> Taxonomy:
+    """The saved taxonomy; a format 2 folder must hold the taxonomy the model was saved with."""
     taxonomy = Taxonomy.from_tsv(folder / "taxonomy.tsv")
     if (
         state["format"] == FORMAT_VERSION
         and state.get("taxonomy_fingerprint") != taxonomy.fingerprint
     ):
         raise ModelFolderError(
-            "Taxonomy or class order changed. Restore the original folder, then use add_node."
+            f"The taxonomy in {folder} is not the one the model was saved with: its nodes, "
+            "their order, parents or names changed. Restore the original folder, then add "
+            "nodes with model.taxonomy.add_node."
         )
-    if "config" not in state or not isinstance(state["config"], dict):
-        raise ModelFolderError("Missing resolved configuration. Restore the original saved model.")
-    if state["format"] == 1 and "hierarchical-gliclass" in state["method"]:
-        required = {
-            "model",
-            "language",
-            "revision",
-            "label_children",
-            "label_depth",
-            "label_words",
-            "bottom_up",
-        }
-        if not required.issubset(state["config"]):
-            raise ModelFolderError(
-                "Ambiguous legacy recipe. Restore the original resolved configuration."
-            )
+    return taxonomy
+
+
+def _check_config_and_identity(folder: Path, state: dict[str, Any]) -> None:
+    """Refuse a folder whose config is missing or ambiguous, or whose files were changed."""
+    if not isinstance(state["config"], dict):
+        raise ModelFolderError(
+            f"{folder} has no resolved configuration. Restore the original saved model."
+        )
+    legacy_gliclass = (
+        state["format"] == LEGACY_FORMAT and "hierarchical-gliclass" in state["method"]
+    )
+    if legacy_gliclass and not LEGACY_GLICLASS_KEYS.issubset(state["config"]):
+        unnamed = ", ".join(sorted(LEGACY_GLICLASS_KEYS - set(state["config"])))
+        raise ModelFolderError(
+            f"{folder} is a legacy folder with an ambiguous recipe: its configuration does not "
+            f"name {unnamed}. Restore the original resolved configuration."
+        )
     if state["format"] == FORMAT_VERSION and state.get("identity") != _identity(folder, state):
         raise ModelFolderError(
-            "Saved configuration, class order or tokenizer changed. Restore the complete model folder."
+            f"The saved configuration, class order or tokenizer files of {folder} changed "
+            "after saving. Restore the complete model folder."
         )
-    config = method.config_class.from_dict(state["config"])
+
+
+def _custom_parts(folder: Path, state: dict[str, Any], runtime: dict[str, Any]) -> dict[str, Any]:
+    """The runtime choices, with a custom scorer or encoder only for a model saved with one."""
     for key in ("scorer", "encoder"):
         if runtime.get(key) is None:
             runtime.pop(key, None)
         elif not state.get("state", {}).get("custom_" + key):
-            raise ModelFolderError(f"This folder does not need a custom {key}. Omit the override.")
-    model = method(taxonomy, config=config, **runtime)
+            raise ModelFolderError(
+                f"{folder} was saved without a custom {key}. Omit {key}=... when loading."
+            )
+    return runtime
+
+
+def _restore(model: Classifier, state: dict[str, Any]) -> None:
+    """Give a new model the threshold, the tuned settings and the training record of the saved one."""
     model.preset = state.get("preset")
     model.threshold = float(state["threshold"])
     model.threshold_tuned = bool(state["threshold_tuned"])
@@ -205,5 +282,3 @@ def load(cls: type[Classifier], path: str | Path, **runtime: Any) -> Classifier:
     model._known_nodes = frozenset(known) if known is not None else None
     model.history = list(state.get("history") or [])
     model._set_state(dict(state.get("state") or {}))
-    model._load_state(folder)
-    return model

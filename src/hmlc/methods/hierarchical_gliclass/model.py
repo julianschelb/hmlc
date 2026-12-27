@@ -4,7 +4,7 @@
 GLiClass encodes a document together with a list of label texts in one pass and returns one
 probability per label. The hierarchical GLiClass keeps its architecture and trains it on the
 decisions of a walk through the taxonomy, so that one model scores nodes with many, few and no
-training documents (Section 4.3 of the paper):
+training documents:
 
 - **Label texts:** the path of a node; an inner node lists names of its descendants
   (``label_texts.py``).
@@ -129,6 +129,7 @@ class HierarchicalGLiClass(GLiClassWalker):
         "bottom_up",
     )
     uses_callbacks = True
+    accepts_partial_labels = True
     config: HGLiClassConfig
 
     def __init__(
@@ -214,7 +215,19 @@ class HierarchicalGLiClass(GLiClassWalker):
         *,
         capture: list[LabelTexts] | None = None,
     ) -> Views:
-        """The decisions of the walks and the extra views; the loosest walk unless ``setting``."""
+        """The decisions of the walks and the extra views; the loosest walk unless ``setting``.
+
+        Args:
+            keys: The document ids.
+            texts: Their texts.
+            setting: Walk with this expand threshold and child limit. ``None`` walks with the
+                loosest values of the grids, whose decisions every stricter setting can replay.
+            capture: A list that receives the label texts the walk used, for a trace.
+
+        Returns:
+            Per walk the decisions of every document, the direct scores if the config asks for
+            them, and the passes per document of the first walk.
+        """
         scorer, tree, _ = self._structures()
         c = self.config
         labels = self._document_labels(keys, texts)
@@ -283,12 +296,13 @@ class HierarchicalGLiClass(GLiClassWalker):
         return setting_grid(c.expand_thresholds, c.max_children, c.bottom_up)
 
     def _default_setting(self) -> dict[str, Any]:
-        """The setting before tuning: the first of every grid, 0.1 as expand threshold if offered."""
+        """The setting before tuning: 0.1 as expand threshold if offered, the largest child limit,
+        and the first value of every other grid."""
         c = self.config
-        grid = sorted(c.expand_thresholds)
+        expand_threshold, max_children = self._untuned_walk()
         setting: dict[str, Any] = {
-            "expand_threshold": 0.1 if 0.1 in grid else grid[0],
-            "max_children": max(c.max_children),
+            "expand_threshold": expand_threshold,
+            "max_children": max_children,
             "bottom_up": c.bottom_up[0],
             "per_doc_norm": False,
         }
@@ -344,22 +358,24 @@ class HierarchicalGLiClass(GLiClassWalker):
             setting if self._walks_directly(setting) else None,
             capture=capture if trace else None,
         )
-        out = []
+        scores = []
         details = []
         for j in range(len(corpus)):
-            items = top_list(self._decode(tree, walks, direct, j, setting), top)
-            out.append(dict(per_doc_norm(items) if setting["per_doc_norm"] else items))
+            # The best nodes by path score; a per-document normalisation rescales them after.
+            raw = top_list(self._decode(tree, walks, direct, j, setting), top)
+            scores.append(dict(per_doc_norm(raw) if setting["per_doc_norm"] else raw))
             if trace and capture and self._decoder is None:
-                detail = self._decision(
-                    corpus[j], capture[0], [w[j] for w in walks], setting, items
-                )
+                # The full record: every scored edge with the label texts the walk used.
+                detail = self._decision(corpus[j], capture[0], [w[j] for w in walks], setting, raw)
                 if direct is not None:
                     detail = replace(detail, direct=tuple(direct[j].items()))
                 details.append(detail)
             elif trace or setting["per_doc_norm"]:
+                # No edges to record (a custom decoder, an ensemble or no trace); the scores
+                # before normalisation are kept, since candidates show them as raw scores.
                 rule = "Custom decoder." if self._decoder else self.info.summary
-                details.append(Decision(tuple(items), rule=rule))
-        return out, details
+                details.append(Decision(tuple(raw), rule=rule))
+        return scores, details
 
     def _train(self, train_set: Corpus, dev: Corpus | None, callbacks: Sequence[Any]) -> None:
         import torch

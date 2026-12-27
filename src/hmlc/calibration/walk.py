@@ -51,7 +51,13 @@ def _risk(predictions: Predictions, gold: dict[str, frozenset[str]]) -> int:
 
 @dataclass(frozen=True)
 class WalkCalibration:
-    """Design-selected bottom-up weight and policy bound to one fitted scorer."""
+    """Design-selected bottom-up weight and policy bound to one fitted scorer.
+
+    Attributes:
+        weight: The bottom-up weight chosen on the calibration documents, among 0, 0.6, 0.8
+            and 1; the smallest wins a tie.
+        policy: The acceptance policy fitted on the path scores under that weight.
+    """
 
     weight: float
     policy: AcceptancePolicy

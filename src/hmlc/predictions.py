@@ -7,11 +7,21 @@ model. Its ``labels`` are the nodes whose score reaches the threshold, with thei
 ancestors added, which is how the evaluation of the paper reads a prediction. ``Prediction.top``
 gives the best candidates for a reviewer.
 
+A prediction holds only the nodes it retained. A node that is missing from ``scores`` was never
+visited, scored 0 or fell below the cap of ``top`` nodes; the scores alone cannot tell these
+apart. ``model.predict(docs, trace=True)`` records what a method visited, and
+``model.explain(doc, node=...)`` reads it.
+
 Example:
     ```python
-    predictions = model.predict(["Black holes bend the light of the stars behind them."])
-    predictions[0].labels      # ('S', 'SP', 'SPA')
-    predictions[0].top(3)      # the three best candidates, with names and paths
+    import hmlc
+
+    data = hmlc.load_example()
+    model = hmlc.create("name-match", data.taxonomy)
+    model.tune(data.dev)
+    predictions = model.predict(["How jazz shaped American poetry"])
+    predictions[0].labels      # ('A', 'AL', 'AM', 'ALP', 'AMJ')
+    predictions[0].top(2)      # the two best candidates, with names, paths and status
     predictions.to_jsonl("predictions.jsonl.gz")   # the research format
     ```
 """
@@ -38,14 +48,20 @@ TOP_NODES = 200
 
 
 def top_scores(scores: Mapping[str, float], top: int | None = TOP_NODES) -> dict[str, float]:
-    """The ``top`` best nodes of a document (all for ``None``), best first; ties by node id."""
+    """The ``top`` best nodes of a document (all for ``None``), best first; ties by node id.
+
+    Among equal scores at the cap, the nodes with the smaller ids are kept. ``top_columns``
+    keeps the earlier columns instead; the two rules differ on purpose.
+    """
     return dict(sorted(scores.items(), key=_by_score)[:top])
 
 
 def top_columns(matrix: np.ndarray, nodes: Sequence[str], top: int) -> list[dict[str, float]]:
     """The ``top`` best columns of every row of a score matrix as node scores, best first.
 
-    Ties keep the order of the columns, as the stable sort of the research code.
+    Ties keep the order of the columns, as the stable sort of the research code. With the
+    columns in the order of the taxonomy, equal scores at the cap keep the nodes that come first
+    in the taxonomy, where ``top_scores`` would keep the smaller ids.
     """
     import numpy as np
 
@@ -70,6 +86,12 @@ class Candidate:
         path: The names along the path, such as ``'Science > Physics > Astrophysics'``.
         level: The level of the node.
         score: The score of the node for the document, between 0 and 1.
+        selected: Whether the node is among the predicted labels; ``None`` without a threshold.
+        threshold: The decision threshold of the prediction, if it has one.
+        status: ``"assigned"`` if the node's own score reaches the threshold, ``"ancestor"`` if
+            the node is predicted only because a descendant is, and ``"candidate"`` otherwise.
+        raw_score: The score before a per-document normalisation. It equals ``score`` for a
+            method that does not normalise.
     """
 
     node: str
@@ -104,9 +126,13 @@ class Prediction:
 
     Attributes:
         id: The document id.
-        scores: Node to score, best first. Nodes without a score have score 0.
+        scores: Node to score for the retained nodes, best first, ties by node id. A node
+            that is missing was not retained; it counts as 0 for the labels.
         threshold: The decision threshold, or ``None`` if none is known yet.
         taxonomy: The taxonomy the nodes belong to.
+        trace: The details of the decision, for a prediction made with ``trace=True``.
+        raw_scores: The scores before a per-document normalisation; the same as ``scores`` for
+            a method that does not normalise.
     """
 
     id: str
@@ -164,27 +190,31 @@ class Prediction:
         tax = self.taxonomy
         if k is not None and k <= 0:
             return []
-        selected = set(self.labels) if self.threshold is not None else set()
-        assigned = set(self.raw_labels) if self.threshold is not None else set()
+        has_threshold = self.threshold is not None
+        labels = set(self.labels) if has_threshold else set()
+        assigned = set(self.raw_labels) if has_threshold else set()
+        raw_scores = self.raw_scores or {}
         out = []
         for node, score in self.scores.items():
             if node not in tax:
                 continue
+            if node in assigned:
+                status = "assigned"
+            elif node in labels:
+                status = "ancestor"
+            else:
+                status = "candidate"
             out.append(
                 Candidate(
-                    node,
-                    tax.name(node),
-                    tax.path_text(node),
-                    tax.level(node),
-                    score,
-                    node in selected if self.threshold is not None else None,
-                    self.threshold,
-                    "assigned"
-                    if node in assigned
-                    else "ancestor"
-                    if node in selected
-                    else "candidate",
-                    (self.raw_scores or {}).get(node, score),
+                    node=node,
+                    name=tax.name(node),
+                    path=tax.path_text(node),
+                    level=tax.level(node),
+                    score=score,
+                    selected=node in labels if has_threshold else None,
+                    threshold=self.threshold,
+                    status=status,
+                    raw_score=raw_scores.get(node, score),
                 )
             )
             if k is not None and len(out) >= k:
@@ -192,7 +222,10 @@ class Prediction:
         return out
 
     def with_threshold(self, threshold: float | None) -> Prediction:
-        """The same scores with another threshold."""
+        """The same scores with another threshold.
+
+        The copy has no trace: a trace belongs to the threshold it was recorded with.
+        """
         return Prediction(
             self.id, self.scores, threshold, self.taxonomy, raw_scores=self.raw_scores
         )
@@ -237,7 +270,7 @@ class Predictions(Sequence[Prediction]):
     Args:
         ids: The document ids.
         scores: One mapping of node to score per document.
-        taxonomy: The taxonomy of the nodes.
+        taxonomy: The taxonomy of the nodes; the predictions keep a copy of it.
         threshold: The decision threshold, if known.
     """
 
@@ -336,7 +369,7 @@ class Predictions(Sequence[Prediction]):
         return [p.labels for p in self._items]
 
     def with_threshold(self, threshold: float | None) -> Predictions:
-        """The same scores with another threshold."""
+        """The same scores with another threshold, without the traces."""
         return Predictions(
             self.ids,
             [p.scores for p in self._items],

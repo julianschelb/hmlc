@@ -3,9 +3,10 @@
 
 Every method has a frozen config dataclass whose fields are its settings, each with a docstring.
 Every field is also a keyword shortcut of the method's constructor:
-``HierarchicalGLiClass(taxonomy, depth=2)`` equals
-``HierarchicalGLiClass(taxonomy, config=HGLiClassConfig(depth=2))``. Unknown names raise an error
-that lists the close matches.
+``HierarchicalGLiClass(taxonomy, preset="default", label_depth=2)`` equals
+``HierarchicalGLiClass(taxonomy, config=HGLiClassConfig(label_depth=2))``. Without a config, a
+method starts from its default preset, and keywords change single settings of it. Unknown names
+raise an error that lists the close matches.
 
 The device, the precision and the inference batch size are runtime choices (``Runtime``). They
 do not change what a model learns, so they are not part of the config and are not saved with a

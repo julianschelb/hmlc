@@ -22,7 +22,17 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class Probe:
-    """One intervention, with half-open offsets, local logit and final classification."""
+    """One intervention, with half-open offsets, local logit and final classification.
+
+    Attributes:
+        name: The version of the text: ``"visible"``, ``"only"`` (the highlights alone),
+            ``"without"``, ``"random"`` (a control span) or ``"without_random"``.
+        offsets: The parts of the original text that this version keeps.
+        logit: The local logit of the node for this version, among the recorded siblings.
+        score: The final score of the node when the whole classifier reads this version;
+            ``None`` if it retains no score.
+        labels: The labels the classifier then predicts.
+    """
 
     name: str
     offsets: tuple[tuple[int, int], ...]

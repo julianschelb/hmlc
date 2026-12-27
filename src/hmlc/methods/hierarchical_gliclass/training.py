@@ -13,6 +13,16 @@ A port of ``train_model`` of ``hmc/methods/hgli/pilot.py`` with the item cap of
 - the last epoch's model is kept.
 
 The loss is a callable ``(logits, targets, mask) -> loss`` (``losses.py``).
+
+``train`` reads in the order of a run:
+
+1. ``epoch_budget`` previews the items of every epoch, which fixes the number of optimiser steps
+   and with it the schedule.
+2. ``_optimiser`` builds AdamW and the schedule; ``_restart_point`` opens the checkpoint, if any.
+3. Per epoch, ``_sample`` draws and shuffles the items. ``hmlc.training.batches`` groups them
+   into optimiser steps, and a short last group still updates once, weighted by its real size.
+4. Per batch, ``_Step.loss`` builds the label texts, the targets and the logits; per group,
+   ``_Step.update`` clips, steps and clears the gradient, and the restart point is saved.
 """
 
 from __future__ import annotations
@@ -24,6 +34,7 @@ import math
 import random
 import time
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -62,6 +73,15 @@ def _sample(
     depths: Sequence[int | None],
     sampler: Sampler | None,
 ) -> tuple[list[Item], dict[str, int]]:
+    """Draw the items of one epoch, shuffle them and apply the item cap.
+
+    Returns:
+        The items in training order, and their counts: ``sampled`` (before the cap), ``items``,
+        ``documents``, ``batches`` and ``steps`` (optimiser updates).
+
+    Raises:
+        ConfigError: If the sampler or the cap leaves a document without an item.
+    """
     if sampler:
         items = sampler(gold, tree, config, rng)
     else:
@@ -78,25 +98,8 @@ def _sample(
     rng.shuffle(items)
     limit = config.max_items if len(gold) > config.small_data else 0
     if limit and limit < len(items):
-        # Keep the first shuffled occurrence of each document. Fill spare slots in draw order.
-        first: dict[int, int] = {}
-        for index, row in enumerate(items):
-            first.setdefault(row[0], index)
-        required = set(first.values())
-        spare = limit - len(required)
-        if spare < 0:
-            raise ConfigError(
-                "Item cap left documents out. Increase max_items or use zero for all items."
-            )
-        kept = []
-        for index, row in enumerate(items):
-            if index in required:
-                kept.append(row)
-            elif spare:
-                kept.append(row)
-                spare -= 1
-        items = kept
-    documents = {row[0] for row in items}
+        items = _cap(items, limit)
+    documents = {doc for doc, _, _, _ in items}
     if not items or documents != set(range(len(gold))):
         raise ConfigError(
             "Sampler or item cap left documents out. Increase max_items or use zero for all items."
@@ -111,6 +114,34 @@ def _sample(
     )
 
 
+def _cap(items: list[Item], limit: int) -> list[Item]:
+    """Cut shuffled items to ``limit`` without losing a document.
+
+    The first shuffled item of every document is kept. The spare slots go to the other items in
+    draw order.
+
+    Raises:
+        ConfigError: If ``limit`` is below the number of documents.
+    """
+    first: dict[int, int] = {}
+    for index, (doc, _, _, _) in enumerate(items):
+        first.setdefault(doc, index)
+    required = set(first.values())
+    spare = limit - len(required)
+    if spare < 0:
+        raise ConfigError(
+            "Item cap left documents out. Increase max_items or use zero for all items."
+        )
+    kept = []
+    for index, row in enumerate(items):
+        if index in required:
+            kept.append(row)
+        elif spare:
+            kept.append(row)
+            spare -= 1
+    return kept
+
+
 def epoch_budget(
     config: HGLiClassConfig,
     gold_sets: Sequence[frozenset[str]],
@@ -122,7 +153,21 @@ def epoch_budget(
     labels: LabelTexts | None = None,
     keys: Sequence[str] = (),
 ) -> dict[str, Any]:
-    """Preview each shuffled epoch on a clone of the actual generator, including random labels."""
+    """Preview each shuffled epoch on a clone of the actual generator, including random labels.
+
+    The preview consumes a copy of ``rng``, so training later draws the same items. With random
+    children it also replays the label draws of every epoch but the last, since they move the
+    stream that the next epoch samples from.
+
+    Returns:
+        ``epochs``, ``items_per_epoch`` (of the first epoch), ``steps`` (optimiser updates of the
+        whole run), ``plans`` (the counts of every epoch, as ``_sample`` returns them) and
+        ``cap`` (the item cap in force, 0 for none).
+
+    Raises:
+        ConfigError: If a document is left without an item, or random children are planned
+            without ``labels``.
+    """
     epochs = config.epochs or (
         SMALL_DATA_EPOCHS if len(gold_sets) <= config.small_data else LARGE_DATA_EPOCHS
     )
@@ -136,9 +181,9 @@ def epoch_budget(
         if config.label_children == "random" and epoch + 1 < epochs:
             if labels is None:
                 raise ConfigError("Random descriptions need labels and keys to plan later epochs.")
-            for j, chunk, _, _ in items:
-                for n in chunk:
-                    labels.text(keys[j], n, rng=stream)
+            for doc, chunk, _, _ in items:
+                for child in chunk:
+                    labels.text(keys[doc], child, rng=stream)
         del items
     return dict(
         epochs=epochs,
@@ -156,24 +201,213 @@ def batch_tensors(
     prior: Mapping[str, float] | None,
     device: Any,
 ) -> tuple[Any, Any, Any]:
-    """The targets, the mask of real labels and the logit adjustment of a batch of items."""
+    """The targets, the loss mask and the logit adjustment of a batch of items.
+
+    All three have the shape (items, ``n_labels``), where ``n_labels`` is the widest chunk of the
+    batch and row ``i`` belongs to item ``i``. The mask is 1 where a child has a target and 0 on
+    the padding and on children without one (unsupported nodes with ``mask_loss``, or levels
+    below a document's observed depth).
+    """
     import torch
 
     targets = torch.zeros(len(batch), n_labels, device=device)
     mask = torch.zeros(len(batch), n_labels, device=device)
     adjustment = torch.zeros(len(batch), n_labels, device=device)
-    for j, (_, chunk, _, item_targets) in enumerate(batch):
-        targets[j, : len(item_targets)] = torch.tensor(
+    for row, (_, chunk, _, item_targets) in enumerate(batch):
+        targets[row, : len(item_targets)] = torch.tensor(
             [x or 0.0 for x in item_targets], device=device
         )
-        mask[j, : len(item_targets)] = torch.tensor(
+        mask[row, : len(item_targets)] = torch.tensor(
             [x is not None for x in item_targets], device=device
         )
         if config.logit_adjustment and prior is not None:
-            adjustment[j, : len(chunk)] = torch.tensor(
+            adjustment[row, : len(chunk)] = torch.tensor(
                 [config.logit_adjustment * prior[c] for c in chunk], device=device
             )
     return targets, mask, adjustment
+
+
+# =============================================================================
+# The steps of a run
+# =============================================================================
+
+
+def _optimiser(model: Any, config: HGLiClassConfig, steps: int) -> tuple[list[Any], Any, Any]:
+    """AdamW over all trainable parameters, and the schedule of its learning rate.
+
+    At step ``s`` the rate is ``lr * min(1, (s + 1) / warmup_steps) * max(0, 1 - s / steps)``: a
+    linear warmup times a linear decay to 0. The decay runs from the first step, as in the
+    research code, so with a warmup the peak stays slightly below ``lr``. ``warmup_steps`` is
+    ``warmup * steps`` and at least 1, so a run of few steps has no warmup and starts at ``lr``.
+
+    Returns:
+        The parameters, the optimiser and the scheduler.
+    """
+    import torch
+
+    params = [p for p in model.parameters() if p.requires_grad]
+    optimiser = torch.optim.AdamW(params, lr=config.lr, weight_decay=config.weight_decay)
+    warmup_steps = max(1, config.warmup * steps)
+    scheduler = torch.optim.lr_scheduler.LambdaLR(
+        optimiser, lambda s: min(1.0, (s + 1) / warmup_steps) * max(0.0, 1 - s / steps)
+    )
+    return params, optimiser, scheduler
+
+
+def _run_identity(
+    scorer: Any,
+    tree: ChunkTree,
+    labels: LabelTexts,
+    config: HGLiClassConfig,
+    budget: Mapping[str, Any],
+    gold_sets: Sequence[frozenset[str]],
+    texts: Sequence[str],
+    keys: Sequence[str],
+    depths: Sequence[int | None],
+    sampler: Sampler | None,
+) -> str:
+    """A digest of everything a restart must share with the run that wrote the checkpoint.
+
+    These are the settings, the kind of sampler, the ordered taxonomy, the chunks, the observed
+    depths, the planned items of every epoch, the scorer with its device and precision, and
+    every document with its id, text and labels in order.
+    """
+    spec = [
+        config.to_dict(),
+        "flat" if sampler else "walk",
+        labels.taxonomy.fingerprint,
+        tree.chunks,
+        depths,
+        budget,
+        type(scorer).__qualname__,
+        str(scorer.device),
+        getattr(scorer, "precision", None),
+    ]
+    digest = hashlib.sha256(json.dumps(spec, sort_keys=True).encode())
+    for key, text, gold in zip(keys, texts, gold_sets, strict=True):
+        digest.update(json.dumps([key, text, sorted(gold)]).encode())
+    return digest.hexdigest()
+
+
+def check_restart(
+    checkpoint: Path | None, resume: bool, sampler: Sampler | None, loss: Loss | None
+) -> None:
+    """Refuse a run whose restart point cannot be written or read, before any training.
+
+    Raises:
+        ConfigError: For a custom sampler or loss together with a checkpoint, since a restart
+            cannot reproduce their draws; for a checkpoint file that exists when ``resume`` is
+            not set; and for ``resume`` without a file to resume from.
+    """
+    if not checkpoint:
+        return
+    from hmlc.methods.hierarchical_gliclass.flat import flat_items
+
+    if sampler not in (None, flat_items) or loss:
+        custom = "sampler" if sampler not in (None, flat_items) else "loss"
+        raise ConfigError(
+            f"Resume requires reproducible built-in sampling and loss settings: a run with a "
+            f"custom {custom} cannot write the restart point {checkpoint}. Leave checkpoint out."
+        )
+    if checkpoint.exists() and not resume:
+        raise ConfigError(
+            f"Checkpoint exists: {checkpoint} holds the restart point of an earlier run. Use "
+            "resume=True to continue that run, or choose a new file."
+        )
+
+
+def _restart_point(
+    checkpoint: Path | None,
+    resume: bool,
+    sampler: Sampler | None,
+    loss: Loss | None,
+    identity: Callable[[], str],
+) -> Restart | None:
+    """The restart point of this run, or ``None`` without a checkpoint file.
+
+    Raises:
+        ConfigError: As ``check_restart``.
+    """
+    check_restart(checkpoint, resume, sampler, loss)
+    if not checkpoint:
+        return None
+    return Restart(checkpoint, identity())
+
+
+@dataclass(frozen=True)
+class _Step:
+    """What a batch and an optimiser update need, fixed for the whole run."""
+
+    scorer: Any
+    tree: ChunkTree
+    labels: LabelTexts
+    keys: Sequence[str]
+    texts: Sequence[str]
+    """The training texts, cut to what a pass can read."""
+    config: HGLiClassConfig
+    prior: Mapping[str, float] | None
+    loss_fn: Loss
+    params: list[Any]
+    optimiser: Any
+    scheduler: Any
+
+    def loss(self, batch: Sequence[Item], rng: random.Random) -> Any:
+        """The loss of one batch of items, with gradients.
+
+        The logits have the shape (items, widest chunk), like the targets and the mask of
+        ``batch_tensors``. Random children are drawn here, batch by batch, from the stream
+        that drew the items.
+        """
+        docs = [doc for doc, _, _, _ in batch]
+        chunks = [chunk for _, chunk, _, _ in batch]
+        texts = [self.texts[doc] for doc in docs]
+        names = [
+            [self.labels.text(self.keys[doc], child, rng=rng) for child in chunk]
+            for doc, chunk in zip(docs, chunks)
+        ]
+        targets, mask, adjustment = batch_tensors(
+            batch, max(map(len, names)), self.config, self.prior, self.scorer.device
+        )
+        if self.config.message:
+            logits = self.scorer.chunk_logits(
+                self.tree, [self.keys[doc] for doc in docs], texts, chunks
+            )
+        else:
+            logits = self.scorer.logits(texts, names)
+        return self.loss_fn(logits + adjustment, targets, mask)
+
+    def update(self) -> None:
+        """Clip the accumulated gradient, step the optimiser and the schedule, clear the gradient."""
+        import torch
+
+        torch.nn.utils.clip_grad_norm_(
+            self.params, self.config.max_grad_norm, error_if_nonfinite=True
+        )
+        self.optimiser.step()
+        self.scheduler.step()
+        self.optimiser.zero_grad(set_to_none=True)
+
+
+@dataclass
+class _Progress:
+    """Where an epoch stands; a restart point stores these numbers after every update."""
+
+    offset: int = 0
+    """The first item not yet trained on."""
+    loss_sum: float = 0.0
+    """The sum over the items trained on of their batch's mean loss."""
+    batches: int = 0
+    updates: int = 0
+
+    @classmethod
+    def of(cls, restored: Mapping[str, Any]) -> _Progress:
+        """The progress a restart point stored; the start of an epoch without one."""
+        return cls(
+            restored.get("offset", 0),
+            restored.get("total", 0.0),
+            restored.get("count", 0),
+            restored.get("updates", 0),
+        )
 
 
 def train(
@@ -225,45 +459,29 @@ def train(
     budget = epoch_budget(
         config, gold_sets, tree, depths=depths, sampler=sampler, rng=rng, labels=labels, keys=keys
     )
-    epochs, steps = budget["epochs"], budget["steps"]
-    params = [p for p in model.parameters() if p.requires_grad]
-    opt = torch.optim.AdamW(params, lr=config.lr, weight_decay=config.weight_decay)
-    warmup_steps = max(1, config.warmup * steps)
-    sched = torch.optim.lr_scheduler.LambdaLR(
-        opt, lambda s: min(1.0, (s + 1) / warmup_steps) * max(0.0, 1 - s / steps)
-    )
+    params, optimiser, scheduler = _optimiser(model, config, budget["steps"])
     cut, _ = scorer.cut_texts(texts)
-    restart = None
-    state: dict[str, Any] = {}
     if sampler and any(d is not None for d in depths):
         raise ConfigError("Use the built-in sampler for partially observed labels.")
-    if checkpoint:
-        from hmlc.methods.hierarchical_gliclass.flat import flat_items
-
-        if sampler not in (None, flat_items) or loss:
-            raise ConfigError("Resume requires reproducible built-in sampling and loss settings.")
-        if checkpoint.exists() and not resume:
-            raise ConfigError("Checkpoint exists. Use resume=True or choose a new file.")
-        spec = [
-            config.to_dict(),
-            "flat" if sampler else "walk",
-            labels.taxonomy.fingerprint,
-            tree.chunks,
-            depths,
-            budget,
-            type(scorer).__qualname__,
-            str(scorer.device),
-            getattr(scorer, "precision", None),
-        ]
-        digest = hashlib.sha256(json.dumps(spec, sort_keys=True).encode())
-        for key, text, gold in zip(keys, texts, gold_sets, strict=True):
-            digest.update(json.dumps([key, text, sorted(gold)]).encode())
-        restart = Restart(checkpoint, digest.hexdigest())
-        if resume:
-            state = restart.restore(model, opt, sched)
-            rng.setstate(state["epoch_rng"])
-    history: list[dict[str, Any]] = state.get("history", [])
-    for epoch in range(len(history) + 1, epochs + 1):
+    restart = _restart_point(
+        checkpoint,
+        resume,
+        sampler,
+        loss,
+        lambda: _run_identity(
+            scorer, tree, labels, config, budget, gold_sets, texts, keys, depths, sampler
+        ),
+    )
+    # What an interrupted run stored: its finished epochs, and where its open epoch stands.
+    restored: dict[str, Any] = {}
+    if restart and resume:
+        restored = restart.restore(model, optimiser, scheduler)
+        rng.setstate(restored["epoch_rng"])
+    step = _Step(
+        scorer, tree, labels, keys, cut, config, prior, loss_fn, params, optimiser, scheduler
+    )
+    history: list[dict[str, Any]] = restored.get("history", [])
+    for epoch in range(len(history) + 1, budget["epochs"] + 1):
         model.train()
         epoch_rng = rng.getstate()
         items, planned = _sample(config, gold_sets, tree, rng, depths, sampler)
@@ -271,71 +489,56 @@ def train(
             raise ConfigError(
                 "Sample changed between planning and training. Use only the supplied random stream."
             )
-        start = state.get("offset", 0)
-        if state:
-            rng.setstate(state["sampler_rng"])
-        total = state.get("total", 0.0)
-        count = state.get("count", 0)
-        updates = state.get("updates", 0)
+        # A resumed epoch draws the same items again, then continues behind the last update.
+        done = _Progress.of(restored)
+        if restored:
+            rng.setstate(restored["sampler_rng"])
+        restored = {}
         started = time.monotonic()
-        opt.zero_grad(set_to_none=True)
+        optimiser.zero_grad(set_to_none=True)
         groups = batches(
-            len(items), batch_size=config.batch_size, accum=config.grad_accum, start=start
+            len(items), batch_size=config.batch_size, accum=config.grad_accum, start=done.offset
         )
-        for a, b, weight, update in progress(
-            groups, enabled=show_progress, desc=f"epoch {epoch}", total=planned["batches"] - count
+        for first, last, weight, completes_update in progress(
+            groups,
+            enabled=show_progress,
+            desc=f"epoch {epoch}",
+            total=planned["batches"] - done.batches,
         ):
-            batch = items[a:b]
-            batch_texts = [cut[j] for j, _, _, _ in batch]
-            names = [[labels.text(keys[j], c, rng=rng) for c in chunk] for j, chunk, _, _ in batch]
-            targets, mask, adjustment = batch_tensors(
-                batch, max(map(len, names)), config, prior, scorer.device
-            )
-            if config.message:
-                logits = scorer.chunk_logits(
-                    tree, [keys[row[0]] for row in batch], batch_texts, [row[1] for row in batch]
-                )
-            else:
-                logits = scorer.logits(batch_texts, names)
-            logits = logits + adjustment
-            value = loss_fn(logits, targets, mask)
+            value = step.loss(items[first:last], rng)
             if not torch.isfinite(value):
                 raise ConfigError(
-                    f"Nonfinite loss in epoch {epoch}, item {a}. Check data and learning rate."
+                    f"Nonfinite loss in epoch {epoch}, item {first}. Check data and learning rate."
                 )
+            # The weight is the batch's share of its group, so a group's gradient is the mean
+            # over its items, also for a short last group.
             (weight * value).backward()
-            total += float(value.detach()) * (b - a)
-            count += 1
-            if update:
-                torch.nn.utils.clip_grad_norm_(
-                    params, config.max_grad_norm, error_if_nonfinite=True
-                )
-                opt.step()
-                sched.step()
-                opt.zero_grad(set_to_none=True)
-                updates += 1
+            done.loss_sum += float(value.detach()) * (last - first)
+            done.batches += 1
+            if completes_update:
+                step.update()
+                done.updates += 1
                 if restart:
                     restart.save(
                         model,
-                        opt,
-                        sched,
+                        optimiser,
+                        scheduler,
                         history=history,
                         epoch_rng=epoch_rng,
                         sampler_rng=rng.getstate(),
-                        offset=b,
-                        total=total,
-                        count=count,
-                        updates=updates,
+                        offset=last,
+                        total=done.loss_sum,
+                        count=done.batches,
+                        updates=done.updates,
                     )
-        state = {}
-        if (count, updates) != (planned["batches"], planned["steps"]):
+        if (done.batches, done.updates) != (planned["batches"], planned["steps"]):
             raise ConfigError("Incomplete epoch. Resume from a complete optimiser update.")
         record: dict[str, Any] = {
             **planned,
             "epoch": epoch,
-            "train_loss": total / len(items),
-            "batches": count,
-            "steps": updates,
+            "train_loss": done.loss_sum / len(items),
+            "batches": done.batches,
+            "steps": done.updates,
             "oom_batches": 0,
             "seconds": round(time.monotonic() - started, 3),
         }

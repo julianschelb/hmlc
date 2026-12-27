@@ -39,7 +39,25 @@ def record(
     setting: Mapping[str, Any],
     items: list[tuple[str, float]],
 ) -> Decision:
-    """Annotate already scored edges with the decoder's actual cutoffs."""
+    """Annotate already scored edges with the decoder's actual cutoffs.
+
+    Per walk, three scores exist for a child: ``local``, its decision among its siblings as the
+    model gave it; ``raised``, the decision after the relative decoder and the bottom-up flow;
+    and ``products``, the path scores the walk with the tuned ``(t, k)`` reaches on the raised
+    decisions. A child the replay did not reach keeps its local score and has no product.
+
+    Args:
+        scorer: The decision model, for the visible part of the text.
+        tree: The chunks of the walk.
+        doc: The document.
+        labels: The label texts the walk used.
+        walks: The decisions of every walk for this document.
+        setting: The inference setting the scores were decoded with.
+        items: The retained nodes with their scores before normalisation.
+
+    Returns:
+        The scores, one edge per scored child, and the rule in words.
+    """
     text = scorer.cut_texts([doc.text])[0][0]
     t, k, lam = setting["expand_threshold"], setting["max_children"], setting["bottom_up"]
     edges = []
@@ -62,30 +80,30 @@ def record(
                     if n not in local:
                         continue
                     if n not in products:
-                        action = "outside replay"
+                        pruning = "outside replay"
                     elif n not in tree.children:
-                        action = "leaf"
+                        pruning = "leaf"
                     elif products[n] < t:
-                        action = f"below expansion threshold {t:g}"
+                        pruning = f"below expansion threshold {t:g}"
                     elif ranks[n] > k:
-                        action = f"outside top {k}"
+                        pruning = f"outside top {k}"
                     elif not any(c in local for c in tree.children[n]):
-                        action = "children unavailable in recorded walk"
+                        pruning = "children unavailable in recorded walk"
                     else:
-                        action = "expanded"
+                        pruning = "expanded"
                     edges.append(
                         Edge(
-                            n,
-                            parent,
-                            tuple(group),
-                            names,
-                            local[n],
-                            ranks[n],
-                            raised[n],
-                            products.get(n),
-                            action,
-                            end,
-                            index,
+                            node=n,
+                            parent=parent,
+                            chunk=tuple(group),
+                            labels=names,
+                            local=local[n],
+                            rank=ranks[n],
+                            raised=raised[n],
+                            product=products.get(n),
+                            pruning=pruning,
+                            visible_end=end,
+                            walk=index,
                         )
                     )
     rule = f"Path products, expansion at {t:g}, at most {k} children."

@@ -20,6 +20,8 @@ from hmlc.errors import CorpusError, EmptyCorpusError, InputError, LabelError
 from hmlc.taxonomy import Taxonomy
 
 JSONL_SUFFIXES = (".jsonl", ".jsonl.gz")
+FITTED_ON = ("training set", "development set", "calibration set")
+"""The inputs that settings are fitted on; documents of a known test split are refused there."""
 
 # =============================================================================
 # Conversion
@@ -44,23 +46,23 @@ def as_corpus(
             is checked again).
         labelled: Require labels on every document.
         add_ancestors: Add missing ancestors to the labels instead of raising.
-        what: The name of the input in messages, such as ``"training set"``.
+        what: The name of the input in messages. ``"training set"``, ``"development set"``
+            and ``"calibration set"`` also switch on the split check: a corpus that
+            ``load_dataset`` read as a test split is refused, and a development corpus is
+            refused as training set.
 
     Raises:
         EmptyCorpusError: If there are no documents.
-        LabelError: If ``labelled`` is true and a document has no labels.
-        TypeError: If the input has an unsupported type.
+        LabelError: If ``labelled`` is true and a document has no labels, or has partial
+            labels outside a training set.
+        CorpusError: For a file that does not exist, or a corpus of a split that must stay
+            out of this input.
+        InputError: If the input has an unsupported type (a ``TypeError``).
     """
     corpus = _convert(data, taxonomy, add_ancestors)
     if taxonomy is not None and corpus.taxonomy is not taxonomy and _has_labels(corpus):
         corpus = corpus.with_taxonomy(taxonomy, add_ancestors=add_ancestors)
-    if what in {"development set", "training set", "calibration set"} and corpus.source_split in {
-        "test",
-        "evaluation",
-    }:
-        raise CorpusError(f"Keep evaluation data separate from the {what}.")
-    if what == "training set" and corpus.source_split in {"dev", "calibration"}:
-        raise CorpusError("Keep development and calibration documents out of training.")
+    _check_split(corpus, what)
     if len(corpus) == 0:
         raise EmptyCorpusError(f"the {what} is empty.")
     if labelled and not corpus.is_labelled:
@@ -76,6 +78,20 @@ def as_corpus(
     ):
         raise LabelError(f"Use fully observed labels for the {what}.")
     return corpus
+
+
+def _check_split(corpus: Corpus, what: str) -> None:
+    """Refuse a corpus of a known split where using it would leak.
+
+    A corpus read by ``load_dataset`` knows its split (``Corpus.source_split``). Test documents
+    must not fit settings, and development or calibration documents must not train. A corpus
+    built another way has no known split and passes.
+    """
+    split = corpus.source_split
+    if what in FITTED_ON and split in {"test", "evaluation"}:
+        raise CorpusError(f"Keep evaluation data separate from the {what}.")
+    if what == "training set" and split in {"dev", "calibration"}:
+        raise CorpusError("Keep development and calibration documents out of training.")
 
 
 def _convert(data: Any, taxonomy: Taxonomy | None, add_ancestors: bool) -> Corpus:
@@ -107,7 +123,8 @@ def _convert(data: Any, taxonomy: Taxonomy | None, add_ancestors: bool) -> Corpu
             f"a list of inputs must hold only strings, only dicts or only Documents; found {kinds}."
         )
     raise InputError(
-        f"cannot read documents from a {type(data).__name__}. Pass a string, a list of strings or "
+        f"cannot read documents from an object of type {type(data).__name__}. Pass a string, a "
+        "list of strings or "
         "dicts, a pandas DataFrame, a JSONL path, a Document or a Corpus."
     )
 

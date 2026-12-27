@@ -44,6 +44,7 @@ class HierarchicalGLiClassEnsemble(HierarchicalGLiClass):
     """
 
     info = method_info("hierarchical-gliclass-ensemble")
+    accepts_partial_labels = False
 
     def __init__(
         self,
