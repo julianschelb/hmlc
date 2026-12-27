@@ -1,7 +1,7 @@
 [project]
 name = "hmlc"
 version = "0.1.1"
-description = "Hierarchical multilabel text classification in Python with one API for training, prediction and evaluation."
+description = "Hierarchical multilabel text classification in Python: inference, fine-tuning, evaluation and explanation with one API."
 authors = [
     {name = "Julian Schelb", email = "julian.schelb@uni-konstanz.de"},
 ]
@@ -30,6 +30,7 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Text Processing :: Indexing",
+    "Typing :: Typed",
 ]
 dependencies = [
     "numpy (>=2.0.0,<3.0.0)",
@@ -177,8 +178,7 @@ branch = "main"
 build_command = "python -m build"
 commit_message = "chore(release): v{version} [skip ci]"
 tag_format = "v{version}"
-# The version starts at 0.0.0: the first feat commit releases 0.1.0, and breaking changes stay
-# below 1.0.0 until the API is declared stable.
+# Breaking changes stay below 1.0.0 until the API is declared stable.
 allow_zero_version = true
 major_on_zero = false
 
