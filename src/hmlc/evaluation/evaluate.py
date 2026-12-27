@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import numbers
 import platform
 import sys
 import time
@@ -26,13 +27,14 @@ from typing import Any
 
 from hmlc._version import __version__
 from hmlc.corpus import Corpus
-from hmlc.errors import ConfigError, NotFittedError, did_you_mean
+from hmlc.errors import ConfigError, InputError, NotFittedError, did_you_mean
 from hmlc.evaluation import metrics
 from hmlc.evaluation.bands import band_scores
 from hmlc.evaluation.report import ComparisonTable, Report
 from hmlc.evaluation.thresholds import best_threshold, propagate
 from hmlc.inputs import as_corpus
 from hmlc.predictions import Predictions
+from hmlc.taxonomy import Taxonomy
 
 # =============================================================================
 # Evaluate
@@ -43,7 +45,7 @@ def evaluate(
     source: Any,
     test: Any,
     *,
-    train: Corpus | Mapping[str, int] | None = None,
+    train: Any = None,
     threshold: float | None = None,
     bands: bool = True,
 ) -> Report:
@@ -53,8 +55,9 @@ def evaluate(
         source: A model (it predicts the documents and uses its own threshold) or
             ``Predictions``.
         test: The labelled documents, in any form that ``as_corpus`` accepts.
-        train: The training documents (or their counts per node), for the scores per
-            training-frequency band. A fitted model knows its counts already.
+        train: The training documents, in any form that ``as_corpus`` accepts, or a mapping
+            of node to its number of training documents. They define the training-frequency
+            bands. A fitted model knows its counts already.
         threshold: A threshold that overrides the model's or the predictions'.
         bands: Compute the scores per band when training counts are known.
 
@@ -63,6 +66,9 @@ def evaluate(
 
     Raises:
         NotFittedError: If neither the predictions nor the call give a threshold.
+        InputError: If ``source`` is neither a model nor ``Predictions``.
+        EmptyCorpusError: Without test documents.
+        LabelError: For a test document without labels.
     """
     started = time.perf_counter()
     if isinstance(source, Predictions):
@@ -92,9 +98,11 @@ def evaluate(
         else:
             threshold_source = "default, not tuned"
     else:
-        raise TypeError(f"evaluate takes a model or Predictions, not a {type(source).__name__}.")
+        raise InputError(
+            f"evaluate takes a model or Predictions, not an object of type {type(source).__name__}."
+        )
     if train is not None:
-        counts = train.label_counts() if isinstance(train, Corpus) else Counter(train)
+        counts = training_counts(train, taxonomy)
     if chosen is None:
         raise NotFittedError(f"{name} has no threshold; pass threshold=... or tune one first.")
     report = _report(
@@ -162,6 +170,25 @@ def _report(
     )
 
 
+def training_counts(train: Any, taxonomy: Taxonomy) -> Counter[str]:
+    """Training documents per node, from a mapping of counts or from documents in any form.
+
+    A mapping whose values are all whole numbers is read as counts. Anything else is read as
+    documents, so a path, a list of records or a DataFrame work as they do for ``fit``.
+    """
+    if isinstance(train, Corpus):
+        return train.label_counts()
+    if isinstance(train, Mapping) and all(_is_count(v) for v in train.values()):
+        return Counter({str(node): int(count) for node, count in train.items()})
+    documents = as_corpus(train, taxonomy=taxonomy, labelled=True, what="training set")
+    return documents.label_counts()
+
+
+def _is_count(value: Any) -> bool:
+    """Whether a value is a whole number, of Python or of numpy, and no boolean."""
+    return isinstance(value, numbers.Integral) and not isinstance(value, bool)
+
+
 # =============================================================================
 # Threshold
 # =============================================================================
@@ -213,6 +240,7 @@ def compare(
         methods: Models or predictions, or a mapping of names to them.
         test: The labelled documents to evaluate on.
         train: The training documents, for methods that are not fitted yet and for the bands.
+            A mapping of node to its number of training documents sets the bands only.
         dev: The development documents.
         baseline: The position or name of the baseline.
         resamples: Bootstrap resamples.
@@ -240,11 +268,29 @@ def compare(
         raise ConfigError(f"the baseline {baseline} is not a position among {len(names)} methods.")
     else:
         base = baseline
+    for name, method in items:
+        if not isinstance(method, Predictions) and not hasattr(method, "predict"):
+            raise InputError(
+                f"compare takes a model or Predictions per method; {name!r} is an object of "
+                f"type {type(method).__name__}."
+            )
+    # Every input is read once, so that a file or a one-time iterable serves every method and
+    # all reports share their bands.
+    taxonomy = items[0][1].taxonomy if items else None
+    test_corpus = as_corpus(test, taxonomy=taxonomy, labelled=True, what="test set")
+    counts = None
+    if train is not None and taxonomy is not None:
+        is_counts = isinstance(train, Mapping) and all(_is_count(v) for v in train.values())
+        if not is_counts:
+            train = as_corpus(train, taxonomy=taxonomy, labelled=True, what="training set")
+        counts = training_counts(train, taxonomy)
+    if dev is not None and taxonomy is not None:
+        dev = as_corpus(dev, taxonomy=taxonomy, labelled=True, what="development set")
     reports = []
     for _, method in items:
         if not isinstance(method, Predictions) and not getattr(method, "is_fitted", True):
             method.fit(train, dev)
-        reports.append(evaluate(method, test, train=train if isinstance(train, Corpus) else None))
+        reports.append(evaluate(method, test_corpus, train=counts))
     comparisons = {
         name: report.compare(reports[base], resamples=resamples, seed=seed)
         for k, (name, report) in enumerate(zip(names, reports))

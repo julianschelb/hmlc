@@ -8,11 +8,18 @@ band, and per document the predicted and gold sets, which the paired bootstrap o
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from hmlc.errors import CorpusError, MethodNotAvailableError, did_you_mean
+from hmlc.errors import (
+    CorpusError,
+    HMLCWarning,
+    InputError,
+    MethodNotAvailableError,
+    did_you_mean,
+)
 from hmlc.evaluation.bands import BAND_TITLES, BANDS, BandScores
 from hmlc.evaluation.bootstrap import paired_bootstrap
 from hmlc.taxonomy import Taxonomy
@@ -152,6 +159,14 @@ class Report:
     ) -> Comparison:
         """Compare with another report on the same documents by a paired bootstrap.
 
+        The documents are drawn again with replacement, and both reports are recomputed on
+        every draw. An interval is the range between two percentiles of the resampled
+        differences. It describes the variation over test documents, not over training runs.
+
+        The band rows need the same training counts on both sides. If only one report has
+        counts, they define the bands for both. If the counts differ, the band rows are left
+        out with a warning, since they would depend on the direction of the comparison.
+
         Args:
             other: The report of the other method.
             resamples: The number of resamples.
@@ -162,8 +177,15 @@ class Report:
             The differences (this report minus the other) with their intervals.
 
         Raises:
-            CorpusError: If the two reports cover different documents.
+            InputError: If ``other`` is no report.
+            CorpusError: If the two reports differ in their taxonomy, documents, gold labels
+                or texts.
+            ConfigError: For ``resamples`` below 1 or ``confidence`` outside (0, 1).
         """
+        if not isinstance(other, Report):
+            raise InputError(
+                f"compare needs another Report, not an object of type {type(other).__name__}."
+            )
         if self.taxonomy.fingerprint != other.taxonomy.fingerprint:
             raise CorpusError("Taxonomies differ. Compare reports with identical ordered nodes.")
         if self.provenance.get("prediction_ids") != other.provenance.get("prediction_ids"):
@@ -188,12 +210,28 @@ class Report:
         rows = paired_bootstrap(
             [mine[i] for i in ids],
             [theirs[i] for i in ids],
-            self.train_counts,
+            self._shared_counts(other),
             resamples=resamples,
             seed=seed,
             confidence=confidence,
         )
         return Comparison(self.name, other.name, len(ids), resamples, confidence, rows, seed=seed)
+
+    def _shared_counts(self, other: Report) -> Mapping[str, int] | None:
+        """The training counts that define the bands of a comparison, or ``None`` for no bands."""
+        mine, theirs = self.train_counts, other.train_counts
+        if mine is None or theirs is None:
+            return mine if mine is not None else theirs
+        if {n: c for n, c in mine.items() if c} != {n: c for n, c in theirs.items() if c}:
+            warnings.warn(
+                f"{self.name} and {other.name} have different training counts, so the "
+                "comparison has no band rows. Evaluate both with the same train=... to compare "
+                "bands.",
+                HMLCWarning,
+                stacklevel=3,
+            )
+            return None
+        return mine
 
     # ---------- Printing ----------
 
