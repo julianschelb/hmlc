@@ -12,20 +12,47 @@ taxonomy encodes only its new nodes.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
 
-from hmlc.errors import ModelFolderError
+from hmlc.errors import ConfigError, ModelFolderError
 from hmlc.io import read_json, write_json
 
 if TYPE_CHECKING:
     from hmlc.taxonomy import Taxonomy
 
+logger = logging.getLogger("hmlc")
+
 BGE_M3 = ("BAAI/bge-m3", "5617a9f61b028005a4858fdac845db406aefb181")
 """The Hub id and the revision of the paper's runs (MIT licence)."""
+
+
+def check_revision(model: str, revision: str | None) -> None:
+    """Refuse another Hub model together with the pinned revision of bge-m3.
+
+    The default revision belongs to bge-m3. A setting that changes the model and leaves the
+    revision alone would ask the Hub for a commit the other model does not have. A local folder
+    has no revisions and passes.
+
+    Raises:
+        ConfigError: For a Hub id other than bge-m3 with the revision of bge-m3.
+    """
+    if revision == BGE_M3[1] and model != BGE_M3[0] and not Path(model).is_dir():
+        raise ConfigError(
+            f"the revision {revision[:8]}... is that of {BGE_M3[0]}, not of {model!r}. With "
+            "another encoder pass its own revision, or revision=None for its latest one "
+            "(the settings are named revision or embedder_revision)."
+        )
+
+
+def reading_limit(max_tokens: int, tokenizer_limit: int) -> int:
+    """The tokens an encoder reads per text: the setting, but no more than its tokenizer allows."""
+    return min(max_tokens, tokenizer_limit)
+
 
 # =============================================================================
 # DenseEncoder
@@ -64,6 +91,7 @@ class DenseEncoder:
         max_tokens: int = 8192,
         max_batch_tokens: int = 65536,
     ):
+        check_revision(model, revision)
         import torch
         from transformers import AutoModel, AutoTokenizer
 
@@ -71,6 +99,12 @@ class DenseEncoder:
 
         self.device = torch.device(device)
         self.tok = AutoTokenizer.from_pretrained(model, revision=revision)
+        limit = reading_limit(max_tokens, self.tok.model_max_length)
+        if limit < max_tokens:
+            logger.info(
+                "%s reads at most %d tokens; max_tokens=%d is cut to it", model, limit, max_tokens
+            )
+            max_tokens = limit
         net = AutoModel.from_pretrained(model, revision=revision, attn_implementation="sdpa")
         if precision == "auto":
             precision = "fp16" if self.device.type == "cuda" else "fp32"

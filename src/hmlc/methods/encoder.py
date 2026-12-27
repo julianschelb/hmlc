@@ -91,6 +91,20 @@ class EncoderConfig(Config):
             value = getattr(self, field)
             if value is not None and value < 1:
                 raise ConfigError(f"{name}: {field} must be None or at least 1, not {value}.")
+        for field in ("lr", "head_lr"):
+            if getattr(self, field) <= 0:
+                raise ConfigError(f"{name}: {field} must be above 0, not {getattr(self, field)}.")
+        if not 0 <= self.warmup <= 1:
+            raise ConfigError(f"{name}: warmup is a share of the steps, 0 to 1, not {self.warmup}.")
+        if self.weight_decay < 0:
+            raise ConfigError(
+                f"{name}: weight_decay must not be negative, not {self.weight_decay}."
+            )
+        dropout, hidden = getattr(self, "dropout", 0.0), getattr(self, "hidden", 1)
+        if not 0 <= dropout < 1:
+            raise ConfigError(f"{name}: dropout must be at least 0 and below 1, not {dropout}.")
+        if hidden < 1:
+            raise ConfigError(f"{name}: hidden must be at least 1, not {hidden}.")
 
 
 # =============================================================================
@@ -424,4 +438,5 @@ class EncoderMethod(Classifier):
                 "Missing encoder, head or class order. Restore the complete model folder."
             )
         if (folder / "head.pt").exists():
-            self._weights = folder
+            # An absolute path: the weights load on first use, wherever the process is then.
+            self._weights = folder.resolve()

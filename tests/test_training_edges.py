@@ -9,6 +9,7 @@ import pytest
 
 import hmlc
 from hmlc.callbacks import EarlyStopping, PrintMetrics, check_callbacks
+from hmlc.config import Runtime
 from hmlc.errors import ConfigError, NotFittedError
 
 
@@ -41,6 +42,42 @@ def test_callbacks_are_checked_before_training(data):
     check_callbacks([PrintMetrics(), EarlyStopping()])
 
 
+def test_a_device_that_does_not_exist_is_refused(monkeypatch):
+    import torch
+
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    monkeypatch.setattr(torch.backends.mps, "is_available", lambda: False)
+    for device in ("cuda", "cuda:1", "mps"):
+        with pytest.raises(ConfigError, match=f"device '{device}'.*'auto' or 'cpu'"):
+            Runtime(device=device).resolved_device()
+    assert Runtime(device="auto").resolved_device() == "cpu"
+    assert Runtime(device="cpu").resolved_device() == "cpu"
+
+
+def test_another_encoder_with_the_revision_of_bge_m3_is_refused():
+    from hmlc.backbones.embedder import BGE_M3, check_revision
+
+    with pytest.raises(ConfigError, match="revision=None"):
+        check_revision("intfloat/multilingual-e5-small", BGE_M3[1])
+    check_revision(*BGE_M3)
+    check_revision("intfloat/multilingual-e5-small", None)
+    check_revision("intfloat/multilingual-e5-small", "abc123")
+
+
+def test_a_local_encoder_folder_keeps_the_default_revision(tmp_path):
+    from hmlc.backbones.embedder import BGE_M3, check_revision
+
+    check_revision(str(tmp_path), BGE_M3[1])
+
+
+def test_the_reading_limit_follows_the_tokenizer():
+    from hmlc.backbones.embedder import reading_limit
+
+    assert reading_limit(8192, 512) == 512
+    assert reading_limit(256, 512) == 256
+    assert reading_limit(8192, int(1e30)) == 8192
+
+
 class FailsSecondTime(hmlc.LabelPrior):
     def _train(self, train, dev, callbacks):
         if self.trained_on is not None:
@@ -58,6 +95,35 @@ def test_a_failed_second_fit_blocks_the_model_and_says_what_to_do(data, tmp_path
         model.save(tmp_path / "broken")
     model._train = lambda *args: None  # a later fit that succeeds makes the model usable again
     assert len(model.fit(data.train, dev=data.dev).predict(data.test)) == len(data.test)
+
+
+@pytest.mark.parametrize(
+    "setting",
+    [
+        {"lr": 0},
+        {"lr": -1e-5},
+        {"warmup": 5},
+        {"warmup": -1},
+        {"weight_decay": -1},
+        {"dropout": 1.5},
+        {"hidden": 0},
+    ],
+)
+def test_encoder_settings_are_checked_at_construction(taxonomy, setting):
+    with pytest.raises(ConfigError, match=next(iter(setting))):
+        hmlc.FlatBert(taxonomy, **setting)
+
+
+def test_a_broken_optional_package_is_not_reported_as_missing(tmp_path, monkeypatch):
+    from hmlc.errors import MissingExtraError
+    from hmlc.utils.extras import require
+
+    (tmp_path / "half_installed.py").write_text("import a_dependency_that_is_missing\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    with pytest.raises(MissingExtraError, match="could not import half_installed"):
+        require("half_installed", extra="llm", method="The test")
+    with pytest.raises(MissingExtraError, match="is not installed"):
+        require("not_installed_at_all", extra="llm", method="The test")
 
 
 # ---------- A fit that fails, is refused, or is used while it runs ----------

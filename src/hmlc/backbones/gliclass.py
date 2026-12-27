@@ -12,11 +12,12 @@ multilingual counterparts for German.
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from hmlc.errors import ConfigError
+from hmlc.errors import ConfigError, HMLCWarning
 
 # The revisions of the paper's runs (hmc/methods/gliclass/gliclass_zs.py).
 GLICLASS_MODELS: dict[str, dict[str, tuple[str, str]]] = {
@@ -105,6 +106,16 @@ class GLiClassScorer:
 
         self.repo, self.revision = str(repo), revision
         self.device = torch.device(device)
+        if self.device.type not in ("cuda", "cpu"):
+            # The GLiClass pipeline knows CUDA and the CPU only. Say so, and keep the tensors of
+            # training and inference on the device the model really uses.
+            warnings.warn(
+                f"GLiClass runs on a CUDA device or on the CPU; device {device!r} is not "
+                "supported, so this model runs on the CPU.",
+                HMLCWarning,
+                stacklevel=2,
+            )
+            self.device = torch.device("cpu")
         self.gpu = self.device.type == "cuda"
         model = GLiClassModel.from_pretrained(str(repo), revision=revision)
         if model.config.architecture_type != "uni-encoder":

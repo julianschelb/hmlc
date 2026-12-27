@@ -22,11 +22,19 @@ def require(module: str, *, extra: str, method: str) -> ModuleType:
         method: The method that needs it, for the message.
 
     Raises:
-        MissingExtraError: If the module is not installed.
+        MissingExtraError: If the module is not installed, or is installed and cannot be
+            imported.
     """
     try:
         return importlib.import_module(module)
     except ImportError as error:
+        missing = getattr(error, "name", None) or module
+        if missing.split(".")[0] != module.split(".")[0]:
+            # The module is there, and something it imports is not.
+            raise MissingExtraError(
+                f"{method} could not import {module}: {error}. The package is installed but "
+                f'incomplete. Reinstall it with: pip install --force-reinstall "hmlc[{extra}]"'
+            ) from error
         raise MissingExtraError(
             f"{method} needs the {extra!r} extra ({module} is not installed). Install it with: "
             f'pip install "hmlc[{extra}]"'

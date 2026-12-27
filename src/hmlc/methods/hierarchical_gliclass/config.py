@@ -48,7 +48,8 @@ class HGLiClassConfig(WalkConfig):
     label_children: str = "static"
     """What follows the path of an inner node in its label text: ``"none"``, ``"static"`` (the
     children in id order), ``"relevance"`` (the descendants most similar to the document) or
-    ``"random"`` (a random order per document and walk)."""
+    ``"random"`` (a random order per document and walk). ``"names"`` uses the bare node name
+    instead of the path, for the matched flat control."""
     label_depth: int = 1
     """Descendants listed in a label text: 1 for children, 2 for children and grandchildren."""
     label_words: int = 20
@@ -82,13 +83,16 @@ class HGLiClassConfig(WalkConfig):
     """Up to this many training documents, every item is used in every epoch; above it, an epoch
     has at most ``max_items`` items."""
     message: str | None = None
-    """Experimental parent or local residual. Both require static descriptions."""
+    """Experimental: ``"parent"`` or ``"local"`` adds a small trained adapter to the decision
+    model (``hmlc.experimental.messages``). Both need ``label_children="static"`` and no
+    relevance, entry points or direct score."""
     mask_loss: bool = False
-    """Exclude unsupported labels from the loss, retaining them at inference."""
+    """Leave children without any training document out of the loss. They get no target, so the
+    model is not taught to reject them, and they are still scored at inference."""
     mask_parents: bool = False
-    """Exclude unsupported inner nodes from the wrong-parent draw."""
+    """Draw wrong branches only among inner nodes that have training documents."""
     max_items: int = 400_000
-    """Maximum items above ``small_data`` documents. Zero retains the entire draw."""
+    """The most items of an epoch above ``small_data`` documents; 0 keeps every item."""
     negatives: int = 2
     """Wrong branches per document: inner children of gold nodes that are not gold, drawn at random."""
     rank_weight: float = 0.0
@@ -130,32 +134,36 @@ class HGLiClassConfig(WalkConfig):
                     and self.label_children == "static"
                     and not self.needs_embeddings
                 ),
-                "message requires parent or local with static descriptions and no auxiliary views",
+                f"message must be None, 'parent' or 'local', with label_children='static' and "
+                f"without relevance, entry_points and direct, not {self.message!r}",
             ),
             (
                 min(self.batch_size, self.grad_accum) > 0 and self.max_items >= 0,
-                "use positive batches and a nonnegative item cap",
+                "batch_size and grad_accum must be positive and max_items must not be "
+                f"negative, not {self.batch_size}, {self.grad_accum} and {self.max_items}",
             ),
             (
                 self.lr > 0 and self.max_grad_norm > 0 and 0 <= self.warmup <= 1,
-                "check the learning rate, gradient cap and warmup",
+                "lr and max_grad_norm must be above 0 and warmup between 0 and 1, not "
+                f"{self.lr}, {self.max_grad_norm} and {self.warmup}",
             ),
             (
                 self.label_children in ("names", "none", "static", "relevance", "random"),
-                "label_children must be names, none, static, relevance or random",
+                "label_children must be names, none, static, relevance or random, not "
+                f"{self.label_children!r}",
             ),
-            (self.label_depth in (1, 2), "label_depth must be 1 or 2"),
+            (self.label_depth in (1, 2), f"label_depth must be 1 or 2, not {self.label_depth}"),
             (
                 self.decoder in ("walk", "relative", "expected_hf1"),
-                "decoder must be walk, relative or expected_hf1",
+                f"decoder must be walk, relative or expected_hf1, not {self.decoder!r}",
             ),
             (
-                self.walks == 1 or self.label_children == "random",
+                self.walks <= 1 or self.label_children == "random",
                 "walks > 1 needs label_children='random'",
             ),
             (
                 self.label_words >= 0 and self.negatives >= 0 and self.walks >= 1,
-                "label_words, negatives and walks must not be negative",
+                "label_words and negatives must not be negative and walks must be at least 1",
             ),
             (bool(self.bottom_up), "the bottom_up grid needs a value"),
             (bool(self.direct_weights), "the direct_weights grid needs a value"),

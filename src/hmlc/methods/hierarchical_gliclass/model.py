@@ -513,7 +513,8 @@ class HierarchicalGLiClass(GLiClassWalker):
 
     def _load_state(self, folder: Path) -> None:
         if self._trained:
-            self._weights = folder / "model"
+            # An absolute path: the weights load on first use, wherever the process is then.
+            self._weights = folder.resolve() / "model"
             if self.config.message and not (self._weights / "message.pt").is_file():
                 raise ModelFolderError(
                     "Missing message adapter. Restore the complete model folder."
