@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from shelver.backbones.gliclass import Pass
+from shelver.errors import ConfigError
 from shelver.methods.hierarchical_gliclass.label_texts import LabelTexts
 from shelver.methods.hierarchical_gliclass.tree import ChunkTree
 from shelver.taxonomy import ROOT
@@ -95,6 +96,7 @@ def walk(
     path: list[dict[str, float]] = [{ROOT: 1.0} for _ in range(n)]
     passes = [0] * n
     frontier = [(j, ROOT) for j in range(n)]
+    contexts: dict[tuple[str, str], Any] = {}
     while frontier:
         batch: list[Pass] = []
         owners: list[tuple[int, list[str]]] = []  # the document and the chunk of every pass
@@ -109,7 +111,15 @@ def walk(
                     )
                 )
                 owners.append((j, chunk))
-        for (j, chunk), scores in zip(owners, scorer.score(batch)):
+        if hasattr(scorer, "score_chunks"):
+            rows = scorer.score_chunks(tree, keys, batch, owners, contexts)
+        else:
+            rows = scorer.score(batch)
+        if len(rows) != len(owners):
+            raise ConfigError("Wrong number of scorer rows. Return one per label chunk.")
+        for (j, chunk), scores in zip(owners, rows):
+            if len(scores) != len(chunk) or not all(0 <= p <= 1 for p in scores):
+                raise ConfigError("Invalid scorer row. Return one finite probability per label.")
             passes[j] += 1
             decisions[j].update(zip(chunk, scores))
         next_frontier: list[tuple[int, str]] = []
@@ -150,6 +160,17 @@ def decide(
 # =============================================================================
 
 
+def lift(tree: ChunkTree, dec: Mapping[str, float], lam: float) -> Mapping[str, float]:
+    """Raise parents by the strongest scaled child, from the deepest level upwards."""
+    if lam:
+        dec = dict(dec)
+        for n in sorted(dec, key=lambda n: -tree.level[n]):
+            par = tree.parent[n]
+            if par in dec and lam * dec[n] > dec[par]:
+                dec[par] = lam * dec[n]
+    return dec
+
+
 def replay(
     tree: ChunkTree, dec: Mapping[str, float], t: float, k: int, lam: float = 0.0
 ) -> dict[str, float]:
@@ -160,12 +181,7 @@ def replay(
     (Equation 3 of the paper). A port of ``scores_of`` of ``hmc/methods/hgli/hgli.py`` and of
     ``replay`` of ``explore/i26_errors.py``.
     """
-    if lam:
-        dec = dict(dec)
-        for n in sorted(dec, key=lambda n: -tree.level[n]):
-            par = tree.parent[n]
-            if par in dec and lam * dec[n] > dec[par]:
-                dec[par] = lam * dec[n]
+    dec = lift(tree, dec, lam)
     path: dict[str, float] = {ROOT: 1.0}
     out: dict[str, float] = {}
     stack = [ROOT]

@@ -16,9 +16,6 @@ fusion.fit(train, dev=dev)
 - **`Fusion`** fits a gradient-boosted model over the scores of several methods and the name match,
   monotone in every score, on the development documents.
 
-## Findings of the Paper
+## Comparison scope
 
-Combining HYDRA with Qwen3 did not pay off at the paper's label frequencies: the hybrid never
-differed significantly from HYDRA. It gained only on nodes without training documents (macro F1 on
-these nodes of PubMed from 0 to 8.7), too few to move hF1. A zero-shot fallback adds coverage, not
-accuracy.
+Use pre-fitted members with their own tuning split. Set aside disjoint documents to fit the fusion rule. Check the coverage of each member before adding nodes.

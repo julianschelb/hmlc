@@ -37,6 +37,10 @@ class LabelError(ShelverError, ValueError):
     """Labels that break the rules: not ancestor-closed, or missing where they are needed."""
 
 
+class InputError(ShelverError, TypeError):
+    """An unsupported document type or malformed input."""
+
+
 class CorpusError(ShelverError, ValueError):
     """A corpus that cannot be read or used: a bad line, a duplicate id, a missing field."""
 

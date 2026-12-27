@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from shelver.errors import InputError
+
 # =============================================================================
 # Document
 # =============================================================================
@@ -39,7 +41,7 @@ class Document:
         if not isinstance(self.id, str):
             object.__setattr__(self, "id", str(self.id))
         if not isinstance(self.text, str):
-            raise TypeError(
+            raise InputError(
                 f"the text of document {self.id!r} is a {type(self.text).__name__}, not a string."
             )
 
@@ -64,12 +66,18 @@ class LabelledDocument(Document):
     """
 
     labels: frozenset[str] = field(default_factory=frozenset)
+    observed_depth: int | None = field(default=None, kw_only=True)
+    """Last fully observed level. Deeper labels are unknown when set."""
 
     def __post_init__(self) -> None:
         super().__post_init__()
+        if self.observed_depth is not None and (
+            type(self.observed_depth) is not int or self.observed_depth < 1
+        ):
+            raise InputError(f"Document {self.id!r} needs a positive integer observed_depth.")
         labels = self.labels
         if isinstance(labels, str):
-            raise TypeError(
+            raise InputError(
                 f"the labels of document {self.id!r} are a string; give a list of node ids, "
                 f"such as [{labels!r}]."
             )

@@ -65,6 +65,8 @@ class LabelTexts:
     # ---------- Texts ----------
 
     def _static_text(self, node: str) -> str:
+        if self.mode == "names":
+            return self.taxonomy.name(node)
         text = self.taxonomy.path_text(node)
         if self.mode == "none" or not self.words or node not in self.children:
             return text
@@ -90,7 +92,7 @@ class LabelTexts:
                 and node (walk 0 by default).
             rng: For random children in training: the generator of a fresh order.
         """
-        if self.mode in ("none", "static") or node not in self.descendants:
+        if self.mode in ("names", "none", "static") or node not in self.descendants:
             return self.static[node]
         listed = self.descendants[node]
         if self.mode == "relevance":

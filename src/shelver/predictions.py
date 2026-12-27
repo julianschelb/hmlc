@@ -19,18 +19,18 @@ Example:
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, overload
 
-import numpy as np
-
 from shelver.errors import CorpusError, NotFittedError, UnknownDocumentError, did_you_mean
+from shelver.inference import Trace
 from shelver.io import read_jsonl, write_jsonl
 from shelver.taxonomy import Taxonomy
 
 if TYPE_CHECKING:
+    import numpy as np
     import pandas as pd
 
 TOP_NODES = 200
@@ -47,6 +47,8 @@ def top_columns(matrix: np.ndarray, nodes: Sequence[str], top: int) -> list[dict
 
     Ties keep the order of the columns, as the stable sort of the research code.
     """
+    import numpy as np
+
     k = min(top, matrix.shape[1])
     return [
         {nodes[i]: float(row[i]) for i in np.argsort(-row, kind="stable")[:k]} for row in matrix
@@ -75,9 +77,20 @@ class Candidate:
     path: str
     level: int
     score: float
+    selected: bool | None = None
+    threshold: float | None = None
+    status: str = "candidate"
+    raw_score: float | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        """Export the candidate, including its decision status."""
+        return asdict(self)
 
     def __repr__(self) -> str:
-        return f"Candidate({self.score:.2f}, {self.node!r}, {self.path!r})"
+        return (
+            f"Candidate({self.node!r}, {self.path!r}, level={self.level}, "
+            f"score={self.score:.4g}, raw={self.raw_score}, {self.status}, threshold={self.threshold})"
+        )
 
 
 # =============================================================================
@@ -100,10 +113,26 @@ class Prediction:
     scores: Mapping[str, float]
     threshold: float | None
     taxonomy: Taxonomy = field(compare=False)
+    trace: Trace | None = field(default=None, compare=False)
+    raw_scores: Mapping[str, float] | None = field(default=None, compare=False)
 
     def __post_init__(self) -> None:
         ordered = sorted(((str(n), float(s)) for n, s in self.scores.items()), key=_by_score)
         object.__setattr__(self, "scores", MappingProxyType(dict(ordered)))
+
+        raw = self.scores if self.raw_scores is None else MappingProxyType(dict(self.raw_scores))
+        object.__setattr__(self, "raw_scores", raw)
+
+    def to_dict(self) -> dict[str, Any]:
+        """Export scores and decisions without text, model state or traces."""
+        return {
+            "id": self.id,
+            "threshold": self.threshold,
+            "scores": dict(self.scores),
+            "candidates": [c.to_dict() for c in self.top(None)],
+            "labels": list(self.labels) if self.threshold is not None else None,
+            "raw_labels": list(self.raw_labels) if self.threshold is not None else None,
+        }
 
     @property
     def raw_labels(self) -> tuple[str, ...]:
@@ -133,18 +162,40 @@ class Prediction:
         Nodes that are no longer in the taxonomy are skipped.
         """
         tax = self.taxonomy
+        if k is not None and k <= 0:
+            return []
+        selected = set(self.labels) if self.threshold is not None else set()
+        assigned = set(self.raw_labels) if self.threshold is not None else set()
         out = []
         for node, score in self.scores.items():
             if node not in tax:
                 continue
-            out.append(Candidate(node, tax.name(node), tax.path_text(node), tax.level(node), score))
+            out.append(
+                Candidate(
+                    node,
+                    tax.name(node),
+                    tax.path_text(node),
+                    tax.level(node),
+                    score,
+                    node in selected if self.threshold is not None else None,
+                    self.threshold,
+                    "assigned"
+                    if node in assigned
+                    else "ancestor"
+                    if node in selected
+                    else "candidate",
+                    (self.raw_scores or {}).get(node, score),
+                )
+            )
             if k is not None and len(out) >= k:
                 break
         return out
 
     def with_threshold(self, threshold: float | None) -> Prediction:
         """The same scores with another threshold."""
-        return Prediction(self.id, self.scores, threshold, self.taxonomy)
+        return Prediction(
+            self.id, self.scores, threshold, self.taxonomy, raw_scores=self.raw_scores
+        )
 
     def __repr__(self) -> str:
         if self.threshold is None:
@@ -197,8 +248,24 @@ class Predictions(Sequence[Prediction]):
         *,
         taxonomy: Taxonomy,
         threshold: float | None = None,
+        traces: Sequence[Trace | None] | None = None,
+        raw: Sequence[Mapping[str, float] | None] | None = None,
     ):
-        items = [Prediction(str(i), s, threshold, taxonomy) for i, s in zip(ids, scores)]
+        taxonomy = taxonomy.copy()
+        try:
+            items = [
+                Prediction(
+                    str(i),
+                    s,
+                    threshold,
+                    taxonomy,
+                    traces[j] if traces else None,
+                    raw[j] if raw else None,
+                )
+                for j, (i, s) in enumerate(zip(ids, scores, strict=True))
+            ]
+        except (ValueError, IndexError) as error:
+            raise CorpusError("Check that each document has one valid score row.") from error
         self._items: tuple[Prediction, ...] = tuple(items)
         self._index: dict[str, int] = {}
         for k, p in enumerate(items):
@@ -227,6 +294,8 @@ class Predictions(Sequence[Prediction]):
                 [p.scores for p in part],
                 taxonomy=self._taxonomy,
                 threshold=self._threshold,
+                traces=[p.trace for p in part],
+                raw=[p.raw_scores for p in part],
             )
         if isinstance(key, str):
             if key not in self._index:
@@ -269,7 +338,11 @@ class Predictions(Sequence[Prediction]):
     def with_threshold(self, threshold: float | None) -> Predictions:
         """The same scores with another threshold."""
         return Predictions(
-            self.ids, [p.scores for p in self._items], taxonomy=self._taxonomy, threshold=threshold
+            self.ids,
+            [p.scores for p in self._items],
+            taxonomy=self._taxonomy,
+            threshold=threshold,
+            raw=[p.raw_scores for p in self._items],
         )
 
     # ---------- Export ----------

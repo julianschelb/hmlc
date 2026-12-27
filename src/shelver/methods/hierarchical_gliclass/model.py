@@ -30,14 +30,16 @@ from __future__ import annotations
 import logging
 import random
 import shutil
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from shelver.backbones.embedder import NodeVectors
 from shelver.callbacks import notify
 from shelver.corpus import Corpus
-from shelver.errors import ConfigError
+from shelver.errors import ConfigError, ModelFolderError
+from shelver.inference import Decision
 from shelver.methods.hierarchical_gliclass.config import PRESETS, HGLiClassConfig
 from shelver.methods.hierarchical_gliclass.decoding import (
     average,
@@ -53,6 +55,7 @@ from shelver.methods.hierarchical_gliclass.extensions import (
     entry_decisions,
     teacher_forced_nodes,
 )
+from shelver.methods.hierarchical_gliclass.items import Sampler
 from shelver.methods.hierarchical_gliclass.label_texts import LabelTexts
 from shelver.methods.hierarchical_gliclass.losses import Loss, prior_logits
 from shelver.methods.hierarchical_gliclass.training import train
@@ -93,6 +96,10 @@ class HierarchicalGLiClass(GLiClassWalker):
         scorer: A decision model to use instead of loading GLiClass (for tests and research).
         encoder: A dense encoder to use instead of loading bge-m3.
         loss: A training loss ``(logits, targets, mask) -> loss``.
+        sampler: A deterministic function of gold labels, tree, config and the supplied random stream.
+        checkpoint: Optional restart file written at each completed optimiser update.
+        resume: Restore a matching interrupted run from the checkpoint.
+        decode: Optional function of tree, decisions and inference setting returning node scores.
         **kwargs: A ``preset``, runtime choices and settings, as for every ``Classifier``.
     """
 
@@ -132,14 +139,29 @@ class HierarchicalGLiClass(GLiClassWalker):
         scorer: Scorer | None = None,
         encoder: Any = None,
         loss: Loss | None = None,
+        sampler: Sampler | None = None,
+        checkpoint: str | Path | None = None,
+        resume: bool = False,
+        decode: Callable[[ChunkTree, Decisions, Mapping[str, Any]], dict[str, float]] | None = None,
         **kwargs: Any,
     ):
         super().__init__(taxonomy, config, scorer=scorer, **kwargs)
+        if self.config.message and scorer is not None:
+            raise ConfigError("Message adapters require the built-in GLiClass backbone.")
+        if sampler is not None and not callable(sampler):
+            raise ConfigError("Pass a callable training sampler.")
         self._encoder = encoder
+        self._requires_encoder = encoder is not None
+        self._sampler = sampler
+        self._checkpoint = Path(checkpoint) if checkpoint else None
+        self._resume = resume
+        if resume and not checkpoint:
+            raise ConfigError("Pass checkpoint=... to resume training.")
         self._loss = loss
+        self._decoder = decode
         self._trained = False
         self._node_vectors = NodeVectors()
-        self.budget: dict[str, int] = {}
+        self.budget: dict[str, Any] = {}
 
     # ---------- Backbones ----------
 
@@ -147,6 +169,8 @@ class HierarchicalGLiClass(GLiClassWalker):
     def encoder(self) -> Any:
         """The dense encoder for relevance, entry points and the direct score, loaded on first use."""
         if self._encoder is None:
+            if self._requires_encoder:
+                raise ConfigError("This model needs its custom encoder. Pass encoder=... to load.")
             from shelver.backbones.embedder import DenseEncoder
 
             c = self.config
@@ -183,12 +207,19 @@ class HierarchicalGLiClass(GLiClassWalker):
     # ---------- Views and decoding ----------
 
     def _views(
-        self, keys: Sequence[str], texts: Sequence[str], setting: Mapping[str, Any] | None = None
+        self,
+        keys: Sequence[str],
+        texts: Sequence[str],
+        setting: Mapping[str, Any] | None = None,
+        *,
+        capture: list[LabelTexts] | None = None,
     ) -> Views:
         """The decisions of the walks and the extra views; the loosest walk unless ``setting``."""
         scorer, tree, _ = self._structures()
         c = self.config
         labels = self._document_labels(keys, texts)
+        if capture is not None:
+            capture.append(labels)
         if setting is None:
             t, k = min(c.expand_thresholds), max(c.max_children)
         else:
@@ -221,7 +252,9 @@ class HierarchicalGLiClass(GLiClassWalker):
         t, k, lam = setting["expand_threshold"], setting["max_children"], setting["bottom_up"]
         per_walk = []
         for decisions in walks:
-            if c.decoder == "relative":
+            if self._decoder is not None:
+                per_walk.append(self._decoder(tree, decisions[j], setting))
+            elif c.decoder == "relative":
                 per_walk.append(relative(tree, decisions[j], t, k, lam, setting["rho"]))
             elif c.decoder == "expected_hf1":
                 per_walk.append(expected_hf1(tree, decisions[j], t, k, lam, setting["alpha"]))
@@ -269,7 +302,8 @@ class HierarchicalGLiClass(GLiClassWalker):
         """Whether a walk with the tuned (t, k) gives the same scores as replaying the loosest walk."""
         c = self.config
         return (
-            not setting["bottom_up"]
+            self._decoder is None
+            and not setting["bottom_up"]
             and c.decoder == "walk"
             and c.walks == 1
             and not c.entry_points
@@ -296,16 +330,36 @@ class HierarchicalGLiClass(GLiClassWalker):
         }
 
     def _score(self, corpus: Corpus, *, top: int) -> list[dict[str, float]]:
+        return self._predict_rows(corpus, top=top, trace=False)[0]
+
+    def _predict_rows(
+        self, corpus: Corpus, *, top: int, trace: bool
+    ) -> tuple[list[dict[str, float]], list[Decision]]:
         setting = self.settings if self.threshold_tuned else self._default_setting()
         _, tree, _ = self._structures()
+        capture: list[LabelTexts] = []
         walks, direct, _ = self._views(
-            corpus.ids, corpus.texts, setting if self._walks_directly(setting) else None
+            corpus.ids,
+            corpus.texts,
+            setting if self._walks_directly(setting) else None,
+            capture=capture if trace else None,
         )
         out = []
+        details = []
         for j in range(len(corpus)):
             items = top_list(self._decode(tree, walks, direct, j, setting), top)
             out.append(dict(per_doc_norm(items) if setting["per_doc_norm"] else items))
-        return out
+            if trace and capture and self._decoder is None:
+                detail = self._decision(
+                    corpus[j], capture[0], [w[j] for w in walks], setting, items
+                )
+                if direct is not None:
+                    detail = replace(detail, direct=tuple(direct[j].items()))
+                details.append(detail)
+            elif trace or setting["per_doc_norm"]:
+                rule = "Custom decoder." if self._decoder else self.info.summary
+                details.append(Decision(tuple(items), rule=rule))
+        return out, details
 
     def _train(self, train_set: Corpus, dev: Corpus | None, callbacks: Sequence[Any]) -> None:
         import torch
@@ -314,7 +368,9 @@ class HierarchicalGLiClass(GLiClassWalker):
         devices = range(torch.cuda.device_count()) if torch.cuda.is_available() else []
         # The caller's random state is restored afterwards; inside, the seeding follows the
         # research code.
-        with torch.random.fork_rng(devices=devices):
+        from shelver.training.restart import preserve_random_state
+
+        with preserve_random_state(), torch.random.fork_rng(devices=devices):
             torch.manual_seed(c.seed)
             rng = random.Random(c.seed)
             scorer = self.scorer  # loaded right after the seed, as in the research code
@@ -340,6 +396,10 @@ class HierarchicalGLiClass(GLiClassWalker):
                 c,
                 rng,
                 prior=prior,
+                depths=tuple(getattr(d, "observed_depth", None) for d in train_set),
+                sampler=self._sampler,
+                checkpoint=self._checkpoint,
+                resume=self._resume,
                 loss=self._loss,
                 show_progress=self.runtime.progress,
                 on_epoch_end=on_epoch_end,
@@ -354,6 +414,11 @@ class HierarchicalGLiClass(GLiClassWalker):
         from shelver.inputs import as_corpus
 
         corpus = as_corpus(docs, taxonomy=self.taxonomy, labelled=teacher_forced)
+        self._check_trained()
+        if teacher_forced and self.config.message:
+            raise ConfigError(
+                "Message adapters need the actual visited parent. Use an ordinary walk."
+            )
         if not teacher_forced:
             return self._views(corpus.ids, corpus.texts)[0][0]
         scorer, tree, _ = self._structures()
@@ -382,14 +447,29 @@ class HierarchicalGLiClass(GLiClassWalker):
     # ---------- Persistence ----------
 
     def _state(self) -> dict[str, Any]:
-        return {"trained": self._trained, "budget": self.budget}
+        return {
+            **super()._state(),
+            "custom_encoder": self._requires_encoder,
+            "trained": self._trained,
+            "budget": self.budget,
+        }
 
     def _set_state(self, state: Mapping[str, Any]) -> None:
+        super()._set_state(state)
+        self._requires_encoder = self._requires_encoder or bool(state.get("custom_encoder"))
         self._trained = bool(state.get("trained"))
         self.budget = dict(state.get("budget") or {})
 
     def _save_state(self, folder: Path) -> None:
+        if self._decoder is not None:
+            raise ConfigError(
+                "Custom decoders cannot be saved. Save a model with a built-in decoder."
+            )
         if self._trained:
+            if self._requires_scorer and not hasattr(self._scorer, "save"):
+                raise ConfigError(
+                    "A trained custom scorer must implement save(folder) with compatible weights."
+                )
             if self._scorer is None and self._weights is not None:
                 shutil.copytree(self._weights, folder / "model")  # not loaded: copy the files
             else:
@@ -399,4 +479,16 @@ class HierarchicalGLiClass(GLiClassWalker):
     def _load_state(self, folder: Path) -> None:
         if self._trained:
             self._weights = folder / "model"
+            if self.config.message and not (self._weights / "message.pt").is_file():
+                raise ModelFolderError(
+                    "Missing message adapter. Restore the complete model folder."
+                )
+            if not (self._weights / "config.json").is_file() or not any(
+                p.is_file()
+                for pat in ("*.safetensors", "pytorch_model*.bin")
+                for p in self._weights.glob(pat)
+            ):
+                raise ModelFolderError(
+                    "Missing trained GLiClass weights. Restore the complete model folder."
+                )
         self._node_vectors = NodeVectors.load(folder)

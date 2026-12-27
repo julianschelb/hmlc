@@ -1,5 +1,67 @@
 # Shelver: Design
 
+## Public API revision
+
+Start with `examples/offline.py`. The assertions there and in `examples/real_model.py` specify
+the two entry points. The dated decisions and parity records below describe earlier versions.
+For the current defaults and migration rules see the migration guide.
+
+```python
+import shelver
+
+data = shelver.load_example()
+model = shelver.create("name-match", data.taxonomy)
+text = "Quantum physics describes how light interacts with matter."
+prediction = model.predict([text], trace=True)[0]
+assert prediction.labels == ("S", "SP", "SPQ")
+print(model.explain(text, node="SPQ", prediction=prediction))
+```
+
+A document enters through `inputs.as_corpus`. The hierarchical model builds label chunks,
+walks with one batched scorer, decodes its recorded decisions and attaches a threshold.
+A trace retains those decisions only on request. The evaluator consumes scores independently.
+During fit, sampled chunks become masked losses, then item weighted optimiser updates.
+
+| Existing code | Public home and dependency |
+|---|---|
+| Taxonomy, corpus, documents, datasets | Keep the validated types and bundled files |
+| inputs, label texts, chunk budgets | preprocessing exposes conversion and offsets. Family templates stay with the walker |
+| Training records | augmentation supplies explicit training views and provenance |
+| Backbones | Keep lazy revisions, tokenizer, device and precision |
+| Hierarchical items, loss, training, callbacks | Family sampling and loss use training for accumulation and restart |
+| Walk, decoding, predictions | inference exposes shared search and traces. Keep the existing imports |
+| Name matching and walk decisions | explainability renders decisions and scores perturbations |
+| Reports and bootstraps | Keep evaluation as the metric authority. calibration inspects a separate pool |
+| Catalogue, registry, persistence, CLI | One catalogue and one folder reader with version checks |
+
+Preserve exact IDs, order, thresholds, selected labels and fixture scores. Allow absolute error
+below 0.00001 on CPU model scores after serialisation. Compare new training rules independently
+of inference parity. Keep the old resolved configurations when reading existing folders.
+
+## Engineering checkpoints
+
+The baseline included all pending files. On Python 3.12 the original `poe lint` and
+`poe format-check` passed in 0.39 and 0.14 seconds. Strict type checking passed on 87
+modules in 35.06 seconds. `poe test` took 14.08 seconds with 297 passes, 10 optional
+evaluator skips, 10 deselections and two warnings. The strict documentation build
+took 3.71 seconds. These wall times include startup and are not performance targets.
+
+The offline journey and traced lexical decisions came first. The corrected trainer followed,
+then the matched control, partial labels, held-out search, finite-population audits and
+context adapters. Run `poe test` for the fast boundary and `poe test-slow` with local
+fixtures to repeat the integration checks. [Migration](docs/migration.md) lists changes that
+can affect results. [Method selection](docs/choosing-a-method.md) maps methods to controls
+and tests. [Extensions](docs/extensions.md) explains the sampler and restart boundary.
+
+Both a pretrained Edge model and an original three-epoch Edge folder gave identical scores
+on all eight synthetic development documents before and after the changes. The maximum
+absolute score difference was zero. Document IDs, candidate order, assigned labels and
+thresholds matched, including the saved 0.14 threshold. The old recommendation resolved to
+the original relevance and flow configuration. These checks cover inference compatibility.
+The corrected training rules can change a fresh fit.
+
+## Historical design
+
 Status: approved on 7 Dec 2026 with every recommendation of Section 1. Phases 2, 3 and 5 are done, and
 Phase 4 is done except the training check on a GPU. Section 14 lists what changed during the work, and
 Section 15 holds the parity checks.

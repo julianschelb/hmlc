@@ -190,8 +190,9 @@ class TestModel:
         m = HierarchicalGLiClass(data.taxonomy, scorer=FakeScorer(), encoder=FakeEncoder())
         assert (
             m.preset == "recommended"
-            and m.config.label_children == "relevance"
-            and m.config.label_depth == 2
+            and m.config.label_children == "static"
+            and m.config.label_depth == 1
+            and m.config.mask_loss
         )
         same = shelver.recommended(data.taxonomy, scorer=FakeScorer())
         assert same.config == m.config and same.preset == m.preset

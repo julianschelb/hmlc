@@ -4,6 +4,7 @@
 Exports:
 
 - ``HierarchicalGLiClass``, ``HGLiClassConfig``: the method and its settings;
+- ``FlatGLiClass``: the matched, exhaustive flat control.
 - ``HierarchicalGLiClassEnsemble``: several models with averaged path scores (pilot variant K2);
 - ``ZeroShotGLiClass``, ``ZeroShotGLiClassConfig``: the same walk without training, with the paths
   as label texts;
@@ -26,6 +27,7 @@ from shelver.methods.hierarchical_gliclass import (
 )
 from shelver.methods.hierarchical_gliclass.config import BOTTOM_UP, PRESETS, HGLiClassConfig
 from shelver.methods.hierarchical_gliclass.ensemble import HierarchicalGLiClassEnsemble
+from shelver.methods.hierarchical_gliclass.flat import FlatGLiClass
 from shelver.methods.hierarchical_gliclass.model import HierarchicalGLiClass
 from shelver.methods.hierarchical_gliclass.walker import GLiClassWalker, WalkConfig
 from shelver.methods.hierarchical_gliclass.zero_shot import (
@@ -37,6 +39,7 @@ __all__ = [
     "BOTTOM_UP",
     "PRESETS",
     "GLiClassWalker",
+    "FlatGLiClass",
     "HGLiClassConfig",
     "HierarchicalGLiClass",
     "HierarchicalGLiClassEnsemble",

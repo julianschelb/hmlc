@@ -16,8 +16,6 @@ from __future__ import annotations
 
 from collections.abc import Collection, Iterable, Mapping, Sequence
 
-import numpy as np
-
 from shelver.evaluation.metrics import THRESHOLDS, f1
 from shelver.taxonomy.validation import ROOT
 
@@ -56,6 +54,8 @@ def hf1_by_threshold(
     thresholds: Sequence[float] = THRESHOLDS,
 ) -> list[float]:
     """The hF1 of the documents of ``gold`` at every threshold of the grid."""
+    import numpy as np
+
     values: list[float] = []
     hits: list[bool] = []
     n_gold = 0

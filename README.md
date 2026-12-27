@@ -7,53 +7,77 @@
 
 # Shelver
 
-**Shelver** puts documents on the right shelves of a taxonomy. It assigns each document the nodes of a
-hierarchical classification that it belongs to, such as subject headings, patent classes or the subject
-classification of a research portal. Every node gets a score that you can threshold, and a reviewer can see a
-short list of candidates for each document.
-
-Shelver bundles the methods of the paper *Multilabel Hierarchical Classification for Taxonomy Population*
-behind one API. Training, prediction, evaluation, saving and loading work the same way for every method, so
-switching methods is a one-word change.
-
-> **Status:** in development, not yet on PyPI. Every method of the paper is available; MatchXML,
-> UniDEC, HiLL and RADAr run in an environment of their own (`shelver external setup`). The
-> recommended method, the hierarchical GLiClass, is marked "recommended, settings may change" until
-> the final results of the paper are in.
-
-## Who It Is For
-
-You have:
-
-- a **taxonomy**, a tree of named nodes, possibly thousands of them, many without a single labelled example;
-- **documents** (text);
-- perhaps some **labelled documents**, from none to tens of thousands. A document can belong to several nodes
-  at several depths.
-
-You want to assign nodes to new documents, show a reviewer the best candidates, and keep the classifier working
-when the taxonomy grows.
-
-## Installation
-
-```bash
-pip install shelver
-```
-
-Optional extras: `shelver[llm]` (vLLM and xgrammar for the LLM methods), `shelver[lexical]` (Annif),
-`shelver[docs]` and `shelver[dev]`.
-
-## Quick Start
+Shelver assigns several labels to a document in a tree of categories.
+Try the bundled 15-node taxonomy with a simple name matcher.
+Once installed, this example runs offline without weights, tokens or a GPU.
 
 ```python
 import shelver
 
-data = shelver.load_dataset("my-data/")    # taxonomy.tsv, train.jsonl, dev.jsonl, test.jsonl
-model = shelver.recommended(data.taxonomy).fit(data.train, dev=data.dev)
-
-predictions = model.predict(["A study of the gaps between consecutive primes."])
-print(predictions[0].top(5))               # the five best candidates, with names, paths and scores
-print(shelver.evaluate(model, data.test))  # hierarchical precision, recall and F1, macro F1, per level
+data = shelver.load_example()
+model = shelver.create("name-match", data.taxonomy)
+text = "Quantum physics describes how light interacts with matter."
+result = model.predict([text])[0]
+print(result.top(3))
+print(model.explain(text, node="SPQ"))
 ```
+
+The two candidates are `SP` (Physics) and `SPQ` (Quantum physics).
+Both names occur in the text, so both score 1.
+The matcher adds `S` (Science) as an ancestor.
+The explanation prints the matched characters in the original text.
+
+```text
+SPQ (Science > Physics > Quantum physics) assigned, score 1, threshold 0.5.
+Each name match scores 1 before training.
+Predicted labels S, SP, SPQ.
+[0, 15) 'Quantum physics'
+```
+
+The warning means the initial threshold of 0.5 has never been tuned.
+A score of 1 here records a name match. It does not measure certainty.
+Tune the threshold on development documents and allow an empty candidate list.
+
+```python
+model.tune(data.dev)
+assert model.predict("No match here.")[0].top(3) == []
+```
+
+## Installation
+
+From a checkout with Python 3.11 to 3.14, run `python -m pip install .`.
+For an installed wheel, start with [the offline script](examples/offline.py).
+The `lexical` and `llm` extras enable the optional local backends.
+
+## Hierarchical GLiClass
+
+The [real model tutorial](docs/getting-started.md) trains a small CPU model.
+It needs cached weights or a first download. Use a fresh model directory.
+The synthetic splits demonstrate the API. They cannot establish classification quality.
+
+```python
+import shelver
+
+data = shelver.load_example()
+model = shelver.HierarchicalGLiClass(
+    data.taxonomy, preset="paper-full-v1", model="edge", epochs=1,
+    device="cpu", progress=False,
+)
+doc = data.dev[0]
+print(model.predict(doc)[0].top(3))  # pretrained weights
+model.fit(data.train, dev=data.dev)
+print(shelver.evaluate(model, data.test))
+model.save("my-model/")
+
+restored = shelver.load("my-model/", device="cpu", progress=False)
+result = restored.predict([doc], trace=True)[0]
+print(result.top(3))
+print(restored.explain(doc, node="SPA", method="sentence", prediction=result))
+```
+
+The recommendation now resolves to `paper-full-v1`. Specify that name to pin the recipe.
+The [migration guide](docs/migration.md) covers existing models and the earlier recommendation.
+See [decision traces and evidence](docs/decisions.md) for what happens when the walk skips a branch.
 
 ## A Closer Look
 
@@ -92,7 +116,7 @@ model.taxonomy.add_node("11B99", parent="11B", name="Prime gaps, other")   # sco
 |---|---|---|
 | No labelled documents | `HierarchicalGLiClass` without training, or `ZeroShotGLiClass` | They recognise nodes by their names. Label about 200 documents to tune the threshold. |
 | A few hundred labelled documents | `HierarchicalGLiClass` | One model covers nodes with many, few and no training documents. |
-| Tens of thousands of labelled documents | `HierarchicalGLiClass` or `Hydra` | Both learn the frequent nodes well; only the first also scores unseen nodes. |
+| Tens of thousands of labelled documents | `HierarchicalGLiClass` or `Hydra` | Compare a shared label scorer and fixed level heads. |
 | No GPU | `Annif` or `EmbeddingSimilarity` | Annif trains on a CPU; the embedding method needs no training. |
 | Nodes are added after training | `HierarchicalGLiClass` or a zero-shot method | Trained classifiers with one output per node cannot score a new node. |
 
@@ -103,9 +127,9 @@ findings.
 
 ## Examples
 
-The `examples/` folder trains our method on 500 documents, tunes zero-shot GLiClass, evaluates
-prediction files with the paper's protocol, and adds a node to a trained model. Each runs on the
-example dataset that ships with Shelver.
+[Compare a model with a named reference](examples/compare.py), inspect a paired interval and add
+a node after reloading. [Replace a scorer or decoder](examples/extensions.py) and try explicit
+training augmentation. The [method guide](docs/choosing-a-method.md) lists all 20 entries.
 
 ## Command-Line Interface
 
@@ -113,6 +137,7 @@ example dataset that ships with Shelver.
 shelver methods
 shelver train hierarchical-gliclass --data my-data/ --out my-model/
 shelver predict my-model/ new_documents.jsonl --out predictions.jsonl.gz
+shelver explain my-model/ "Light from distant stars" --node SPA --method sentence
 shelver evaluate my-model/ my-data/test.jsonl
 shelver external setup hill          # the environment of an out-of-process method
 ```

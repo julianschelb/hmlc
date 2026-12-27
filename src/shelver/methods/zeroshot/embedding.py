@@ -29,6 +29,7 @@ from shelver.backbones.embedder import BGE_M3, NodeVectors
 from shelver.config import Config
 from shelver.corpus import Corpus
 from shelver.errors import ConfigError
+from shelver.inference import Decision
 from shelver.methods.base import Classifier
 from shelver.predictions import TOP_NODES, top_columns
 from shelver.registry import method_info
@@ -94,12 +95,15 @@ class EmbeddingSimilarity(Classifier):
     ):
         super().__init__(taxonomy, config, **kwargs)
         self._encoder = encoder
+        self._requires_encoder = encoder is not None
         self._node_vectors = NodeVectors()
 
     @property
     def encoder(self) -> Any:
         """The dense encoder, loaded on first use."""
         if self._encoder is None:
+            if self._requires_encoder:
+                raise ConfigError("This model needs its custom encoder. Pass encoder=... to load.")
             from shelver.backbones.embedder import DenseEncoder
 
             c = self.config
@@ -159,11 +163,35 @@ class EmbeddingSimilarity(Classifier):
         return best
 
     def _score(self, corpus: Corpus, *, top: int) -> list[dict[str, float]]:
+        return self._predict_rows(corpus, top=top, trace=False)[0]
+
+    def _predict_rows(
+        self, corpus: Corpus, *, top: int, trace: bool
+    ) -> tuple[list[dict[str, float]], list[Decision]]:
         setting = (
             self.settings if self.threshold_tuned else {"lo": -1.0, "hi": 1.0, "per_doc": False}
         )
-        mapped = self._mapped(self._similarities(corpus.texts), setting)
-        return top_columns(mapped, list(self.taxonomy.nodes), top)
+        raw = self._similarities(corpus.texts)
+        mapped = self._mapped(raw, setting)
+        nodes = list(self.taxonomy.nodes)
+        scores = top_columns(mapped, nodes, top)
+        index = {node: i for i, node in enumerate(nodes)}
+        details = []
+        for row, selected in zip(raw, scores):
+            interval = (
+                (float(row.min()), float(row.max()))
+                if setting["per_doc"]
+                else (setting["lo"], setting["hi"])
+            )
+            rule = f"Raise path cosine similarities to the best descendant, map {interval} linearly to [0, 1] and clip."
+            details.append(Decision(tuple((n, float(row[index[n]])) for n in selected), rule=rule))
+        return scores, details
+
+    def _state(self) -> dict[str, Any]:
+        return {"custom_encoder": self._requires_encoder}
+
+    def _set_state(self, state: Mapping[str, Any]) -> None:
+        self._requires_encoder = self._requires_encoder or bool(state.get("custom_encoder"))
 
     def _save_state(self, folder: Path) -> None:
         self._node_vectors.save(folder)

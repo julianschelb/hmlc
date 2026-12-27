@@ -22,10 +22,6 @@ Documents and the paths of the nodes are encoded with bge-m3. A node scores its 
 the document, passed up the taxonomy, so that a parent scores at least as high as its best
 descendant.
 
-## Findings of the Paper
+## Comparison scope
 
-No zero-shot method replaced a trained classifier. All stayed far below the trained methods and
-significantly below the flat baseline. With 500 training documents, every trained method beat all
-zero-shot methods except Annif on BGC. For a new taxonomy, a few hundred labelled documents were
-worth more than any zero-shot method. The zero-shot methods are useful where a node has no training
-document at all.
+For a matched starting point, predict with `HierarchicalGLiClass` before training. It uses the same descriptions as the trained model. The path-only variant changes the label text.

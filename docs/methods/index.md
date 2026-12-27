@@ -1,6 +1,6 @@
 # Methods
 
-Every method in Shelver has the same interface: `fit`, `tune`, `predict`, `predict_scores`,
+Every method in Shelver has the same interface: `fit`, `tune`, `predict`, `predict_scores`, `explain`,
 `evaluate`, `save` and `load`. Each one has a config dataclass whose fields are its settings, and
 every field is also a keyword of the constructor.
 
@@ -14,7 +14,7 @@ model.tune(dev)                            # tune again, for example on new docu
 
 | Family | Methods | Page |
 |---|---|---|
-| Ours | `HierarchicalGLiClass`, its seed ensemble | [The hierarchical GLiClass](hierarchical-gliclass.md) |
+| GLiClass | `HierarchicalGLiClass`, `FlatGLiClass`, seed ensemble | [The hierarchical GLiClass](hierarchical-gliclass.md) |
 | Zero-shot | `ZeroShotGLiClass`, `EmbeddingSimilarity` | [Zero-shot methods](zero-shot.md) |
 | LLMs | `LLMTraversal`, `LLMRetrievalTraversal`, `LLMAgent` | [LLM methods](llm.md) |
 | Trained baselines | `FlatBert`, `ConditionalBert`, `Hydra`, `LabelPrior` | [Trained baselines](trained.md) |

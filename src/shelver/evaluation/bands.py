@@ -21,8 +21,6 @@ import math
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 
-import numpy as np
-
 BANDS: tuple[tuple[int, float, str], ...] = (
     (0, 0, "0"),
     (1, 9, "1-9"),
@@ -82,6 +80,8 @@ def band_scores(
         threshold: The decision threshold.
         counts: Training documents per node; nodes not in it have 0.
     """
+    import numpy as np
+
     band: dict[str, int] = {}  # node to band index, computed once per node
 
     def band_index(node: str) -> int:

@@ -20,9 +20,6 @@ model = Hydra(taxonomy).fit(train, dev=dev)
 Training keeps the epoch with the best dev hF1 and stops early when it no longer improves. The epoch
 cap follows the paper's runs: about 400,000 training examples, between 10 and 20 epochs.
 
-## Findings of the Paper
+## Comparison scope
 
-HILL and HYDRA populated a taxonomy best with the full training sets (mean 73.4 and 73.1 hF1 against
-72.2 for the flat baseline), but their leads were small. HYDRA needed the least training data of the
-trained methods: on MultiEURLEX it reached 90% of its full-data hF1 with 3,600 documents, the flat
-baseline with 7,800. Every encoder scored zero on nodes without training documents.
+Use a common split for the three encoders. Add the [matched flat GLiClass control](hierarchical-gliclass.md#matched-flat-gliclass) to separate encoder choice from sibling grouping.

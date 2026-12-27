@@ -4,7 +4,7 @@ This guide covers the setup and the workflows for working on Shelver.
 
 ## Prerequisites
 
-- Python 3.11 to 3.13
+- Python 3.11 to 3.14
 - Git
 
 ## Setup
@@ -68,7 +68,7 @@ poe docs-build    # strict build into site/
 |---|---|
 | **Lint & Format** | ruff check and format check |
 | **Type Check** | mypy on Python 3.12 |
-| **Test** | pytest on Python 3.11 to 3.13, without the `slow` and `gpu` tests |
+| **Test** | pytest on Python 3.11 to 3.14, without the `slow` and `gpu` tests |
 | **Slow Tests** | the `slow` tests on Python 3.12, with the Hugging Face cache kept between runs |
 | **Docs Build** | `mkdocs build --strict` |
 | **Package Build** | build the sdist and wheel, and check them with twine |
@@ -123,3 +123,12 @@ missing environment on first use, without protection.
 | Serve docs | `poe docs` |
 | Build docs | `poe docs-build` |
 | Preview next version | `semantic-release version --print` |
+
+## Local verification
+
+Run `poe lint`, `poe format-check`, `poe typecheck`, `poe test` and `poe docs-build`.
+Use `poe test-slow` for cached real CPU models and optional backends.
+Set `HF_HUB_OFFLINE=1` before those tests if the checkpoints are already present.
+Run `python -m build` and `twine check dist/*`, then test the wheel in a separate environment
+from outside the checkout. Run `examples/offline.py` with networking disabled.
+Keep optional service and GPU checks separate from synthetic tests.

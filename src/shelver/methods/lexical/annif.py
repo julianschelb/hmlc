@@ -90,6 +90,7 @@ class Annif(Classifier):
 
     def _annif(self, *args: str) -> None:
         require("annif", extra="lexical", method="Annif")
+        require("omikuji", extra="lexical", method="Annif")
         workdir = self._work()
         exe = (
             shutil.which("annif", path=str(Path(sys.executable).parent))
@@ -228,6 +229,7 @@ class Annif(Classifier):
 
     def _train(self, train: Corpus, dev: Corpus | None, callbacks: Sequence[Any]) -> None:
         require("annif", extra="lexical", method="Annif")
+        require("omikuji", extra="lexical", method="Annif")
         self.workdir = temporary_workdir(self, "shelver-annif-")
         (self.workdir / "data").mkdir()
         self._write_vocab(self.workdir / "vocab.ttl")

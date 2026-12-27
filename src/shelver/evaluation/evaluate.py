@@ -14,10 +14,17 @@ Example:
 
 from __future__ import annotations
 
+import hashlib
+import json
+import platform
+import sys
+import time
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from typing import Any
 
+from shelver._version import __version__
 from shelver.corpus import Corpus
 from shelver.errors import ConfigError, NotFittedError, did_you_mean
 from shelver.evaluation import metrics
@@ -57,6 +64,7 @@ def evaluate(
     Raises:
         NotFittedError: If neither the predictions nor the call give a threshold.
     """
+    started = time.perf_counter()
     if isinstance(source, Predictions):
         predictions = source
         taxonomy = source.taxonomy
@@ -89,9 +97,28 @@ def evaluate(
         counts = train.label_counts() if isinstance(train, Corpus) else Counter(train)
     if chosen is None:
         raise NotFittedError(f"{name} has no threshold; pass threshold=... or tune one first.")
-    return _report(
+    report = _report(
         predictions, test_corpus, float(chosen), threshold_source, name, counts if bands else None
     )
+    digests = {d.id: hashlib.sha256(d.text.encode()).hexdigest() for d in test_corpus}
+    provenance: dict[str, Any] = {
+        "shelver": __version__,
+        "python": platform.python_version(),
+        "versions": {
+            key: str(sys.modules[key].__version__)
+            for key in ("numpy", "torch", "transformers", "gliclass", "scipy", "sklearn", "pandas")
+            if key in sys.modules and hasattr(sys.modules[key], "__version__")
+        },
+        "prediction_ids": hashlib.sha256(json.dumps(sorted(predictions.ids)).encode()).hexdigest(),
+        "split": test_corpus.source_split,
+        "documents": hashlib.sha256(json.dumps(digests, sort_keys=True).encode()).hexdigest(),
+        "order": hashlib.sha256(json.dumps(test_corpus.ids).encode()).hexdigest(),
+        "taxonomy": taxonomy.fingerprint,
+        "seconds": time.perf_counter() - started,
+    }
+    if hasattr(source, "config"):
+        provenance.update(config=source.config.to_dict(), settings=dict(source.settings))
+    return replace(report, provenance=provenance)
 
 
 def _report(

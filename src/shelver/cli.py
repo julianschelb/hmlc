@@ -1,5 +1,5 @@
 # cli.py
-"""The command-line tool: ``shelver methods``, ``train``, ``predict``, ``evaluate`` and ``external``.
+"""The command-line tool: ``shelver methods``, ``train``, ``predict``, ``explain``, ``evaluate`` and ``external``.
 
 Examples:
     ```bash
@@ -81,6 +81,19 @@ def _predict(args: argparse.Namespace) -> int:
     predictions = model.predict(docs, threshold=args.threshold, top=args.top)
     predictions.to_jsonl(args.out, top=args.top, labels=True)
     print(f"{predictions!r}, written to {args.out}")
+    return 0
+
+
+def _explain(args: argparse.Namespace) -> int:
+    from shelver.methods.base import load
+
+    model = load(args.model, device=args.device, progress=False)
+    from shelver.documents import Document
+
+    explanation = model.explain(
+        Document("1", args.text), node=args.node, method=args.method, seed=args.seed
+    )
+    print(json.dumps(explanation.to_dict(), ensure_ascii=False) if args.json else explanation)
     return 0
 
 
@@ -174,6 +187,20 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--top", type=int, default=TOP_NODES, help="nodes kept per document")
     p.add_argument("--device", default="auto")
     p.set_defaults(func=_predict)
+
+    p = sub.add_parser("explain", help="inspect one decision with a saved model")
+    p.add_argument("model", help="the folder of a saved model")
+    p.add_argument("text", help="one document as text")
+    p.add_argument("--node", required=True, help="target node ID")
+    p.add_argument(
+        "--method", default="decision", choices=("decision", "sentence", "occlusion", "lime")
+    )
+    p.add_argument("--seed", type=int, default=1, help="seed for LIME")
+    p.add_argument(
+        "--json", action="store_true", help="export offsets and scores without the document"
+    )
+    p.add_argument("--device", default="auto")
+    p.set_defaults(func=_explain)
 
     p = sub.add_parser("evaluate", help="evaluate a saved model or a prediction file")
     p.add_argument("source", help="a saved model folder or a prediction file")

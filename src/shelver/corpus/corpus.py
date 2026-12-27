@@ -68,6 +68,7 @@ class Corpus(Sequence[Document]):
         *,
         taxonomy: Taxonomy | None = None,
         add_ancestors: bool = False,
+        source_split: str | None = None,
         _where: Callable[[int, Document], str] | None = None,
     ):
         where = _where or (lambda i, doc: f"document {doc.id!r}")
@@ -91,6 +92,7 @@ class Corpus(Sequence[Document]):
         self._docs: tuple[Document, ...] = tuple(docs)
         self._index = index
         self._taxonomy = taxonomy
+        self.source_split = source_split
 
     # ---------- Constructors ----------
 
@@ -178,7 +180,7 @@ class Corpus(Sequence[Document]):
     @classmethod
     def from_texts(cls, texts: Iterable[str], *, ids: Iterable[str] | None = None) -> Corpus:
         """Build an unlabelled corpus from texts; ids default to ``"1"``, ``"2"``, ..."""
-        texts = list(texts)
+        texts = [texts] if isinstance(texts, str) else list(texts)
         id_list = (
             [str(i) for i in ids] if ids is not None else [str(i + 1) for i in range(len(texts))]
         )
@@ -320,16 +322,21 @@ class Corpus(Sequence[Document]):
                 if node in self._taxonomy:
                     drop.update(self._taxonomy.descendants(node))
         docs = [
-            LabelledDocument(d.id, d.text, d.labels - drop)
+            LabelledDocument(d.id, d.text, d.labels - drop, observed_depth=d.observed_depth)
             if isinstance(d, LabelledDocument)
             else d
             for d in self._docs
         ]
-        return Corpus(docs, taxonomy=self._taxonomy)
+        return Corpus(docs, taxonomy=self._taxonomy, source_split=self.source_split)
 
     def with_taxonomy(self, taxonomy: Taxonomy, *, add_ancestors: bool = False) -> Corpus:
         """The same documents, checked against another taxonomy."""
-        return Corpus(self._docs, taxonomy=taxonomy, add_ancestors=add_ancestors)
+        return Corpus(
+            self._docs,
+            taxonomy=taxonomy,
+            add_ancestors=add_ancestors,
+            source_split=self.source_split,
+        )
 
     # ---------- Statistics ----------
 
@@ -361,6 +368,8 @@ class Corpus(Sequence[Document]):
             record: dict[str, Any] = {"id": d.id, "text": d.text}
             if isinstance(d, LabelledDocument):
                 record["labels"] = self._sorted_labels(d.labels)
+                if d.observed_depth is not None:
+                    record["observed_depth"] = d.observed_depth
             out.append(record)
         return out
 
@@ -400,7 +409,7 @@ class Corpus(Sequence[Document]):
 
     def _derive(self, docs: Iterable[Document]) -> Corpus:
         # The documents were checked already; skip the label check.
-        out = Corpus(docs)
+        out = Corpus(docs, source_split=self.source_split)
         out._taxonomy = self._taxonomy
         return out
 

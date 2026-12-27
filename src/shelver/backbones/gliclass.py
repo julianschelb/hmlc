@@ -162,6 +162,16 @@ class GLiClassScorer:
 
     # ---------- Scoring ----------
 
+    def visible_end(self, text: str, labels: Sequence[str]) -> int:
+        """Map the final visible token in the actual combined prompt back to the source."""
+        prompt = self.pipe.prepare_input(text, list(labels))
+        prefix = len(prompt) - len(text) if self.model.config.prompt_first else 0
+        encoded = self.tok(
+            prompt, truncation=True, max_length=self.max_length, return_offsets_mapping=True
+        )
+        end = max((b - prefix for a, b in encoded["offset_mapping"] if b > prefix), default=0)
+        return min(len(text), end)
+
     def autocast(self) -> Any:
         """Autocast at the scorer's precision; nothing for fp32."""
         from shelver.utils.device import autocast

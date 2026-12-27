@@ -52,7 +52,7 @@ def fake_env(tmp_path, monkeypatch):
     )
     code = tmp_path / "code"
     code.mkdir()
-    for method in ("hill", "unidec", "matchxml"):
+    for method in ("hill", "unidec", "matchxml", "radar"):
         environment.register(method, code, sys.executable)
     return tmp_path
 
@@ -78,6 +78,18 @@ def test_fit_predict_save_load(fake_env, data, tmp_path):
     model.save(tmp_path / "saved")
     loaded = shelver.load(tmp_path / "saved")
     assert loaded.predict_scores(["Some poetry about jazz."]) == [scores]
+
+
+@pytest.mark.parametrize("name", ["hill", "matchxml", "unidec", "radar"])
+def test_wrapped_contract(name, fake_env, data, tmp_path):
+    model = shelver.create(name, data.taxonomy, epochs=1, progress=False)
+    assert model.info.setup_required() is None
+    model.fit(data.train, dev=data.dev)
+    path = model.save(tmp_path / "external")
+    other = shelver.load(path, progress=False)
+    result = other.predict(data.dev, trace=True)
+    assert model.evaluate(data.dev).hf1 == shelver.evaluate(result, data.dev).hf1
+    assert other.explain(data.dev[0], node="S", prediction=result[0]).labels == result[0].labels
 
 
 def test_the_temporary_model_folder_goes_with_the_model(fake_env, data):

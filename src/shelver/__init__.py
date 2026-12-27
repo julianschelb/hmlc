@@ -19,8 +19,8 @@ Exports:
 
 - Data: ``Taxonomy``, ``Node``, ``ROOT``, ``Document``, ``LabelledDocument``, ``Corpus``,
   ``Dataset``, ``load_dataset``, ``load_example``;
-- Predictions: ``Prediction``, ``Predictions``, ``Candidate``;
-- Methods: ``Classifier``, ``HierarchicalGLiClass``, ``HierarchicalGLiClassEnsemble``,
+- Predictions: ``Prediction``, ``Predictions``, ``Candidate``, ``Explanation``;
+- Methods: ``Classifier``, ``FlatGLiClass``, ``HierarchicalGLiClass``, ``HierarchicalGLiClassEnsemble``,
   ``ZeroShotGLiClass``, ``EmbeddingSimilarity``, ``FlatBert``, ``ConditionalBert``, ``Hydra``,
   ``LLMTraversal``, ``LLMRetrievalTraversal``, ``LLMAgent``, ``NameMatch``, ``Annif``,
   ``Hybrid``, ``Fusion``, ``HiLL``, ``Radar``, ``UniDEC``, ``MatchXML``, ``LabelPrior``, each with
@@ -67,6 +67,7 @@ from shelver.evaluation import (
     evaluate,
     tune_threshold,
 )
+from shelver.explainability import Explanation
 from shelver.methods import EXPORTS as _METHOD_EXPORTS
 from shelver.methods import Classifier, load
 from shelver.predictions import Candidate, Prediction, Predictions
@@ -104,6 +105,7 @@ if TYPE_CHECKING:
         ExternalConfig,
         FlatBert,
         FlatConfig,
+        FlatGLiClass,
         Fusion,
         FusionConfig,
         HGLiClassConfig,
@@ -145,6 +147,7 @@ __all__ = [
     "Dataset",
     "Document",
     "EmptyCorpusError",
+    "Explanation",
     "ExternalMethodError",
     "LabelError",
     "LabelledDocument",
@@ -187,6 +190,7 @@ __all__ = [
     "FlatConfig",
     "Fusion",
     "FusionConfig",
+    "FlatGLiClass",
     "HGLiClassConfig",
     "HiLL",
     "HierarchicalGLiClass",

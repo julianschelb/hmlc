@@ -26,6 +26,17 @@ shelver train label-prior --data my-data/ --out prior/ --set seed=3
 `--set NAME=VALUE` changes a setting and can be repeated; values are read as JSON, so lists and
 numbers work. `--preset` picks a named preset of the method.
 
+## `shelver explain`
+
+Pass one literal text and a node from the saved model's taxonomy.
+The default `decision` reports the assignment and threshold.
+For single-walk GLiClass use `--method sentence`, `occlusion` or `lime` to rescore text.
+Use `--seed` for the surrogate and `--json` for a structured export without document text.
+
+```bash
+shelver explain my-model/ "Galaxies emit light." --node SPA --method sentence --device cpu
+```
+
 ## `shelver predict`
 
 Scores documents with a saved model and writes the [prediction format](data-format.md).

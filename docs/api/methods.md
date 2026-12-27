@@ -14,6 +14,8 @@
 
 ::: shelver.methods.hierarchical_gliclass.model.HierarchicalGLiClass
 
+::: shelver.methods.hierarchical_gliclass.flat.FlatGLiClass
+
 ::: shelver.methods.hierarchical_gliclass.config.HGLiClassConfig
 
 ::: shelver.methods.hierarchical_gliclass.ensemble.HierarchicalGLiClassEnsemble

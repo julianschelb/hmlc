@@ -4,11 +4,12 @@
 A port of ``train_model`` of ``hmc/methods/hgli/pilot.py`` with the item cap of
 ``hmc/methods/hgli/hgli.py``:
 
-- 3 epochs up to 2,000 training documents; above, one epoch of at most 400,000 items;
+- 3 epochs up to 2,000 training documents. Above this the original cap was 400,000 items.
+  The full recipe includes all items and sizes the schedule from the actual shuffled draws.
 - the items of an epoch are built and shuffled with the method's random generator, which also
   draws the random children of a batch, in the order of the research code;
-- the scorer's autocast precision (bf16 on a GPU); a batch that runs out of GPU memory is skipped
-  and counted, as in the research runs;
+- the scorer's autocast precision (bf16 on a GPU); a batch that runs out of memory stops the fit explicitly.
+  Resume only at an update that completed before the failure.
 - the last epoch's model is kept.
 
 The loss is a callable ``(logits, targets, mask) -> loss`` (``losses.py``).
@@ -16,18 +17,23 @@ The loss is a callable ``(logits, targets, mask) -> loss`` (``losses.py``).
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 import math
 import random
 import time
 from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
+from shelver.errors import ConfigError
 from shelver.methods.hierarchical_gliclass.config import HGLiClassConfig
-from shelver.methods.hierarchical_gliclass.items import Item, build_items
+from shelver.methods.hierarchical_gliclass.items import Item, Sampler, build_items
 from shelver.methods.hierarchical_gliclass.label_texts import LabelTexts
 from shelver.methods.hierarchical_gliclass.losses import Loss, bce, bce_with_rank
 from shelver.methods.hierarchical_gliclass.tree import ChunkTree
+from shelver.training import Restart, batches
 from shelver.utils.logging import progress
 
 logger = logging.getLogger("shelver")
@@ -48,23 +54,99 @@ def default_loss(config: HGLiClassConfig) -> Loss:
     return bce_with_rank(config.rank_weight) if config.rank_weight else bce
 
 
-def epoch_budget(
-    config: HGLiClassConfig, gold_sets: Sequence[frozenset[str]], tree: ChunkTree
-) -> dict[str, int]:
-    """The epochs, the items per epoch and the optimiser steps of a training run."""
-    n_docs = len(gold_sets)
-    small = n_docs <= config.small_data
-    if config.epochs is not None:
-        epochs = config.epochs
+def _sample(
+    config: HGLiClassConfig,
+    gold: Sequence[frozenset[str]],
+    tree: ChunkTree,
+    rng: random.Random,
+    depths: Sequence[int | None],
+    sampler: Sampler | None,
+) -> tuple[list[Item], dict[str, int]]:
+    if sampler:
+        items = sampler(gold, tree, config, rng)
     else:
-        epochs = SMALL_DATA_EPOCHS if small else LARGE_DATA_EPOCHS
-    # The items are counted on a generator of their own, so that the method's generator draws
-    # the same items and random children as in the research code.
-    uncapped_items = len(build_items(gold_sets, tree, config.negatives, random.Random(0)))
-    capped = not small and config.max_items > 0
-    per_epoch = min(uncapped_items, config.max_items) if capped else uncapped_items
-    steps = max(1, epochs * math.ceil(per_epoch / (config.batch_size * config.grad_accum)))
-    return {"epochs": epochs, "items_per_epoch": per_epoch, "steps": steps}
+        items = build_items(
+            gold,
+            tree,
+            config.negatives,
+            rng,
+            mask_loss=config.mask_loss,
+            mask_parents=config.mask_parents,
+            depths=depths,
+        )
+    sampled = len(items)
+    rng.shuffle(items)
+    limit = config.max_items if len(gold) > config.small_data else 0
+    if limit and limit < len(items):
+        # Keep the first shuffled occurrence of each document. Fill spare slots in draw order.
+        first: dict[int, int] = {}
+        for index, row in enumerate(items):
+            first.setdefault(row[0], index)
+        required = set(first.values())
+        spare = limit - len(required)
+        if spare < 0:
+            raise ConfigError(
+                "Item cap left documents out. Increase max_items or use zero for all items."
+            )
+        kept = []
+        for index, row in enumerate(items):
+            if index in required:
+                kept.append(row)
+            elif spare:
+                kept.append(row)
+                spare -= 1
+        items = kept
+    documents = {row[0] for row in items}
+    if not items or documents != set(range(len(gold))):
+        raise ConfigError(
+            "Sampler or item cap left documents out. Increase max_items or use zero for all items."
+        )
+    n = len(items)
+    return items, dict(
+        sampled=sampled,
+        items=n,
+        documents=len(documents),
+        batches=math.ceil(n / config.batch_size),
+        steps=math.ceil(n / (config.batch_size * config.grad_accum)),
+    )
+
+
+def epoch_budget(
+    config: HGLiClassConfig,
+    gold_sets: Sequence[frozenset[str]],
+    tree: ChunkTree,
+    *,
+    depths: Sequence[int | None] = (),
+    sampler: Sampler | None = None,
+    rng: random.Random | None = None,
+    labels: LabelTexts | None = None,
+    keys: Sequence[str] = (),
+) -> dict[str, Any]:
+    """Preview each shuffled epoch on a clone of the actual generator, including random labels."""
+    epochs = config.epochs or (
+        SMALL_DATA_EPOCHS if len(gold_sets) <= config.small_data else LARGE_DATA_EPOCHS
+    )
+    stream = random.Random(config.seed)
+    if rng is not None:
+        stream.setstate(rng.getstate())
+    plans = []
+    for epoch in range(epochs):
+        items, counts = _sample(config, gold_sets, tree, stream, depths, sampler)
+        plans.append(counts)
+        if config.label_children == "random" and epoch + 1 < epochs:
+            if labels is None:
+                raise ConfigError("Random descriptions need labels and keys to plan later epochs.")
+            for j, chunk, _, _ in items:
+                for n in chunk:
+                    labels.text(keys[j], n, rng=stream)
+        del items
+    return dict(
+        epochs=epochs,
+        items_per_epoch=plans[0]["items"],
+        steps=sum(p["steps"] for p in plans),
+        plans=plans,
+        cap=config.max_items if len(gold_sets) > config.small_data else 0,
+    )
 
 
 def batch_tensors(
@@ -81,8 +163,12 @@ def batch_tensors(
     mask = torch.zeros(len(batch), n_labels, device=device)
     adjustment = torch.zeros(len(batch), n_labels, device=device)
     for j, (_, chunk, _, item_targets) in enumerate(batch):
-        targets[j, : len(item_targets)] = torch.tensor(item_targets, device=device)
-        mask[j, : len(item_targets)] = 1.0
+        targets[j, : len(item_targets)] = torch.tensor(
+            [x or 0.0 for x in item_targets], device=device
+        )
+        mask[j, : len(item_targets)] = torch.tensor(
+            [x is not None for x in item_targets], device=device
+        )
         if config.logit_adjustment and prior is not None:
             adjustment[j, : len(chunk)] = torch.tensor(
                 [config.logit_adjustment * prior[c] for c in chunk], device=device
@@ -102,9 +188,13 @@ def train(
     *,
     prior: Mapping[str, float] | None = None,
     loss: Loss | None = None,
+    sampler: Sampler | None = None,
+    depths: Sequence[int | None] = (),
+    checkpoint: Path | None = None,
+    resume: bool = False,
     show_progress: bool = True,
     on_epoch_end: Callable[[int, dict[str, Any]], bool | None] | None = None,
-) -> tuple[list[dict[str, Any]], dict[str, int]]:
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Fine-tune the decision model on the decisions of the walk.
 
     Args:
@@ -116,6 +206,10 @@ def train(
         keys: Their ids (the keys of the label texts).
         config: The settings.
         rng: The random generator of items and random children.
+        depths: Last observed level per document. Deeper decisions have no targets.
+        sampler: A deterministic alternative item draw.
+        checkpoint: Path for atomic snapshots after complete optimiser updates.
+        resume: Restore the last update for these data and settings.
         prior: log prior(node | parent), for the logit adjustment.
         loss: The loss; ``default_loss(config)`` if not given.
         show_progress: Show a progress bar per epoch.
@@ -128,8 +222,10 @@ def train(
 
     loss_fn = loss or default_loss(config)
     model = scorer.model
-    budget = epoch_budget(config, gold_sets, tree)
-    epochs, per_epoch, steps = budget["epochs"], budget["items_per_epoch"], budget["steps"]
+    budget = epoch_budget(
+        config, gold_sets, tree, depths=depths, sampler=sampler, rng=rng, labels=labels, keys=keys
+    )
+    epochs, steps = budget["epochs"], budget["steps"]
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=config.lr, weight_decay=config.weight_decay)
     warmup_steps = max(1, config.warmup * steps)
@@ -137,59 +233,113 @@ def train(
         opt, lambda s: min(1.0, (s + 1) / warmup_steps) * max(0.0, 1 - s / steps)
     )
     cut, _ = scorer.cut_texts(texts)
-    logger.info(
-        "training: %d documents, %d items per epoch, %d epochs, %d steps",
-        len(gold_sets),
-        per_epoch,
-        epochs,
-        steps,
-    )
-    history: list[dict[str, Any]] = []
-    for epoch in range(1, epochs + 1):
+    restart = None
+    state: dict[str, Any] = {}
+    if sampler and any(d is not None for d in depths):
+        raise ConfigError("Use the built-in sampler for partially observed labels.")
+    if checkpoint:
+        from shelver.methods.hierarchical_gliclass.flat import flat_items
+
+        if sampler not in (None, flat_items) or loss:
+            raise ConfigError("Resume requires reproducible built-in sampling and loss settings.")
+        if checkpoint.exists() and not resume:
+            raise ConfigError("Checkpoint exists. Use resume=True or choose a new file.")
+        spec = [
+            config.to_dict(),
+            "flat" if sampler else "walk",
+            labels.taxonomy.fingerprint,
+            tree.chunks,
+            depths,
+            budget,
+            type(scorer).__qualname__,
+            str(scorer.device),
+            getattr(scorer, "precision", None),
+        ]
+        digest = hashlib.sha256(json.dumps(spec, sort_keys=True).encode())
+        for key, text, gold in zip(keys, texts, gold_sets, strict=True):
+            digest.update(json.dumps([key, text, sorted(gold)]).encode())
+        restart = Restart(checkpoint, digest.hexdigest())
+        if resume:
+            state = restart.restore(model, opt, sched)
+            rng.setstate(state["epoch_rng"])
+    history: list[dict[str, Any]] = state.get("history", [])
+    for epoch in range(len(history) + 1, epochs + 1):
         model.train()
-        items = build_items(gold_sets, tree, config.negatives, rng)
-        rng.shuffle(items)
-        items = items[:per_epoch]
-        started, total, batches, oom = time.time(), 0.0, 0, 0
+        epoch_rng = rng.getstate()
+        items, planned = _sample(config, gold_sets, tree, rng, depths, sampler)
+        if planned != budget["plans"][epoch - 1]:
+            raise ConfigError(
+                "Sample changed between planning and training. Use only the supplied random stream."
+            )
+        start = state.get("offset", 0)
+        if state:
+            rng.setstate(state["sampler_rng"])
+        total = state.get("total", 0.0)
+        count = state.get("count", 0)
+        updates = state.get("updates", 0)
+        started = time.monotonic()
         opt.zero_grad(set_to_none=True)
-        starts = range(0, len(items), config.batch_size)
-        for b in progress(starts, enabled=show_progress, desc=f"epoch {epoch}", total=len(starts)):
-            batch = items[b : b + config.batch_size]
-            batch_texts = [cut[doc_index] for doc_index, _, _, _ in batch]
-            batch_labels = [
-                [labels.text(keys[doc_index], c, rng=rng) for c in chunk]
-                for doc_index, chunk, _, _ in batch
-            ]
-            n_labels = max(len(x) for x in batch_labels)
-            targets, mask, adjustment = batch_tensors(batch, n_labels, config, prior, scorer.device)
-            try:
-                logits = scorer.logits(batch_texts, batch_labels) + adjustment
-                value = loss_fn(logits, targets, mask)
-                (value / config.grad_accum).backward()
-            except torch.cuda.OutOfMemoryError:
-                oom += 1
-                opt.zero_grad(set_to_none=True)
-                torch.cuda.empty_cache()
-                continue
-            total += float(value.detach())
-            batches += 1
-            if batches % config.grad_accum == 0:
-                torch.nn.utils.clip_grad_norm_(model.parameters(), config.max_grad_norm)
+        groups = batches(
+            len(items), batch_size=config.batch_size, accum=config.grad_accum, start=start
+        )
+        for a, b, weight, update in progress(
+            groups, enabled=show_progress, desc=f"epoch {epoch}", total=planned["batches"] - count
+        ):
+            batch = items[a:b]
+            batch_texts = [cut[j] for j, _, _, _ in batch]
+            names = [[labels.text(keys[j], c, rng=rng) for c in chunk] for j, chunk, _, _ in batch]
+            targets, mask, adjustment = batch_tensors(
+                batch, max(map(len, names)), config, prior, scorer.device
+            )
+            if config.message:
+                logits = scorer.chunk_logits(
+                    tree, [keys[row[0]] for row in batch], batch_texts, [row[1] for row in batch]
+                )
+            else:
+                logits = scorer.logits(batch_texts, names)
+            logits = logits + adjustment
+            value = loss_fn(logits, targets, mask)
+            if not torch.isfinite(value):
+                raise ConfigError(
+                    f"Nonfinite loss in epoch {epoch}, item {a}. Check data and learning rate."
+                )
+            (weight * value).backward()
+            total += float(value.detach()) * (b - a)
+            count += 1
+            if update:
+                torch.nn.utils.clip_grad_norm_(
+                    params, config.max_grad_norm, error_if_nonfinite=True
+                )
                 opt.step()
                 sched.step()
                 opt.zero_grad(set_to_none=True)
-        record = {
+                updates += 1
+                if restart:
+                    restart.save(
+                        model,
+                        opt,
+                        sched,
+                        history=history,
+                        epoch_rng=epoch_rng,
+                        sampler_rng=rng.getstate(),
+                        offset=b,
+                        total=total,
+                        count=count,
+                        updates=updates,
+                    )
+        state = {}
+        if (count, updates) != (planned["batches"], planned["steps"]):
+            raise ConfigError("Incomplete epoch. Resume from a complete optimiser update.")
+        record: dict[str, Any] = {
+            **planned,
             "epoch": epoch,
-            "train_loss": total / max(1, batches),
-            "items": len(items),
-            "oom_batches": oom,
-            "seconds": round(time.time() - started, 1),
+            "train_loss": total / len(items),
+            "batches": count,
+            "steps": updates,
+            "oom_batches": 0,
+            "seconds": round(time.monotonic() - started, 3),
         }
-        if oom:
-            logger.warning(
-                "epoch %d: %d batches ran out of GPU memory and were skipped", epoch, oom
-            )
-        stop = on_epoch_end(epoch, record) if on_epoch_end is not None else None
+        stop = on_epoch_end(epoch, record) if on_epoch_end else None
         history.append(record)
         logger.info("epoch %d: %s", epoch, record)
         if stop:

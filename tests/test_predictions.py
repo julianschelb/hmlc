@@ -31,7 +31,7 @@ class TestPrediction:
         top = make(taxonomy)[0].top(2)
         assert [c.node for c in top] == ["SMN", "ALP"]
         assert top[0].path == "Science > Mathematics > Number theory" and top[0].level == 3
-        assert repr(top[0]) == "Candidate(0.80, 'SMN', 'Science > Mathematics > Number theory')"
+        assert "level=3" in repr(top[0]) and "assigned" in repr(top[0])
 
     def test_no_threshold(self, taxonomy):
         p = Prediction("a", {"S": 0.4}, None, taxonomy)

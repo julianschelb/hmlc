@@ -12,6 +12,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 
+from shelver.errors import ConfigError
 from shelver.methods.hierarchical_gliclass.label_texts import LabelTexts
 from shelver.taxonomy import ROOT, Taxonomy
 
@@ -57,16 +58,27 @@ class ChunkTree:
         if not self.label_token_counts:
             return  # the structure only: enough to replay recorded decisions
         for node, kids in self.children.items():
-            k = math.ceil(len(kids) / chunk_size)
-            while True:
-                parts = [
-                    kids[round(i * len(kids) / k) : round((i + 1) * len(kids) / k)]
-                    for i in range(k)
-                ]
-                if k >= len(kids) or all(
-                    sum(self.label_token_counts[c] for c in p) <= label_budget for p in parts
-                ):
-                    break
-                k += 1
+            parts = self.partition(kids)
             self.chunks[node] = parts
             self.chunk_tokens[node] = [sum(self.label_token_counts[c] for c in p) for p in parts]
+
+    def partition(self, kids: list[str]) -> list[list[str]]:
+        """Balance an ordered group subject to the label count and token budgets."""
+        if not kids:
+            return []
+        for node in kids:
+            if self.label_token_counts[node] > self.label_budget:
+                raise ConfigError(
+                    f"Node {node!r} exceeds the label budget. Shorten its description or increase max_length."
+                )
+        k = math.ceil(len(kids) / self.chunk_size)
+        while True:
+            parts = [
+                kids[round(i * len(kids) / k) : round((i + 1) * len(kids) / k)] for i in range(k)
+            ]
+            if k >= len(kids) or all(
+                sum(self.label_token_counts[c] for c in p) <= self.label_budget for p in parts
+            ):
+                break
+            k += 1
+        return parts

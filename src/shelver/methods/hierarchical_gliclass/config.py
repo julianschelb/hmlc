@@ -1,7 +1,7 @@
 # methods/hierarchical_gliclass/config.py
 """The settings of the hierarchical GLiClass and its presets.
 
-The defaults are the recipe of the paper's main runs (``hmc/methods/hgli/hgli.py``). Every variant
+The dataclass defaults retain the original capped recipe (``hmc/methods/hgli/hgli.py``). Every variant
 of the architecture pilot (``hmc/methods/hgli/pilot.py``, ``explore/i31_decode.py``) is a setting:
 
 | Pilot variant | Setting |
@@ -18,7 +18,8 @@ of the architecture pilot (``hmc/methods/hgli/pilot.py``, ``explore/i31_decode.p
 | K2: model ensemble | ``HierarchicalGLiClass.ensemble([...])`` |
 
 The backbone, the walk and the tuning grid are the settings of ``WalkConfig``, which zero-shot
-GLiClass shares.
+GLiClass shares. The classifier selects the uncapped, masked ``paper-full-v1`` preset by default.
+Constructing the config explicitly retains the historical defaults.
 """
 
 from __future__ import annotations
@@ -40,7 +41,7 @@ BOTTOM_UP = (0.6, 0.8, 1.0)
 
 @dataclass(frozen=True, kw_only=True)
 class HGLiClassConfig(WalkConfig):
-    """Settings of the hierarchical GLiClass. The defaults are the paper's main runs."""
+    """Settings of the hierarchical GLiClass. The dataclass preserves the original recipe."""
 
     # ---------- Label texts ----------
 
@@ -80,8 +81,14 @@ class HGLiClassConfig(WalkConfig):
     small_data: int = 2000
     """Up to this many training documents, every item is used in every epoch; above it, an epoch
     has at most ``max_items`` items."""
+    message: str | None = None
+    """Experimental parent or local residual. Both require static descriptions."""
+    mask_loss: bool = False
+    """Exclude unsupported labels from the loss, retaining them at inference."""
+    mask_parents: bool = False
+    """Exclude unsupported inner nodes from the wrong-parent draw."""
     max_items: int = 400_000
-    """Items per epoch above ``small_data`` training documents."""
+    """Maximum items above ``small_data`` documents. Zero retains the entire draw."""
     negatives: int = 2
     """Wrong branches per document: inner children of gold nodes that are not gold, drawn at random."""
     rank_weight: float = 0.0
@@ -117,8 +124,25 @@ class HGLiClassConfig(WalkConfig):
         super().validate()
         checks = [
             (
-                self.label_children in ("none", "static", "relevance", "random"),
-                "label_children must be none, static, relevance or random",
+                self.message is None
+                or (
+                    self.message in {"parent", "local"}
+                    and self.label_children == "static"
+                    and not self.needs_embeddings
+                ),
+                "message requires parent or local with static descriptions and no auxiliary views",
+            ),
+            (
+                min(self.batch_size, self.grad_accum) > 0 and self.max_items >= 0,
+                "use positive batches and a nonnegative item cap",
+            ),
+            (
+                self.lr > 0 and self.max_grad_norm > 0 and 0 <= self.warmup <= 1,
+                "check the learning rate, gradient cap and warmup",
+            ),
+            (
+                self.label_children in ("names", "none", "static", "relevance", "random"),
+                "label_children must be names, none, static, relevance or random",
             ),
             (self.label_depth in (1, 2), "label_depth must be 1 or 2"),
             (
@@ -172,6 +196,21 @@ _A2 = {"label_children": "relevance", "label_depth": 2, "label_words": 40}
 PRESETS: dict[str, dict[str, Any]] = {
     "default": {},
     "paper": {},
+    "paper-full-v1": {"max_items": 0, "mask_loss": True, "mask_parents": True},
+    "paper-full-v1-bottom-up": {
+        "max_items": 0,
+        "mask_loss": True,
+        "mask_parents": True,
+        "bottom_up": BOTTOM_UP,
+    },
+    "matched-names": {
+        "label_children": "names",
+        "max_items": 0,
+        "mask_loss": True,
+        "mask_parents": True,
+    },
+    "matched-zero-shot": {"max_items": 0, "mask_loss": True, "mask_parents": True},
+    "legacy-recommended": {**_A2, "bottom_up": BOTTOM_UP},
     "paper-bottom-up": {"bottom_up": BOTTOM_UP},
     "relevance-1": {"label_children": "relevance", "label_depth": 1, "label_words": 20},
     "relevance-1-bottom-up": {
@@ -191,8 +230,7 @@ PRESETS: dict[str, dict[str, Any]] = {
 }
 """Named settings: the paper's main runs and the variants of the architecture pilot."""
 
-RECOMMENDED_PRESET = "relevance-2-bottom-up"
-"""The variant behind the preset ``"recommended"`` (A2 of the pilot), until the pilot's final
-results. ``shelver.recommended(taxonomy)`` uses this preset."""
+RECOMMENDED_PRESET = "paper-full-v1"
+"""The variant behind the preset ``"recommended"`` with static child names and top-down decoding. The earlier A2 choice remains available as "legacy-recommended". ``shelver.recommended(taxonomy)`` uses this preset."""
 
 PRESETS["recommended"] = dict(PRESETS[RECOMMENDED_PRESET])

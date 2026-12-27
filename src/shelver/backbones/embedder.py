@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
 
+from shelver.errors import ModelFolderError
 from shelver.io import read_json, write_json
 
 if TYPE_CHECKING:
@@ -150,7 +151,16 @@ class NodeVectors:
     @classmethod
     def load(cls, folder: Path) -> NodeVectors:
         """The embeddings ``save`` wrote, or none."""
+        if (folder / cls.FILES[0]).exists() != (folder / cls.FILES[1]).exists():
+            raise ModelFolderError(
+                "Missing node vectors or their ordered vocabulary. Restore the complete folder."
+            )
         if not (folder / cls.FILES[0]).exists():
             return cls()
         nodes = read_json(folder / cls.FILES[1])
-        return cls(dict(zip(nodes, np.load(folder / cls.FILES[0]))))
+        vectors = np.load(folder / cls.FILES[0], allow_pickle=False)
+        if vectors.ndim != 2 or len(vectors) != len(nodes) or len(set(nodes)) != len(nodes):
+            raise ModelFolderError(
+                "Node vectors do not match the saved vocabulary. Restore the complete folder."
+            )
+        return cls(dict(zip(nodes, vectors)))

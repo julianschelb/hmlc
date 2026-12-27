@@ -111,6 +111,10 @@ nav:
   - Growing Taxonomies: growing-taxonomies.md
   - Data Format: data-format.md
   - Evaluation: evaluation.md
+  - Inspect a Decision: decisions.md
+  - Acceptance Policies: calibration.md
+  - Training and Extensions: extensions.md
+  - Migration: migration.md
   - Examples: examples.md
   - CLI Reference: cli.md
   - API Reference:
@@ -119,5 +123,6 @@ nav:
     - Predictions: api/predictions.md
     - Methods: api/methods.md
     - Evaluation: api/evaluation.md
+    - Research Components: api/components.md
     - Registry: api/registry.md
   - Development: development.md

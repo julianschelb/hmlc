@@ -66,6 +66,9 @@ def load_dataset(folder: str | Path, *, add_ancestors: bool = False) -> Dataset:
             if path is not None
             else None
         )
+        corpus = splits[split]
+        if corpus is not None:
+            corpus.source_split = split
     return Dataset(taxonomy, **splits)
 
 

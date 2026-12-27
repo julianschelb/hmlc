@@ -86,9 +86,6 @@ model = MatchXML(taxonomy, tree="learned", encoder="deepset/gbert-base").fit(tra
 The `device` argument picks the GPU: `HiLL(taxonomy, device="cuda:1")` runs the driver on the second
 GPU only, and `device="cpu"` hides every GPU from it.
 
-## Findings of the Paper
+## Comparison scope
 
-HiLL was the best method on MultiEURLEX and PubMed in single-seed runs. RADAr and UniDEC fell
-significantly below the flat baseline on the four large taxonomies, while UniDEC was significantly
-above it in macro F1 there: it trades frequent nodes for rare ones. None of the four scores a node
-without training documents.
+Check each upstream licence and register a working, pinned environment. The adapter tests use a small process that implements the file protocol. They cannot establish that an upstream installation works.

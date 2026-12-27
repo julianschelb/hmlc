@@ -75,6 +75,37 @@ class MethodInfo:
         """Whether the method cannot predict before it is trained."""
         return self.kind == "trained"
 
+    @property
+    def explanations(self) -> tuple[str, ...]:
+        """Built-in explanation methods in order of increasing cost."""
+        if self.name in {"hierarchical-gliclass", "zero-shot-gliclass", "flat-gliclass"}:
+            return ("decision", "sentence", "occlusion", "lime")
+        return ("decision",)
+
+    def setup_required(self) -> str | None:
+        """Check local backend dependencies without loading weights or selecting a device."""
+        from importlib.util import find_spec
+
+        if self.implementation == "external":
+            from shelver.methods.external.environments import status
+
+            if not status().get(self.name, "").startswith("ready ("):
+                return f"shelver external setup {self.name}"
+        if "lexical" in self.extras and any(find_spec(x) is None for x in ("annif", "omikuji")):
+            return "Install shelver[lexical] for Annif and Omikuji."
+        if "llm" in self.extras and find_spec("xgrammar") is None and find_spec("vllm") is None:
+            return "Install shelver[llm] or supply a backend."
+        if self.name in {"fusion", "hybrid", "hierarchical-gliclass-ensemble"}:
+            return "Check each member and its fitted state."
+        if self.gpu != "no" and self.implementation == "native":
+            deps = ["torch", "transformers"]
+            if "gliclass" in self.name:
+                deps.append("gliclass")
+            for dep in deps:
+                if find_spec(dep) is None:
+                    return f"Install {dep} with the Shelver dependencies."
+        return None
+
     def load(self) -> type[Classifier]:
         """Import and return the class.
 
@@ -114,6 +145,20 @@ CATALOGUE: tuple[MethodInfo, ...] = (
         status="available",
     ),
     MethodInfo(
+        name="flat-gliclass",
+        cls="FlatGLiClass",
+        family="flat",
+        kind="trained or zero-shot",
+        summary="Independent GLiClass scores across all label chunks with matched training exposure.",
+        training_data="optional labelled documents",
+        gpu="recommended",
+        implementation="native",
+        new_nodes=True,
+        paper="Experimental flat control",
+        module="shelver.methods.hierarchical_gliclass",
+        status="available",
+    ),
+    MethodInfo(
         name="hierarchical-gliclass-ensemble",
         cls="HierarchicalGLiClassEnsemble",
         family="ours",
@@ -147,7 +192,7 @@ CATALOGUE: tuple[MethodInfo, ...] = (
         cls="EmbeddingSimilarity",
         family="zero-shot",
         kind="zero-shot",
-        summary="Cosine similarity of bge-m3 embeddings of the document and of each node's path.",
+        summary="Path cosine similarity raised to the strongest descendant and mapped to [0, 1].",
         training_data=_ZERO,
         gpu="recommended",
         implementation="native",
@@ -162,7 +207,7 @@ CATALOGUE: tuple[MethodInfo, ...] = (
         cls="LLMTraversal",
         family="llm",
         kind="zero-shot",
-        summary="An open LLM walks down the taxonomy and names the children that apply.",
+        summary="An open LLM chooses children and combines their scores by path products.",
         training_data=_ZERO,
         gpu="required",
         implementation="native",
@@ -178,7 +223,7 @@ CATALOGUE: tuple[MethodInfo, ...] = (
         cls="LLMRetrievalTraversal",
         family="llm",
         kind="few-shot",
-        summary="The LLM walk, with similar training documents and node descriptions shown.",
+        summary="LLM path products with retrieved training documents and node descriptions.",
         training_data="a few hundred labelled documents as examples, no training",
         gpu="required",
         implementation="native",
@@ -194,7 +239,7 @@ CATALOGUE: tuple[MethodInfo, ...] = (
         cls="LLMAgent",
         family="llm",
         kind="few-shot",
-        summary="An LLM agent that browses the taxonomy and retrieves examples with tools.",
+        summary="An LLM agent scores submitted nodes and their ancestors at one.",
         training_data="a few hundred labelled documents as examples, no training",
         gpu="required",
         implementation="native",
@@ -224,7 +269,7 @@ CATALOGUE: tuple[MethodInfo, ...] = (
         cls="ConditionalBert",
         family="flat",
         kind="trained",
-        summary="A BERT encoder with the probability of each node given its parent.",
+        summary="A BERT encoder multiplies conditional probabilities along each node’s path.",
         training_data=_TRAINED,
         gpu="recommended",
         implementation="native",
@@ -239,7 +284,7 @@ CATALOGUE: tuple[MethodInfo, ...] = (
         cls="Hydra",
         family="level-wise",
         kind="trained",
-        summary="One shared encoder with one multilabel head per taxonomy level.",
+        summary="One shared encoder with an independent sigmoid head per taxonomy level.",
         training_data=_TRAINED,
         gpu="recommended",
         implementation="native",

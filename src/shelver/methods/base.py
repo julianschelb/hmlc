@@ -26,13 +26,16 @@ from shelver.corpus import Corpus
 from shelver.errors import ConfigError, CorpusError, LabelError, NotFittedError, ShelverWarning
 from shelver.evaluation.evaluate import evaluate
 from shelver.evaluation.thresholds import best_threshold
-from shelver.inputs import as_corpus
+from shelver.inference import Decision, Trace
 from shelver.methods import persistence
-from shelver.predictions import TOP_NODES, Predictions, top_scores
+from shelver.predictions import TOP_NODES, Prediction, Predictions, top_scores
+from shelver.preprocessing import as_corpus
 from shelver.taxonomy import Taxonomy
 
 if TYPE_CHECKING:
+    from shelver.documents import Document
     from shelver.evaluation.report import Report
+    from shelver.explainability import Evidence, Explainer, Explanation
 
 logger = logging.getLogger("shelver")
 
@@ -121,7 +124,9 @@ class Classifier(ABC):
         self.tuned_on: int | None = None
         self.history: list[dict[str, Any]] = []
         self._known_nodes: frozenset[str] | None = None
+        self._generation = object()
         self._warned: set[str] = set()
+        self._failed_fit = False
 
     # ---------- State ----------
 
@@ -173,6 +178,14 @@ class Classifier(ABC):
             if train is not None
             else None
         )
+        if (
+            train_corpus is not None
+            and (self.info.name != "hierarchical-gliclass" or dev is None)
+            and any(getattr(doc, "observed_depth", None) is not None for doc in train_corpus)
+        ):
+            raise LabelError(
+                "Partial labels require hierarchical-gliclass and a separate, fully labelled dev set."
+            )
         if train_corpus is None and self.requires_training:
             raise LabelError(f"{name} learns from labelled documents: pass fit(train, dev=...).")
         if dev is not None:
@@ -180,9 +193,19 @@ class Classifier(ABC):
                 dev, taxonomy=self.taxonomy, labelled=True, what="development set"
             )
         elif train_corpus is not None and self.trains:
+            if train_corpus.source_split == "augmented":
+                raise CorpusError("Split before augmentation. Pass a separate dev set.")
             train_corpus, dev_corpus = self._hold_out(train_corpus)
         else:
             dev_corpus = train_corpus
+        if (
+            train_corpus is not None
+            and train_corpus.source_split == "augmented"
+            and dev_corpus is not None
+        ):
+            from shelver.preprocessing import check_splits
+
+            check_splits(train=train_corpus, dev=dev_corpus)
         if callbacks and not self.uses_callbacks:
             warnings.warn(
                 f"{name} trains without epochs and does not call the callbacks of fit.",
@@ -190,8 +213,14 @@ class Classifier(ABC):
                 stacklevel=2,
             )
         if train_corpus is not None and self.trains:
+            self._generation = object()
             self.history = []
-            self._train(train_corpus, dev_corpus, callbacks)
+            try:
+                self._train(train_corpus, dev_corpus, callbacks)
+            except BaseException:
+                self._failed_fit = True
+                raise
+            self._failed_fit = False
             self.trained_on = len(train_corpus)
             self._known_nodes = frozenset(self.taxonomy.nodes)
         if train_corpus is not None:
@@ -239,6 +268,7 @@ class Classifier(ABC):
         except BaseException:
             self.config = previous
             raise
+        self._generation = object()
         self.settings = settings
         self.threshold = float(settings["threshold"])
         self.threshold_tuned = True
@@ -253,7 +283,12 @@ class Classifier(ABC):
         return self
 
     def predict(
-        self, docs: Any, *, threshold: float | None = None, top: int = TOP_NODES
+        self,
+        docs: Any,
+        *,
+        threshold: float | None = None,
+        top: int = TOP_NODES,
+        trace: bool = False,
     ) -> Predictions:
         """Score documents and attach the threshold.
 
@@ -261,6 +296,7 @@ class Classifier(ABC):
             docs: The documents, in any accepted form.
             threshold: A threshold instead of the model's.
             top: The most nodes kept per document.
+            trace: Keep decision details for use with explain.
 
         Returns:
             One prediction per document.
@@ -269,12 +305,85 @@ class Classifier(ABC):
             NotFittedError: For a method that needs training and is not trained.
         """
         corpus = self._prepare_input(docs)
+        cut = self.threshold if threshold is None else threshold
+        scores, details = self._predict_rows(corpus, top=top, trace=trace)
+        traces = None
+        if trace:
+            key = Trace.key(self)
+            traces = [
+                Trace(
+                    key, Trace.digest(doc), cut, top, tuple(top_scores(row, None).items()), detail
+                )
+                for doc, row, detail in zip(corpus, scores, details, strict=True)
+            ]
         return Predictions(
             corpus.ids,
-            self._score(corpus, top=top),
+            scores,
             taxonomy=self.taxonomy,
-            threshold=self.threshold if threshold is None else threshold,
+            threshold=cut,
+            traces=traces,
+            raw=[dict(d.raw) if d.raw else None for d in details] or None,
         )
+
+    def _predict_rows(
+        self, corpus: Corpus, *, top: int, trace: bool
+    ) -> tuple[list[dict[str, float]], list[Decision]]:
+        scores = self._score(corpus, top=top)
+        if not trace:
+            return scores, []
+        rule = self.info.summary + " Apply the threshold to retained scores, then add ancestors."
+        if self.settings:
+            details = {
+                k: v
+                for k, v in self.settings.items()
+                if isinstance(v, (str, float, int, bool)) and k not in {"dev_hf1", "threshold"}
+            }
+            if details:
+                rule += " " + ", ".join(f"{key}={value}" for key, value in details.items()) + "."
+        return scores, [Decision(rule=rule) for _ in corpus]
+
+    def explain(
+        self,
+        doc: Any,
+        *,
+        node: str,
+        method: str | Explainer = "decision",
+        prediction: Prediction | None = None,
+        seed: int = 1,
+        perturbations: int = 64,
+    ) -> Explanation:
+        """Explain one decision, optionally reusing a prediction made with trace=True.
+
+        Args:
+            doc: One text or document.
+            node: Node to inspect, even if the classifier did not assign it.
+            method: Decision, sentence, occlusion, lime or a custom evidence callable.
+            prediction: The traced prediction for the same document and model.
+            seed: Seed for the local surrogate.
+            perturbations: Number of combinations in its design.
+        """
+        from shelver.explainability import explain
+
+        return explain(
+            self,
+            doc,
+            node=node,
+            method=method,
+            prediction=prediction,
+            seed=seed,
+            perturbations=perturbations,
+        )
+
+    def _evidence(
+        self,
+        doc: Document,
+        node: str,
+        prediction: Prediction,
+        method: str,
+        seed: int,
+        perturbations: int,
+    ) -> Evidence:
+        raise ConfigError(f"{self.info.name} has no local evidence scorer. Use method='decision'.")
 
     def predict_scores(self, docs: Any, *, top: int = TOP_NODES) -> list[dict[str, float]]:
         """The raw node scores of documents: one dict of node to score per document, best first.
@@ -348,6 +457,8 @@ class Classifier(ABC):
         Raises:
             ModelFolderError: If the folder holds other files.
         """
+        if self._failed_fit:
+            raise NotFittedError("An interrupted fit cannot be saved. Restore a completed model.")
         return persistence.save(self, path)
 
     @classmethod
@@ -358,6 +469,8 @@ class Classifier(ABC):
         device: str = "auto",
         precision: Precision = "auto",
         inference_batch_size: Any = "auto",
+        scorer: Any = None,
+        encoder: Any = None,
         progress: bool = True,
     ) -> Self:
         """Load a model saved with ``save``, with new runtime choices.
@@ -375,6 +488,8 @@ class Classifier(ABC):
             device=device,
             precision=precision,
             inference_batch_size=inference_batch_size,
+            scorer=scorer,
+            encoder=encoder,
             progress=progress,
         )
         return model  # type: ignore[return-value]
@@ -382,6 +497,10 @@ class Classifier(ABC):
     # ---------- Checks and warnings ----------
 
     def _check_trained(self) -> None:
+        if self._failed_fit:
+            raise NotFittedError(
+                "Training failed. Restore a completed model or resume from a checkpoint."
+            )
         if self.requires_training and self.trained_on is None:
             raise NotFittedError(
                 f"{type(self).__name__} is not trained yet: call fit(train, dev=...) first."
@@ -389,7 +508,7 @@ class Classifier(ABC):
 
     def _prepare_input(self, docs: Any) -> Corpus:
         self._check_trained()
-        corpus = as_corpus(docs, what="input")
+        corpus = as_corpus(docs, taxonomy=self.taxonomy, what="input")
         self._warn_before_predict()
         return corpus
 
@@ -459,6 +578,8 @@ def load(
     device: str = "auto",
     precision: Precision = "auto",
     inference_batch_size: Any = "auto",
+    scorer: Any = None,
+    encoder: Any = None,
     progress: bool = True,
 ) -> Classifier:
     """Load any saved model: ``model = shelver.load("my-model/")``."""
@@ -467,5 +588,7 @@ def load(
         device=device,
         precision=precision,
         inference_batch_size=inference_batch_size,
+        scorer=scorer,
+        encoder=encoder,
         progress=progress,
     )

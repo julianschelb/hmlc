@@ -9,17 +9,21 @@ texts.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar
 
 from shelver.config import Config
+from shelver.documents import Document
 from shelver.errors import ConfigError
+from shelver.explainability import Evidence
+from shelver.inference import Decision
 from shelver.methods.base import Classifier
 from shelver.methods.hierarchical_gliclass.label_texts import LabelTexts
 from shelver.methods.hierarchical_gliclass.tree import ChunkTree
 from shelver.methods.hierarchical_gliclass.walk import Decisions, Scorer, decide
+from shelver.predictions import Prediction
 from shelver.taxonomy import Taxonomy
 
 SCORER_BATCH = 32
@@ -66,6 +70,8 @@ class WalkConfig(Config):
         name = type(self).__name__
         if not (self.expand_thresholds and self.max_children and self.per_doc_norm):
             raise ConfigError(f"{name}: every tuning grid needs a value.")
+        if any(not 0 <= t <= 1 for t in self.expand_thresholds) or min(self.max_children) < 1:
+            raise ConfigError("Use expansion thresholds in [0, 1] and positive child limits.")
         if self.chunk_size < 1:
             raise ConfigError(f"{name}: chunk_size must be at least 1, not {self.chunk_size}.")
 
@@ -98,6 +104,7 @@ class GLiClassWalker(Classifier):
     ):
         super().__init__(taxonomy, config, **kwargs)
         self._scorer = scorer
+        self._requires_scorer = scorer is not None
         self._weights: Path | None = None
         self._structures_cache: tuple[tuple[Any, ...], ChunkTree, LabelTexts] | None = None
 
@@ -105,6 +112,8 @@ class GLiClassWalker(Classifier):
     def scorer(self) -> Any:
         """The decision model, loaded on first use."""
         if self._scorer is None:
+            if self._requires_scorer:
+                raise ConfigError("This model needs its custom scorer. Pass scorer=... to load.")
             from shelver.backbones.gliclass import GLiClassScorer, resolve_gliclass
 
             c = self.config
@@ -112,7 +121,7 @@ class GLiClassWalker(Classifier):
                 repo, revision = str(self._weights), None
             else:
                 repo, revision = resolve_gliclass(c.model, c.language, c.revision)
-            self._scorer = GLiClassScorer(
+            backbone = GLiClassScorer(
                 repo,
                 revision,
                 device=self.runtime.resolved_device(),
@@ -121,7 +130,24 @@ class GLiClassWalker(Classifier):
                 max_length=c.max_length,
                 min_text_tokens=c.min_text_tokens,
             )
+            arm = getattr(c, "message", None)
+            if arm:
+                import torch
+
+                from shelver.experimental.messages import MessageScorer
+
+                with torch.random.fork_rng(devices=[]):
+                    torch.set_rng_state(torch.Generator().manual_seed(c.seed).get_state())
+                    self._scorer = MessageScorer(backbone, arm, self._weights)
+            else:
+                self._scorer = backbone
         return self._scorer
+
+    def _state(self) -> dict[str, Any]:
+        return {"custom_scorer": self._requires_scorer}
+
+    def _set_state(self, state: Mapping[str, Any]) -> None:
+        self._requires_scorer = self._requires_scorer or bool(state.get("custom_scorer"))
 
     # ---------- Structures ----------
 
@@ -131,7 +157,13 @@ class GLiClassWalker(Classifier):
 
     def _structures_key(self) -> tuple[Any, ...]:
         """What the structures depend on: the taxonomy's growth, and what subclasses add."""
-        return (self.taxonomy.version, len(self.taxonomy))
+        return (
+            id(self.taxonomy),
+            self.taxonomy.version,
+            len(self.taxonomy),
+            self.config,
+            id(self.scorer),
+        )
 
     def _structures(self) -> tuple[Any, ChunkTree, LabelTexts]:
         """The scorer, the chunk tree and the label texts, rebuilt when their key changes."""
@@ -163,3 +195,47 @@ class GLiClassWalker(Classifier):
         scorer, tree, _ = self._structures()
         scorer.model.eval()
         return decide(scorer, tree, labels, keys, texts, t, k, walk_index=walk_index)
+
+    # ---------- Explanations ----------
+
+    def _decision(
+        self,
+        doc: Document,
+        labels: LabelTexts,
+        walks: list[Decisions],
+        setting: Mapping[str, Any],
+        items: list[tuple[str, float]],
+    ) -> Decision:
+        from shelver.methods.hierarchical_gliclass.inspection import record
+
+        scorer, tree, _ = self._structures()
+        return record(scorer, tree, doc, labels, walks, setting, items)
+
+    def _evidence(
+        self,
+        doc: Document,
+        node: str,
+        prediction: Prediction,
+        method: str,
+        seed: int,
+        perturbations: int,
+    ) -> Evidence:
+        from shelver.methods.hierarchical_gliclass.inspection import evidence
+
+        scorer, tree, labels = self._structures()
+        if getattr(self.config, "message", None):
+            raise ConfigError(
+                "Message adapters require a visited contextual parent. Choose method='decision'."
+            )
+        if prediction.trace is None or not prediction.trace.decision.edges:
+            raise ConfigError("This decoder has no local decision trace. Choose method='decision'.")
+        if getattr(self.config, "walks", 1) > 1:
+            raise ConfigError("For local evidence choose a single walk.")
+        edges = [e for e in prediction.trace.decision.edges if e.node == node]
+        if not edges and labels.mode == "relevance":
+            labels = self._document_labels([doc.id], [doc.text])
+        return evidence(scorer, tree, doc, labels, node, edges, method, seed, perturbations)
+
+    def _document_labels(self, keys: Sequence[str], texts: Sequence[str]) -> LabelTexts:
+        """Use fixed path descriptions unless the method supplies document-specific views."""
+        return self._structures()[2]

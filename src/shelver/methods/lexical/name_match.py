@@ -22,8 +22,10 @@ from typing import Any, ClassVar
 from shelver.config import Config
 from shelver.corpus import Corpus
 from shelver.documents import LabelledDocument
+from shelver.inference import Decision
 from shelver.methods.base import Classifier
 from shelver.predictions import top_scores
+from shelver.preprocessing import lower_offsets
 from shelver.registry import method_info
 from shelver.taxonomy import Taxonomy
 
@@ -76,8 +78,14 @@ class NameMatcher:
 
     def match(self, text: str) -> set[str]:
         """The nodes with a name in the text."""
-        tokens = TOKEN.findall(text.lower())
-        found: set[str] = set()
+        return {node for node, _, _ in self.spans(text)}
+
+    def spans(self, text: str) -> tuple[tuple[str, int, int], ...]:
+        """Locate each name variant using character offsets in the original document."""
+        matches = list(TOKEN.finditer(text.lower()))
+        tokens = [m.group() for m in matches]
+        positions = lower_offsets(text)
+        found: list[tuple[str, int, int]] = []
         for i, t in enumerate(tokens):
             if t not in self.first:
                 continue
@@ -86,8 +94,10 @@ class NameMatcher:
                     break
                 hit = self.index.get(tuple(tokens[i : i + length]))
                 if hit:
-                    found |= hit
-        return found
+                    start = positions[matches[i].start()]
+                    end = positions[matches[i + length - 1].end() - 1] + 1
+                    found.extend((node, start, end) for node in sorted(hit))
+        return tuple(found)
 
 
 # =============================================================================
@@ -151,6 +161,23 @@ class NameMatch(Classifier):
             top_scores({n: self.reliability(n) for n in self.matcher.match(d.text)}, top)
             for d in corpus
         ]
+
+    def _predict_rows(
+        self, corpus: Corpus, *, top: int, trace: bool
+    ) -> tuple[list[dict[str, float]], list[Decision]]:
+        if not trace:
+            return super()._predict_rows(corpus, top=top, trace=False)
+        details = [Decision(matches=self.matcher.spans(doc.text)) for doc in corpus]
+        return [
+            top_scores({n: self.reliability(n) for n, _, _ in d.matches}, top) for d in details
+        ], details
+
+    def match_rule(self, node: str) -> str:
+        """Describe the exact reliability of a matched name."""
+        if not self.stats:
+            return "Each name match scores 1 before training."
+        m, h = self.stats.get(node, [0, 0])
+        return f"Smoothed reliability ({h} + 2 × {self._prior:.5g}) / ({m} + 2)."
 
     def _state(self) -> dict[str, Any]:
         return {"stats": self.stats}

@@ -77,6 +77,9 @@ class Report:
         default=(), compare=False
     )
 
+    provenance: Mapping[str, Any] = field(default_factory=dict, compare=False)
+    """Ordered input digest, model settings and runtime of this evaluation."""
+
     # ---------- Views ----------
 
     @property
@@ -111,6 +114,7 @@ class Report:
         out: dict[str, Any] = {
             "threshold": self.threshold,
             "test_docs": self.n_docs,
+            "provenance": dict(self.provenance),
             "hf1": self.hf1,
             "h_precision": self.h_precision,
             "h_recall": self.h_recall,
@@ -160,6 +164,12 @@ class Report:
         Raises:
             CorpusError: If the two reports cover different documents.
         """
+        if self.taxonomy.fingerprint != other.taxonomy.fingerprint:
+            raise CorpusError("Taxonomies differ. Compare reports with identical ordered nodes.")
+        if self.provenance.get("prediction_ids") != other.provenance.get("prediction_ids"):
+            raise CorpusError(
+                "The reports cover different documents in the prediction files. Align prediction IDs first."
+            )
         mine = {i: (p, g) for i, p, g in self.documents}
         theirs = {i: (p, g) for i, p, g in other.documents}
         if set(mine) != set(theirs):
@@ -167,6 +177,12 @@ class Report:
             raise CorpusError(
                 f"the reports cover different documents ({only} documents are in only one of "
                 "them). A paired comparison needs the same documents."
+            )
+        if any(mine[i][1] != theirs[i][1] for i in mine):
+            raise CorpusError("Different gold labels. Evaluate on the same document versions.")
+        if self.provenance.get("documents") != other.provenance.get("documents"):
+            raise CorpusError(
+                "Document text changed for a shared ID. Compare the same input versions."
             )
         ids = [i for i, _, _ in self.documents]
         rows = paired_bootstrap(
@@ -177,7 +193,7 @@ class Report:
             seed=seed,
             confidence=confidence,
         )
-        return Comparison(self.name, other.name, len(ids), resamples, confidence, rows)
+        return Comparison(self.name, other.name, len(ids), resamples, confidence, rows, seed=seed)
 
     # ---------- Printing ----------
 
@@ -247,6 +263,8 @@ class Comparison:
     resamples: int
     confidence: float
     rows: Mapping[str, tuple[float, float, float]]
+
+    seed: int = 13
 
     def __getitem__(self, metric: str) -> tuple[float, float, float]:
         return self.rows[metric]

@@ -16,6 +16,10 @@ def check_labels(
     doc: LabelledDocument, taxonomy: Taxonomy, add_ancestors: bool, where: str
 ) -> LabelledDocument:
     """The document, its labels closed if ``add_ancestors``; raises for bad labels."""
+    if doc.observed_depth is not None and (
+        doc.observed_depth < 1 or any(taxonomy.level(n) > doc.observed_depth for n in doc.labels)
+    ):
+        raise LabelError(f"Check the observed depth for document {doc.id!r}.")
     for node in sorted(doc.labels):
         if node not in taxonomy:
             raise UnknownNodeError(
@@ -26,7 +30,9 @@ def check_labels(
     if not missing:
         return doc
     if add_ancestors:
-        return LabelledDocument(doc.id, doc.text, taxonomy.close(doc.labels))
+        return LabelledDocument(
+            doc.id, doc.text, taxonomy.close(doc.labels), observed_depth=doc.observed_depth
+        )
     node, parent = missing[0]
     more = f" ({len(missing) - 1} more such labels)" if len(missing) > 1 else ""
     raise LabelError(

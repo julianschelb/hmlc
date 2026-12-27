@@ -98,7 +98,19 @@ def documents_from_frame(
                 f"{where}: the labels are missing ({value!r}). Give every row a list of node "
                 "ids, or an empty list for a document without labels."
             )
-        docs.append(LabelledDocument(doc_id, row[text_key], frozenset(str(v) for v in value)))
+        depth = row.get("observed_depth")
+        if depth is not None:
+            import pandas as pd
+
+            if pd.isna(depth):
+                depth = None
+            elif isinstance(depth, float) and depth.is_integer():
+                depth = int(depth)
+        docs.append(
+            LabelledDocument(
+                doc_id, row[text_key], frozenset(str(v) for v in value), observed_depth=depth
+            )
+        )
     return docs
 
 
@@ -124,4 +136,6 @@ def document_from_record(
         raise CorpusError(
             f"{where}: the {labels_key!r} field must be a list of node ids, not {labels!r}."
         )
-    return LabelledDocument(doc_id, text, frozenset(str(n) for n in labels))
+    return LabelledDocument(
+        doc_id, text, frozenset(str(n) for n in labels), observed_depth=record.get("observed_depth")
+    )

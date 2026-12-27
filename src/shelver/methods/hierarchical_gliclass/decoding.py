@@ -33,8 +33,8 @@ Scores = dict[str, float]
 
 
 def top_list(scores: Mapping[str, float], top: int) -> list[tuple[str, float]]:
-    """The ``top`` nodes with a positive score, best first."""
-    return sorted(((n, s) for n, s in scores.items() if s > 0), key=lambda x: -x[1])[:top]
+    """The ``top`` nodes with a positive score, best first with ties resolved by ID."""
+    return sorted(((n, s) for n, s in scores.items() if s > 0), key=lambda x: (-x[1], x[0]))[:top]
 
 
 def per_doc_norm(items: list[tuple[str, float]]) -> list[tuple[str, float]]:
@@ -48,10 +48,8 @@ def per_doc_norm(items: list[tuple[str, float]]) -> list[tuple[str, float]]:
 # =============================================================================
 
 
-def relative(
-    tree: ChunkTree, dec: Mapping[str, float], t: float, k: int, lam: float, rho: float
-) -> Scores:
-    """Decoder E: decisions near the best sibling's are raised to it, then the walk."""
+def raise_siblings(tree: ChunkTree, dec: Mapping[str, float], rho: float) -> Scores:
+    """Raise every sibling that clears the relative cutoff to the best local score."""
     raised = dict(dec)
     groups: dict[str, list[str]] = {}
     for n in raised:
@@ -61,6 +59,14 @@ def relative(
         for c in kids:
             if raised[c] >= rho * best:
                 raised[c] = best
+    return raised
+
+
+def relative(
+    tree: ChunkTree, dec: Mapping[str, float], t: float, k: int, lam: float, rho: float
+) -> Scores:
+    """Decoder E: decisions near the best sibling's are raised to it, then the walk."""
+    raised = raise_siblings(tree, dec, rho)
     return replay(tree, raised, t, k, lam)
 
 

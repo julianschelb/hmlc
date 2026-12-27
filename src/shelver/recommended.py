@@ -42,6 +42,5 @@ RECOMMENDED = Recommendation(
     preset="recommended",
     note="recommended, settings may change",
 )
-"""The recommended method: the hierarchical GLiClass with its preset ``"recommended"`` (children chosen
-by relevance over two levels and the bottom-up flow, variant A2 of the pilot), until the pilot's
-final results."""
+"""The recommended method: the hierarchical GLiClass with its preset ``"recommended"`` (static child names, top-down decoding and explicit full-data masks). The provisional two-level
+relevance and bottom-up variant remains available as "relevance-2-bottom-up"."""

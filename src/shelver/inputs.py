@@ -16,7 +16,7 @@ from typing import Any
 
 from shelver.corpus import Corpus
 from shelver.documents import Document, LabelledDocument
-from shelver.errors import CorpusError, EmptyCorpusError, LabelError
+from shelver.errors import CorpusError, EmptyCorpusError, InputError, LabelError
 from shelver.taxonomy import Taxonomy
 
 JSONL_SUFFIXES = (".jsonl", ".jsonl.gz")
@@ -54,6 +54,13 @@ def as_corpus(
     corpus = _convert(data, taxonomy, add_ancestors)
     if taxonomy is not None and corpus.taxonomy is not taxonomy and _has_labels(corpus):
         corpus = corpus.with_taxonomy(taxonomy, add_ancestors=add_ancestors)
+    if what in {"development set", "training set", "calibration set"} and corpus.source_split in {
+        "test",
+        "evaluation",
+    }:
+        raise CorpusError(f"Keep evaluation data separate from the {what}.")
+    if what == "training set" and corpus.source_split in {"dev", "calibration"}:
+        raise CorpusError("Keep development and calibration documents out of training.")
     if len(corpus) == 0:
         raise EmptyCorpusError(f"the {what} is empty.")
     if labelled and not corpus.is_labelled:
@@ -62,6 +69,12 @@ def as_corpus(
             f"the {what} needs labelled documents, but document {missing!r} has no labels. Give "
             "each document a 'labels' list of node ids."
         )
+    if (
+        labelled
+        and what != "training set"
+        and any(getattr(d, "observed_depth", None) is not None for d in corpus)
+    ):
+        raise LabelError(f"Use fully observed labels for the {what}.")
     return corpus
 
 
@@ -90,10 +103,10 @@ def _convert(data: Any, taxonomy: Taxonomy | None, add_ancestors: bool) -> Corpu
         if all(isinstance(x, Mapping) for x in items):
             return Corpus.from_records(items, taxonomy=taxonomy, add_ancestors=add_ancestors)
         kinds = sorted({type(x).__name__ for x in items})
-        raise TypeError(
+        raise InputError(
             f"a list of inputs must hold only strings, only dicts or only Documents; found {kinds}."
         )
-    raise TypeError(
+    raise InputError(
         f"cannot read documents from a {type(data).__name__}. Pass a string, a list of strings or "
         "dicts, a pandas DataFrame, a JSONL path, a Document or a Corpus."
     )

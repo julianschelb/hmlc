@@ -411,5 +411,17 @@ class EncoderMethod(Classifier):
         torch.save(self._head.state_dict(), folder / "head.pt")
 
     def _load_state(self, folder: Path) -> None:
+        if self.trained_on is not None and (
+            not (folder / "head.pt").is_file()
+            or not (folder / "encoder").is_dir()
+            or not self.nodes
+            or len(set(self.nodes)) != len(self.nodes)
+            or any(n not in self.taxonomy for n in self.nodes)
+        ):
+            from shelver.errors import ModelFolderError
+
+            raise ModelFolderError(
+                "Missing encoder, head or class order. Restore the complete model folder."
+            )
         if (folder / "head.pt").exists():
             self._weights = folder

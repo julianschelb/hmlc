@@ -14,11 +14,10 @@ import warnings
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING
 
-import numpy as np
-
 from shelver.evaluation.bands import BANDS, band_of
 
 if TYPE_CHECKING:
+    import numpy as np
     from scipy import sparse
 
 # =============================================================================
@@ -36,6 +35,8 @@ def band_counts(
         An array of shape (documents, bands + 1, 3); the last band is all pairs (the hF1 counts).
         Without training counts only the last band is filled.
     """
+    import numpy as np
+
     n_bands = len(BANDS) + 1
     out = np.zeros((len(documents), n_bands, 3))
     band: dict[str, int] = {}  # node to band index, computed once per node
@@ -66,6 +67,8 @@ def band_counts(
 
 def f1_of(c: np.ndarray) -> np.ndarray:
     """F1 per band from summed counts; NaN where a band has neither predicted nor gold pairs."""
+    import numpy as np
+
     tp, p, g = c[..., 0].sum(0), c[..., 1].sum(0), c[..., 2].sum(0)
     with np.errstate(invalid="ignore", divide="ignore"):
         return np.where(p + g > 0, 2 * tp / np.maximum(1e-9, p + g), np.nan)
@@ -75,6 +78,7 @@ def node_matrices(
     documents: Sequence[tuple[frozenset[str], frozenset[str]]], index: Mapping[str, int]
 ) -> tuple[sparse.csr_matrix, sparse.csr_matrix, sparse.csr_matrix]:
     """Sparse (documents x nodes) matrices of true positives, predicted and gold nodes."""
+    import numpy as np
     from scipy import sparse
 
     rows: dict[str, list[int]] = {"tp": [], "pred": [], "gold": []}
@@ -102,6 +106,8 @@ def macro_f1(
     tp: sparse.csr_matrix, pred: sparse.csr_matrix, gold: sparse.csr_matrix, weights: np.ndarray
 ) -> float:
     """Macro F1 over the nodes with gold documents, with each document counted ``weights`` times."""
+    import numpy as np
+
     t, p, g = tp.T @ weights, pred.T @ weights, gold.T @ weights
     keep = g > 0
     if not keep.any():
@@ -137,6 +143,8 @@ def paired_bootstrap(
         Metric name (``"hf1"``, ``"macro_f1"`` and the band names) to (difference, lower, upper),
         as fractions.
     """
+    import numpy as np
+
     n = len(a)
     ca, cb = band_counts(a, counts), band_counts(b, counts)
     nodes = sorted({x for docs in (a, b) for pred, gold in docs for x in pred | gold})

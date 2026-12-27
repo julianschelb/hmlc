@@ -32,7 +32,7 @@ def bce(logits: Any, targets: Any, mask: Any) -> Any:
     import torch
 
     loss = torch.nn.functional.binary_cross_entropy_with_logits(logits, targets, reduction="none")
-    return (loss * mask).sum() / mask.sum()
+    return (loss * mask).sum() / mask.sum().clamp_min(1)
 
 
 def rank_loss(logits: Any, targets: Any, mask: Any) -> Any:

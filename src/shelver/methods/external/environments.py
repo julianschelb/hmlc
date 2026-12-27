@@ -128,7 +128,11 @@ def environment(method: str) -> Environment:
             "--python ... for an existing one)."
         )
     env = Environment(**read_json(record))
-    if not Path(env.python).exists() or not Path(env.code_dir).is_dir():
+    if (
+        not Path(env.python).is_file()
+        or not os.access(env.python, os.X_OK)
+        or not Path(env.code_dir).is_dir()
+    ):
         raise ExternalMethodError(
             f"the environment of {method} is broken ({record}). Run: shelver external setup "
             f"{method}"
@@ -144,8 +148,8 @@ def register(method: str, code_dir: str | Path, python: str | Path) -> Environme
         raise ExternalMethodError(
             f"{code} is not a folder. Pass the checkout of the original code."
         )
-    if not py.exists():
-        raise ExternalMethodError(f"{py} does not exist. Pass the Python of the environment.")
+    if not py.is_file() or not os.access(py, os.X_OK):
+        raise ExternalMethodError(f"{py} is not executable. Pass the Python of the environment.")
     env = Environment(method, str(code), str(py), s.repository, s.commit, s.licence)
     folder = home() / s.name
     folder.mkdir(parents=True, exist_ok=True)

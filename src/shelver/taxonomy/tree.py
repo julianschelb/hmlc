@@ -387,6 +387,15 @@ class Taxonomy:
             {n: self._name[n] for n in self._parent if n not in drop},
         )
 
+    @property
+    def fingerprint(self) -> str:
+        """Identify the ordered node IDs, parents and names, including later additions."""
+        import hashlib
+        import json
+
+        rows = [(n, self._parent[n], self._name[n]) for n in self._parent]
+        return hashlib.sha256(json.dumps(rows, ensure_ascii=False).encode()).hexdigest()
+
     def copy(self) -> Taxonomy:
         """An independent copy (its version starts at 0)."""
         return Taxonomy(dict(self._parent), dict(self._name))

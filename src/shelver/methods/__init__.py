@@ -33,6 +33,7 @@ FAMILIES: dict[str, tuple[str, ...]] = {
     "external": ("ExternalConfig", "HiLL", "MatchXML", "MatchXMLConfig", "Radar", "UniDEC"),
     "flat": ("ConditionalBert", "ConditionalConfig", "FlatBert", "FlatConfig"),
     "hierarchical_gliclass": (
+        "FlatGLiClass",
         "HGLiClassConfig",
         "HierarchicalGLiClass",
         "HierarchicalGLiClassEnsemble",
@@ -87,6 +88,7 @@ if TYPE_CHECKING:
     )
     from shelver.methods.flat import ConditionalBert, ConditionalConfig, FlatBert, FlatConfig
     from shelver.methods.hierarchical_gliclass import (
+        FlatGLiClass,
         HGLiClassConfig,
         HierarchicalGLiClass,
         HierarchicalGLiClassEnsemble,
@@ -123,6 +125,7 @@ __all__ = [
     "FlatConfig",
     "Fusion",
     "FusionConfig",
+    "FlatGLiClass",
     "HGLiClassConfig",
     "HiLL",
     "HierarchicalGLiClass",

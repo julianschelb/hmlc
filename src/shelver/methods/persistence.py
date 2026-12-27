@@ -16,6 +16,8 @@ deletes files Shelver did not write.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import shutil
 import tempfile
 import uuid
@@ -31,12 +33,27 @@ from shelver.taxonomy import Taxonomy
 if TYPE_CHECKING:
     from shelver.methods.base import Classifier
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 STATE_FILE = "shelver.json"
 
 # =============================================================================
 # Saving
 # =============================================================================
+
+
+def _identity(folder: Path, state: dict[str, Any]) -> str:
+    """Bind the resolved state and tokenizer files to the class order, without reading weights."""
+    fields = {k: v for k, v in state.items() if k != "identity"}
+    digest = hashlib.sha256(json.dumps(fields, sort_keys=True, ensure_ascii=False).encode())
+    vocabulary = folder / "node_vectors.json"
+    if vocabulary.is_file():
+        digest.update(vocabulary.read_bytes())
+    for directory in ("model", "encoder"):
+        for path in sorted((folder / directory).glob("*")):
+            if path.is_file() and path.suffix in {".json", ".txt", ".model", ".vocab"}:
+                digest.update(path.name.encode())
+                digest.update(path.read_bytes())
+    return digest.hexdigest()
 
 
 def save(model: Classifier, path: str | Path) -> Path:
@@ -54,11 +71,17 @@ def save(model: Classifier, path: str | Path) -> Path:
     try:
         model.taxonomy.to_tsv(staging / "taxonomy.tsv")
         model._save_state(staging)
-        write_json(staging / STATE_FILE, _state(model))
+        state = _state(model)
+        state["identity"] = _identity(staging, state)
+        write_json(staging / STATE_FILE, state)
         if folder.exists():
             old = folder.with_name(f".{folder.name}-old-{uuid.uuid4().hex[:8]}")
             folder.rename(old)
-            staging.rename(folder)
+            try:
+                staging.rename(folder)
+            except BaseException:
+                old.rename(folder)
+                raise
             shutil.rmtree(old, ignore_errors=True)
         else:
             staging.rename(folder)
@@ -73,6 +96,7 @@ def _state(model: Classifier) -> dict[str, Any]:
     known = model._known_nodes
     return {
         "format": FORMAT_VERSION,
+        "taxonomy_fingerprint": model.taxonomy.fingerprint,
         "shelver_version": __version__,
         "method": model.info.name,
         "preset": model.preset,
@@ -106,6 +130,18 @@ def load(cls: type[Classifier], path: str | Path, **runtime: Any) -> Classifier:
             f"{folder} holds no saved model (no {STATE_FILE}). Pass the folder given to model.save."
         )
     state = read_json(state_file)
+    if not isinstance(state, dict) or state.get("format") not in (1, FORMAT_VERSION):
+        raise ModelFolderError("Unknown model format. Load with the version that saved it.")
+    if (
+        any(
+            key not in state
+            for key in ("method", "threshold", "threshold_tuned", "settings", "config")
+        )
+        or not (folder / "taxonomy.tsv").is_file()
+    ):
+        raise ModelFolderError(
+            "Missing model metadata or taxonomy. Restore the complete saved folder."
+        )
     method = get_method(state["method"])
     if cls is not Classifier and not issubclass(method, cls):
         raise ModelFolderError(
@@ -113,7 +149,39 @@ def load(cls: type[Classifier], path: str | Path, **runtime: Any) -> Classifier:
             f"{method.__name__}.load or shelver.load."
         )
     taxonomy = Taxonomy.from_tsv(folder / "taxonomy.tsv")
+    if (
+        state["format"] == FORMAT_VERSION
+        and state.get("taxonomy_fingerprint") != taxonomy.fingerprint
+    ):
+        raise ModelFolderError(
+            "Taxonomy or class order changed. Restore the original folder, then use add_node."
+        )
+    if "config" not in state or not isinstance(state["config"], dict):
+        raise ModelFolderError("Missing resolved configuration. Restore the original saved model.")
+    if state["format"] == 1 and "hierarchical-gliclass" in state["method"]:
+        required = {
+            "model",
+            "language",
+            "revision",
+            "label_children",
+            "label_depth",
+            "label_words",
+            "bottom_up",
+        }
+        if not required.issubset(state["config"]):
+            raise ModelFolderError(
+                "Ambiguous legacy recipe. Restore the original resolved configuration."
+            )
+    if state["format"] == FORMAT_VERSION and state.get("identity") != _identity(folder, state):
+        raise ModelFolderError(
+            "Saved configuration, class order or tokenizer changed. Restore the complete model folder."
+        )
     config = method.config_class.from_dict(state["config"])
+    for key in ("scorer", "encoder"):
+        if runtime.get(key) is None:
+            runtime.pop(key, None)
+        elif not state.get("state", {}).get("custom_" + key):
+            raise ModelFolderError(f"This folder does not need a custom {key}. Omit the override.")
     model = method(taxonomy, config=config, **runtime)
     model.preset = state.get("preset")
     model.threshold = float(state["threshold"])

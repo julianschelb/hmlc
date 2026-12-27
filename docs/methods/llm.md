@@ -21,12 +21,9 @@ model = LLMAgent(taxonomy).fit(train, dev=dev)                 # with tools
 - **`LLMAgent`** explores the taxonomy with tools: it lists children, reads descriptions, searches
   node names and retrieves examples, then submits its nodes. It needs a Qwen3 model.
 
-The LLM methods run on vLLM (`pip install "shelver[llm]"`, a GPU) or on transformers for small
+The LLM methods run on vLLM (`pip install ".[llm]"`, a GPU) or on transformers for small
 models and the CPU (`backend="transformers"`, `model="qwen-small"`).
 
-## Findings of the Paper
+## Comparison scope
 
-Mistral reached the best zero-shot score, 51.8 hF1 on the five smaller datasets, 30.7 hF1 points
-below the flat baseline. Retrieved examples and descriptions raised the mean hF1 of Qwen3 from 37.4
-to 50.7, but it stayed at least 9.5 hF1 points below HYDRA. The agent was not better than retrieval
-on average. LLMs are too slow for CPU-only deployment.
+Only the explicitly selected LLM family loads a generation engine. Retrieval indexes and prompts can contain training text. Keep saved folders private. Test grammar support with a small local model before using a larger checkpoint.

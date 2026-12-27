@@ -55,6 +55,17 @@ class HierarchicalGLiClassEnsemble(HierarchicalGLiClass):
     ):
         super().__init__(taxonomy, config, **kwargs)
         self.members = list(members)
+        self._validate_members()
+
+    def _validate_members(self) -> None:
+        for member in self.members:
+            if (
+                member.info.name != "hierarchical-gliclass"
+                or member.taxonomy.fingerprint != self.taxonomy.fingerprint
+            ):
+                raise ConfigError(
+                    "Use hierarchical GLiClass members with the same ordered taxonomy."
+                )
 
     def _first_member(self) -> HierarchicalGLiClass:
         if not self.members:
@@ -78,8 +89,14 @@ class HierarchicalGLiClassEnsemble(HierarchicalGLiClass):
         return self._first_member()._document_labels(keys, texts)
 
     def _views(
-        self, keys: Sequence[str], texts: Sequence[str], setting: Mapping[str, Any] | None = None
+        self,
+        keys: Sequence[str],
+        texts: Sequence[str],
+        setting: Mapping[str, Any] | None = None,
+        *,
+        capture: list[LabelTexts] | None = None,
     ) -> Views:
+        self._validate_members()
         walks: list[list[Decisions]] = []
         passes_per_doc = 0.0
         for member in self.members:
@@ -111,3 +128,6 @@ class HierarchicalGLiClassEnsemble(HierarchicalGLiClass):
 
     def _load_state(self, folder: Path) -> None:
         self.members = load_members(folder, self.runtime)
+        self._validate_members()
+        for member in self.members:
+            member.taxonomy = self.taxonomy

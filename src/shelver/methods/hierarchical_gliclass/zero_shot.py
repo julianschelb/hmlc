@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from typing import Any, ClassVar
 
 from shelver.corpus import Corpus
+from shelver.inference import Decision
 from shelver.methods.hierarchical_gliclass.decoding import count_passes, per_doc_norm, top_list
 from shelver.methods.hierarchical_gliclass.tuning import setting_grid, tune
 from shelver.methods.hierarchical_gliclass.walk import replay
@@ -105,6 +106,11 @@ class ZeroShotGLiClass(GLiClassWalker):
         }
 
     def _score(self, corpus: Corpus, *, top: int) -> list[dict[str, float]]:
+        return self._predict_rows(corpus, top=top, trace=False)[0]
+
+    def _predict_rows(
+        self, corpus: Corpus, *, top: int, trace: bool
+    ) -> tuple[list[dict[str, float]], list[Decision]]:
         c = self.config
         if self.threshold_tuned:
             t, k, norm = (
@@ -118,7 +124,13 @@ class ZeroShotGLiClass(GLiClassWalker):
         _, tree, labels = self._structures()
         decisions, _ = self._walk(labels, corpus.ids, corpus.texts, t, k)
         out = []
-        for d in decisions:
+        details = []
+        for j, d in enumerate(decisions):
             items = top_list(replay(tree, d, t, k), top)
             out.append(dict(per_doc_norm(items) if norm else items))
-        return out
+            if trace:
+                setting = dict(expand_threshold=t, max_children=k, bottom_up=0.0, per_doc_norm=norm)
+                details.append(self._decision(corpus[j], labels, [d], setting, items))
+            elif norm:
+                details.append(Decision(tuple(items)))
+        return out, details

@@ -4,7 +4,7 @@
 from shelver import Annif, NameMatch
 
 model = NameMatch(taxonomy).fit(train, dev=dev)
-model = Annif(taxonomy).fit(train, dev=dev)        # pip install "shelver[lexical]"
+model = Annif(taxonomy).fit(train, dev=dev)        # pip install ".[lexical]"
 ```
 
 - **`NameMatch`** finds the names of the nodes in the text, with variants such as inverted names
@@ -13,8 +13,6 @@ model = Annif(taxonomy).fit(train, dev=dev)        # pip install "shelver[lexica
 - **`Annif`** trains on a CPU. Its tree-based linear classifier Omikuji works alone or averaged with
   its lexical backend MLLM; the development set chooses between the two.
 
-## Findings of the Paper
+## Comparison scope
 
-Annif was last on the five smaller datasets but second on PubMed (67.7 hF1 against 68.0 for HILL),
-where its lexical backend matches MeSH descriptors that occur verbatim in the abstracts, even rare
-ones. It labels about 3,000 documents per second on a CPU, by far the fastest method.
+Use name matching for a transparent rule and Annif when a fitted lexical index is appropriate. Compare both against a prior on the same documents.

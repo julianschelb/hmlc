@@ -1,100 +1,119 @@
-# Getting Started
+# Getting started
 
-## Installation
+Install from a checkout using Python 3.11 to 3.14.
+For a wheel, replace `.` with the path to the wheel.
+Installation needs the dependencies, including Torch. A local wheelhouse can supply them offline.
 
 ```bash
-pip install shelver
+python -m pip install .
 ```
 
-Shelver needs Python 3.11 or newer. The base install brings `torch`, `transformers` and `gliclass`.
-Optional extras add the heavier dependencies of some methods:
-
-| Extra | Adds | For |
-|---|---|---|
-| `shelver[llm]` | vLLM and xgrammar | the LLM methods |
-| `shelver[lexical]` | Annif | the Annif method |
-| `shelver[docs]` | MkDocs | building this documentation |
-| `shelver[dev]` | test and lint tools | development |
-
-## In Five Lines
+Shelver assigns several labels to a document in a tree of categories.
+Try the bundled 15-node taxonomy with a simple name matcher.
+Once installed, this example runs offline without weights, tokens or a GPU.
 
 ```python
 import shelver
 
-data = shelver.load_dataset("my-data/")    # taxonomy.tsv, train.jsonl, dev.jsonl, test.jsonl
-model = shelver.recommended(data.taxonomy).fit(data.train, dev=data.dev)
-predictions = model.predict(["A study of the gaps between consecutive primes."])
-print(predictions[0].top(5))               # the five best candidates, with names and paths
-print(shelver.evaluate(model, data.test))  # hP, hR, hF1, macro F1, per level, per band
-```
-
-`shelver.recommended` builds the hierarchical GLiClass with its recommended settings. On a CPU, add
-`model="edge"` for the small model.
-
-## Your Data
-
-The quickest way is a dataset folder in the [research format](data-format.md). Shelver also ships a
-tiny example dataset:
-
-```python
 data = shelver.load_example()
-data.taxonomy        # Taxonomy(15 nodes, 3 levels: 2 / 5 / 8)
-data.train           # Corpus(14 labelled documents, 2.9 labels per document, 13 of 15 nodes seen)
+model = shelver.create("name-match", data.taxonomy)
+text = "Quantum physics describes how light interacts with matter."
+result = model.predict([text])[0]
+print(result.top(3))
+print(model.explain(text, node="SPQ"))
 ```
 
-Labels are checked when they are read. A label that is not in the taxonomy, or a label without its
-parent, raises an error that names the document and the line, and says what to do.
+The two candidates are `SP` (Physics) and `SPQ` (Quantum physics).
+Both names occur in the text, so both score 1.
+The matcher adds `S` (Science) as an ancestor.
+The explanation prints the matched characters in the original text.
 
-## Train, Predict, Evaluate
+```text
+SPQ (Science > Physics > Quantum physics) assigned, score 1, threshold 0.5.
+Each name match scores 1 before training.
+Predicted labels S, SP, SPQ.
+[0, 15) 'Quantum physics'
+```
+
+The warning means the initial threshold of 0.5 has never been tuned.
+A score of 1 here records a name match. It does not measure certainty.
+Tune the threshold on development documents and allow an empty candidate list.
 
 ```python
-from shelver import HierarchicalGLiClass
-
-model = HierarchicalGLiClass(data.taxonomy, model="edge").fit(data.train, dev=data.dev)
-
-predictions = model.predict(["Black holes bend the light of the stars behind them."])
-predictions[0].labels      # the predicted nodes, ancestors included
-predictions[0].top(5)      # the five best candidates, with names and paths
-predictions.to_frame()     # pandas: one row per document and node
-
-report = shelver.evaluate(model, data.test)
-print(report)
+model.tune(data.dev)
+assert model.predict("No match here.")[0].top(3) == []
 ```
 
-`fit` tunes the walk settings and the decision threshold on the development documents. Without
-them, it holds out 10% of the training documents. Without training documents, `fit(dev=dev)` uses
-the model zero-shot.
+## A real saved model
 
-## Compare with a Baseline
+Use a fresh destination. Saving to an existing Shelver model folder replaces that model.
+This CPU tutorial overrides the size and number of epochs to keep the run short.
 
 ```python
-baseline = shelver.LabelPrior(data.taxonomy).fit(data.train, dev=data.dev)
-print(report.compare(shelver.evaluate(baseline, data.test)))   # paired bootstrap, 95% intervals
+import shelver
+
+data = shelver.load_example()
+model = shelver.HierarchicalGLiClass(
+    data.taxonomy, preset="paper-full-v1", model="edge", epochs=1,
+    device="cpu", progress=False,
+)
+doc = data.dev[0]
+print(model.predict(doc)[0].top(3))  # pretrained weights
+model.fit(data.train, dev=data.dev)
+print(shelver.evaluate(model, data.test))
+model.save("my-model/")
+
+restored = shelver.load("my-model/", device="cpu", progress=False)
+result = restored.predict([doc], trace=True)[0]
+print(result.top(3))
+print(restored.explain(doc, node="SPA", method="sentence", prediction=result))
 ```
 
-## Where a Model Runs
+The constructor is lazy. The first prediction loads Edge from the Hugging Face cache or
+downloads the pinned revision. Calling `fit` first would load the same starting weights.
+The saved folder contains the trained weights, tokenizer, taxonomy, resolved config and threshold.
+Keep it intact. `load` reads metadata first and loads the weights locally on first use.
+For offline runs, cache any separate encoders first and set `HF_HUB_OFFLINE=1` before starting Python.
+An unfitted model folder can still require the original backbone.
 
-Four keywords of every method choose how a model runs. They do not change what it learns, so they
-are not saved with it, and `load` takes them again.
+The Edge run in `examples/real_model.py` took about 11 seconds on one CPU setup
+with cached weights, two threads, fp32 and one epoch, including import, evaluation and reload.
+Runtime depends on hardware and input length. The 14 training documents and two splits of eight
+documents are synthetic and establish no model quality.
+`SPA` (Astrophysics) has no training documents.
+A low score is different from an unvisited branch.
+The latter gets a blocking decision and a clearly marked counterfactual for sentence evidence.
 
-| Keyword | Default | Meaning |
-|---|---|---|
-| `device` | `"auto"` | `"cpu"`, `"cuda"`, `"cuda:1"` or `"mps"`; `"auto"` takes the GPU if there is one. |
-| `precision` | `"auto"` | `"bf16"`, `"fp16"` or `"fp32"`; `"auto"` keeps each model's precision of the paper's runs on a GPU and fp32 elsewhere. |
-| `inference_batch_size` | `"auto"` | Documents per batch when scoring. |
-| `progress` | `True` | Show progress bars. |
+## Standard training and a reference
+
+Use the versioned recipe for reproducibility. It defaults to Large.
+The matched zero-shot start is the same constructor used before calling `fit`.
+For path-only labels, use `shelver.create("zero-shot-gliclass", data.taxonomy)`.
+For a trained reference, change the registry name to `"label-prior"` and call `fit`.
 
 ```python
-model = HierarchicalGLiClass(data.taxonomy, device="cuda:1", inference_batch_size=64)
-model = shelver.load("my-model/", device="cpu")
+model = shelver.HierarchicalGLiClass(data.taxonomy, preset="paper-full-v1")
+model.fit(data.train, dev=data.dev)
+print(shelver.evaluate(model, data.test))
+model.save("full-model/")
+restored = shelver.load("full-model/")
 ```
 
-`batch_size`, where a method has it, is the training batch and part of the settings.
-
-## Save and Load
+## Bring your own documents
 
 ```python
-model.save("my-model/")      # a new folder, or the folder of a saved model to replace it
-model = shelver.load("my-model/")
-model.taxonomy.add_node("SPC", parent="SP", name="Cosmology")   # scored without retraining
+data = shelver.load_dataset("my-data/")
+model = shelver.create("label-prior", data.taxonomy).fit(data.train, dev=data.dev)
+batch = model.predict([{"id": "article", "text": "Energy levels in atoms."}])
+print(batch["article"].top(3))
 ```
+
+Use a [dataset folder](data-format.md) or pass a corpus, one document, a mapping,
+a pandas frame or a homogeneous sequence to the same API.
+Single-line strings ending in `.jsonl` or `.jsonl.gz` and path objects name files.
+Other strings represent one document. Use `Document("id", text)` to force literal text.
+IDs are strings. Text lists and records without IDs count from `"1"`.
+Frames without the ID column use the index. Supply explicit stable IDs for comparisons.
+Empty batches and duplicate IDs raise errors. Empty text can have no candidates.
+`predict` always returns `Predictions` in input order. Integer or ID lookup returns
+one `Prediction` and slicing returns another batch.

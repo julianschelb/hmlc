@@ -55,3 +55,24 @@ difference of hF1, of macro F1 and of the F1 of every band, with 95% intervals.
 print(report.compare(other_report))
 print(shelver.compare([model_a, model_b], test, train=train, dev=dev))
 ```
+
+## Paired development estimates
+
+```python
+from shelver.evaluation import cross_fit
+
+held = cross_fit(model, data.dev)
+print(held.settings)
+print(held.report)
+```
+
+Use fixed GLiClass weights and specify the decoder in advance.
+Alternate positions define two folds. Each fold repeats the full setting and threshold
+search on the opposite fold. The pooled decisions are binary and retain the original IDs.
+Use `held.settings` for the two actual thresholds. Reserve the test set for final evaluation.
+
+Report metrics are proportions and the terminal displays percentages.
+Macro F1 excludes nodes with no gold support. A document bootstrap varies documents,
+keeping the fit, seed and draw fixed. It does not estimate variation across runs.
+Pair reports only with identical IDs, gold labels, text versions and ordered taxonomy.
+Use `report.to_dict()["provenance"]` for the split, hashes, settings and elapsed time.

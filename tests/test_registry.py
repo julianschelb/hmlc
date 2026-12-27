@@ -22,7 +22,7 @@ def test_catalogue_entries_are_complete():
         for a in m.aliases:
             assert a not in aliases
             aliases.add(a)
-    assert len(CATALOGUE) == 19
+    assert len(CATALOGUE) == 20
 
 
 def test_available_methods_load_and_match_their_entry():
@@ -81,7 +81,7 @@ def test_import_stays_light():
     import subprocess
     import sys
 
-    heavy = ("torch", "scipy", "pandas", "gliclass")
+    heavy = ("numpy", "torch", "scipy", "pandas", "gliclass", "transformers", "sklearn")
     code = f"import sys, shelver; print(any(m in sys.modules for m in {heavy!r}))"
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "False"
