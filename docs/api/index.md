@@ -1,12 +1,19 @@
-# API Reference
+# API reference
 
-The public API is importable from `hmlc`.
+Every name on these pages is generated from the docstrings of the code. The names of the first
+five pages are importable from `hmlc` directly, such as `hmlc.Taxonomy` or `hmlc.evaluate`.
+The parts for research live in submodules.
 
-- [Taxonomy and Data](data.md): `Taxonomy`, `Node`, `Document`, `LabelledDocument`, `Corpus`,
-  `Dataset`, `load_dataset`, `load_example`, `as_corpus`.
-- [Predictions](predictions.md): `Predictions`, `Prediction`, `Candidate`.
-- [Methods](methods.md): `Classifier`, `LabelPrior`, `Config`, `Runtime`, `load`.
-- [Evaluation](evaluation.md): `evaluate`, `tune_threshold`, `compare`, `Report`, `Comparison`,
-  `ComparisonTable`, and the port of the research evaluator.
-- [Research components](components.md) covers training, traces, explanations, calibration and evaluation.
-- [Registry](registry.md): `list_methods`, `get_method`, `create`, `MethodInfo`, `recommended`.
+| Page | Module | What it holds |
+|---|---|---|
+| [Taxonomy and data](data.md) | `hmlc.taxonomy`, `hmlc.corpus`, `hmlc.documents`, `hmlc.datasets` | `Taxonomy`, `Node`, `ROOT`, `Document`, `LabelledDocument`, `Corpus`, `Dataset`, `load_dataset`, `load_example` |
+| [Predictions](predictions.md) | `hmlc.predictions` | `Predictions`, `Prediction`, `Candidate` |
+| [Methods](methods.md) | `hmlc.methods` | `Classifier`, `load`, `Config`, `Runtime`, and every method with its config |
+| [Evaluation](evaluation.md) | `hmlc.evaluation` | `evaluate`, `tune_threshold`, `compare`, `Report`, `Comparison`, `ComparisonTable` |
+| [Registry](registry.md) | `hmlc.registry`, `hmlc.catalogue` | `list_methods`, `get_method`, `create`, `recommended`, `RECOMMENDED`, `MethodInfo` |
+| [Errors](errors.md) | `hmlc.errors` | `HMLCError`, its subclasses and `HMLCWarning` |
+| [Research components](components.md) | `hmlc.inputs`, `hmlc.augmentation`, `hmlc.training`, `hmlc.inference`, `hmlc.explainability`, `hmlc.calibration` | Input conversion, augmentation, the parts of the hierarchical GLiClass, traces, explanations and acceptance policies |
+
+The guides show these names in use: [Start offline](../getting-started.md),
+[Use your own data](../data-format.md), [Read the results](../results.md) and
+[Training and extensions](../extensions.md).

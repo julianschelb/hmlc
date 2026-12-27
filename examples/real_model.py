@@ -1,4 +1,16 @@
-"""Exercise a short CPU fit with real Edge weights and a new local model folder."""
+"""Train the hierarchical GLiClass on a CPU, save it, load it and explain a decision.
+
+1. Predict with the pretrained Edge weights, before any training.
+2. Fine-tune for one epoch on the example documents and evaluate on the test documents.
+3. Save the model to a new folder, load it and check that it predicts the same labels.
+4. Explain why a node was not assigned, with the effect of each sentence.
+
+The first run downloads the Edge weights (about 130 MB) from the Hugging Face Hub. Later runs
+use the cache and take a few seconds on a laptop CPU.
+
+Usage:
+    python examples/real_model.py
+"""
 
 from tempfile import TemporaryDirectory
 

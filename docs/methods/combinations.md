@@ -16,6 +16,13 @@ fusion.fit(train, dev=dev)
 - **`Fusion`** fits a gradient-boosted model over the scores of several methods and the name match,
   monotone in every score, on the development documents.
 
-## Comparison scope
+## What to know <a id="comparison-scope"></a>
 
-Use pre-fitted members with their own tuning split. Set aside disjoint documents to fit the fusion rule. Check the coverage of each member before adding nodes.
+- Members may be fitted already. Members that are not are fitted by the combination.
+- `Fusion` learns its rule on the development documents. Members that were tuned on the same
+  documents have seen them, so give the fusion development documents of its own.
+- A combination scores a node added later only as far as its members do. Build the members on
+  the taxonomy object of the combination, as above, so `model.taxonomy.add_node` reaches all of
+  them. A member built on another taxonomy object keeps it. After `hmlc.load`, the members with
+  an equal taxonomy share the object of the combination again.
+- Compare a combination with its best single member on the same documents.

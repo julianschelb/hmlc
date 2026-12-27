@@ -1031,6 +1031,83 @@ about 85 points. Every confirmed point was fixed; the parity checks were run aga
   - The setting keys of the research decision files (``t``, ``k``, ``rho``, ``alpha``, ``beta``).
   - A custom ``loss`` or ``scorer`` is not saved with a model; it is passed again after ``load``.
 
+### Pre-Release Review (27 Dec 2026)
+
+A review of the whole distribution after 0.1.1: every source file was read, four areas by
+independent reviewers with their own experiments, and the findings were fixed with a failing test
+first. Changes that keep behaviour were checked against recordings of 0.1.1. Two further
+reviewers then followed four journeys through the finished candidate (one document through the
+walk, one training example through an update, an evaluation, and a saved model through the
+command line), and their findings were fixed in the same way.
+
+- **Recordings of 0.1.1.** Three scripts recorded exact output before any change and compared it
+  after every step: 43 training runs of the hierarchical GLiClass with a small trainable scorer
+  (weights, loss history, random streams, restart points and their errors), 1,540 explanations of
+  20 models with their predictions, traces and augmentation plans, and 22 audits of the
+  acceptance policies. All three are identical after the work, except nine error messages:
+  seven about a restart point now name the file, and two of the policies name their values.
+- **Structure, without a change of behaviour.**
+  - ``hierarchical_gliclass/training.py``: ``train`` was one function of 170 lines. It now reads
+    as the steps of a run: ``epoch_budget``, ``_optimiser``, ``_restart_point``, ``_sample``,
+    ``_Step.loss`` and ``_Step.update``, with the state of an epoch in ``_Progress``.
+  - ``methods/base.py``: ``fit`` reads as its four documented steps (``_fit_corpora``,
+    ``_run_training``, the label counts, ``tune``). Which method trains on partial labels is the
+    class attribute ``accepts_partial_labels``, no longer a method name in the base class.
+  - ``methods/persistence.py``: ``load`` is a list of named checks in the order of their errors
+    (``_read_state``, ``_read_taxonomy``, ``_check_config_and_identity``, ``_custom_parts``,
+    ``_restore``), and every message names the folder.
+  - ``explainability/decision.py``, ``augmentation.py`` and ``calibration/policy.py``: the reason
+    of a decision, the rejection of an addition and the release rule each have a function of
+    their own, the constants of the policies have names, and result objects are built with
+    keywords.
+- **Faults fixed, each with a test that failed before.**
+  - Evaluation: ``evaluate(train=...)`` read a path as counts of its characters; a comparison of
+    reports with different training counts gave band rows that depended on its direction; a
+    score that is no finite number passed; a difference on one document counted as significant;
+    tuning without a correct prediction was silent; the printed report did not name its unit;
+    the node order of a report depended on the hash seed.
+  - Training and methods: one ``EarlyStopping`` object kept its best value across fits and
+    members; callbacks were checked only after the first epoch; a stray file in ``members/``
+    made a combination unloadable; a loaded ``Hybrid`` or ``Fusion`` did not pass a new node to
+    its members; a device that the machine lacks ended in a torch assertion, and GLiClass on
+    ``"mps"`` ran on the CPU while reporting the GPU; another dense encoder with the pinned
+    revision of bge-m3 failed with a Hub error; ``max_tokens`` above the limit of an encoder
+    crashed on the first long document.
+  - Out-of-process methods: a saved RADAr model read its label files from the temporary folder
+    of the training run; ``tune`` reused the development scores of ``fit`` for any documents
+    with the same ids.
+  - LLM and lexical methods: ``backend="transformers"`` as a keyword became the engine object;
+    retrieval dropped a neighbour that only shared an automatic id with the query; a saved Annif
+    model held the training texts.
+  - Command line: the output folder is checked before training; a missing file gives an error
+    line; ``--version`` and examples in ``--help``.
+  - Found by the second review: a fit that was refused before its first update (a restart point
+    of another run, a wrong callback) marked a fitted model as failed; ``save`` inside a
+    callback wrote a folder without the trained weights; a new fit kept the threshold and the
+    settings tuned for the old weights; ``explain`` refused the traced prediction of every text
+    of a list but the first; a negative ``top`` dropped the last nodes; a prediction file lost
+    a score that is no finite number without a word; ``save`` accepted the current folder;
+    the members of a member did not share the taxonomy after ``load``.
+- **Documentation.** The guides follow the tasks of a reader (start offline, own data, choose
+  and train, read results, inspect, evaluate, extend), with worked examples whose output a test
+  compares with the real output (``tests/test_docs.py``). Every example script is run by a test
+  (``tests/test_examples.py``), and the exported names, the catalogue, the version and the API
+  pages are checked against each other (``tests/test_public_api.py``).
+- **Left for a decision.**
+  - A second ``fit`` on the same model continues from its current weights, also after a fit
+    that failed. The messages and the guides now say to build a new model. Whether ``fit``
+    should start from the pretrained weights is open. The encoder methods restore their
+    earlier weights after a failure, which the block on a failed model makes unreachable.
+  - A restart point is written after every optimiser update and is about three times the size
+    of the weights.
+  - Research names such as ``matchxml_learned``, ``hgli_edge`` and ``mistral`` select the class
+    only, not the variant they are named after.
+  - The split check covers corpora read by ``load_dataset`` only.
+  - Ties between thresholds follow the float arithmetic of the research evaluator, and the tie
+    order of the average precision and of the walk calibration follows the order of the input.
+  - The transformers engine passes ``past_key_values``, which transformers announces to remove.
+  - The provenance lines of the module docstrings name files of the research repository.
+
 ## 15. Parity
 
 ### Check 2: Evaluation Parity on the Pilot's Development Predictions (7 Dec 2026)

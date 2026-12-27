@@ -1,4 +1,4 @@
-# LLM Methods
+# LLM methods
 
 An open instruction-tuned language model walks down the taxonomy. At every node, it sees the
 document and a numbered list of the children and answers with the numbers that apply. A grammar lets
@@ -21,9 +21,25 @@ model = LLMAgent(taxonomy).fit(train, dev=dev)                 # with tools
 - **`LLMAgent`** explores the taxonomy with tools: it lists children, reads descriptions, searches
   node names and retrieves examples, then submits its nodes. It needs a Qwen3 model.
 
-The LLM methods run on vLLM (`pip install ".[llm]"`, a GPU) or on transformers for small
-models and the CPU (`backend="transformers"`, `model="qwen-small"`).
+## Engines
 
-## Comparison scope
+```bash
+python -m pip install "hmlc[llm]"
+```
 
-Only the explicitly selected LLM family loads a generation engine. Retrieval indexes and prompts can contain training text. Keep saved folders private. Test grammar support with a small local model before using a larger checkpoint.
+The LLM methods run on [vLLM](https://docs.vllm.ai/) on a GPU. vLLM installs on Linux only. On
+other systems, and for small models on a CPU, they run on transformers:
+
+```python
+model = LLMTraversal(taxonomy, backend="transformers", model="qwen-small")
+```
+
+`backend="auto"`, the default, uses vLLM on a GPU when it is installed and transformers
+otherwise.
+
+## What to know <a id="comparison-scope"></a>
+
+- Only an LLM method loads a language model. No other method of HMLC calls one.
+- The saved folder of `LLMRetrievalTraversal` and `LLMAgent` holds the training documents they
+  retrieve from, and their prompts show them. Keep such a folder as private as the documents.
+- Try a small model first: `model="qwen-small"` checks the grammar and the prompts in minutes.

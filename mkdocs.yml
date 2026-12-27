@@ -1,5 +1,5 @@
 site_name: HMLC
-site_description: Assign documents to the nodes of a taxonomy, with one API for training, prediction and evaluation.
+site_description: "Hierarchical multilabel text classification in Python: inference, fine-tuning, evaluation and explanation with one API."
 site_url: https://julianschelb.github.io/hmlc/
 repo_url: https://github.com/julianschelb/hmlc
 repo_name: julianschelb/hmlc
@@ -95,8 +95,16 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Getting Started: getting-started.md
-  - Choosing a Method: choosing-a-method.md
+  - Guides:
+    - Start Offline: getting-started.md
+    - Use Your Own Data: data-format.md
+    - Growing Taxonomies: growing-taxonomies.md
+    - Choose and Train a Model: choosing-a-method.md
+    - Read the Results: results.md
+    - Inspect a Decision: decisions.md
+    - Evaluation: evaluation.md
+    - Acceptance Policies: calibration.md
+    - Training and Extensions: extensions.md
   - Methods:
     - Overview: methods/index.md
     - The Hierarchical GLiClass: methods/hierarchical-gliclass.md
@@ -106,13 +114,6 @@ nav:
     - Lexical Methods: methods/lexical.md
     - Combinations: methods/combinations.md
     - Own Environments: methods/external.md
-  - Growing Taxonomies: growing-taxonomies.md
-  - Data Format: data-format.md
-  - Evaluation: evaluation.md
-  - Inspect a Decision: decisions.md
-  - Acceptance Policies: calibration.md
-  - Training and Extensions: extensions.md
-  - Migration: migration.md
   - Examples: examples.md
   - CLI Reference: cli.md
   - API Reference:
@@ -121,6 +122,8 @@ nav:
     - Predictions: api/predictions.md
     - Methods: api/methods.md
     - Evaluation: api/evaluation.md
-    - Research Components: api/components.md
     - Registry: api/registry.md
+    - Errors: api/errors.md
+    - Research Components: api/components.md
+  - Migration: migration.md
   - Development: development.md

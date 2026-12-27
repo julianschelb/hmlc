@@ -1,103 +1,197 @@
-# Choosing a Method
+# Choose and train a model <a id="choosing-a-method"></a>
 
-The right method depends on how many labelled documents you have, on the size of your taxonomy, on
-whether you have a GPU, and on whether nodes will be added later.
+Start with the hierarchical GLiClass. One model covers nodes with many, few and no training
+documents, and it keeps working when the taxonomy grows. The other methods are there for
+comparison and for special situations. This page gives the routes from a first offline try to
+a trained model, and then the full list of methods.
 
-| Your situation | Start with | Why |
+## Five routes
+
+| Route | When | What it needs |
 |---|---|---|
-| No labelled documents | `HierarchicalGLiClass` without training, or `ZeroShotGLiClass` | They recognise nodes by their names. Label about 200 documents to tune the threshold. |
-| A few hundred labelled documents | `HierarchicalGLiClass` | One model covers nodes with many, few and no training documents. |
-| Tens of thousands of labelled documents | `HierarchicalGLiClass` or `Hydra` | Compare a shared scorer with fixed level heads. |
-| No GPU | `Annif` or `EmbeddingSimilarity` | Annif trains on a CPU; the embedding method needs no training. |
-| Nodes are added after training | `HierarchicalGLiClass` or a zero-shot method | Trained classifiers with one output per node cannot score a new node. |
+| The name matcher | A first try, a baseline, or a transparent rule | Nothing: no weights, no GPU, no training |
+| Pretrained GLiClass | No labelled documents for training | The model weights; about 200 labelled documents to tune the threshold |
+| Fine-tuned GLiClass | A few hundred labelled documents or more | The weights; a GPU for real data |
+| The reference preset | Results that must stay comparable over time | The same, with a named preset |
+| A matched comparison | You want to know what a part of the method adds | A second model trained on the same documents |
 
-## Catalogue and local setup
-
-Use `hmlc.list_methods()` to list the implemented entries.
-`hmlc.get_method(name)` returns the class. `hmlc.create(name, taxonomy)` constructs it.
-The class name, its lowercase form and the registry name with underscores are also accepted.
-Aliases identify classes. Specify the preset, language, size and model revision separately.
-All entries support prediction, threshold tuning, evaluation, folder persistence and decision
-summaries. The GLiClass rows marked **local** also support signed text effects on single
-ordinary passes. Use [the family guides](methods/index.md) for variants.
+### The name matcher
 
 ```python
 import hmlc
 
-for method in hmlc.list_methods():
-    print(method.name, method.explanations, method.setup_required())
+data = hmlc.load_example()
+model = hmlc.create("name-match", data.taxonomy)
+model.tune(data.dev)
+print(model.predict("How jazz shaped American poetry")[0].labels)
 ```
 
-`available` means implemented. `setup_required()` checks local imports or registered
-driver paths. A missing dependency names an extra or setup command.
-A clear check cannot guarantee weight availability, accelerator memory, or compatibility
-with an external installation. Combinations depend on their members.
-GPU requirements refer to the normal backbones. A tiny local test model can need less memory.
+```text
+('A', 'AL', 'AM', 'ALP', 'AMJ')
+```
 
-| Registry name | Other aliases | Training | New nodes | GPU | Extra or environment | Explanation |
-|---|---|---|---|---|---|---|
-| `hierarchical-gliclass` | `hgli`, `hgli_bu`, `hgli_new`, `hgli_base`, `hgli_edge` | trained or zero-shot | yes | recommended | core | decision + local |
-| `flat-gliclass` | none | trained or zero-shot | yes | recommended | core | decision + local |
-| `hierarchical-gliclass-ensemble` | none | members | yes | recommended | core | decision |
-| `zero-shot-gliclass` | `gliclass`, `gliclass_base`, `gliclass_edge` | zero-shot | yes | recommended | core | decision + local |
-| `embedding-similarity` | `emb` | zero-shot | yes | recommended | core | decision |
-| `llm-traversal` | `qwen`, `mistral` | zero-shot | yes | required | llm | decision |
-| `llm-rag` | `qwen_rag` | few-shot | yes | required | llm | decision |
-| `llm-agent` | `qwen_agent` | few-shot | yes | required | llm | decision |
-| `flat` | none | trained | no | recommended | core | decision |
-| `conditional` | `cond` | trained | no | recommended | core | decision |
-| `hydra` | `hydra_base`, `hydra_large` | trained | no | recommended | core | decision |
-| `label-prior` | `prior` | trained | no | no | core | decision |
-| `name-match` | none | trained or zero-shot | yes | no | core | decision |
-| `annif` | none | trained | no | no | lexical | decision |
-| `hybrid` | none | members | members | recommended | core | decision |
-| `fusion` | none | members | members | recommended | core | decision |
-| `matchxml` | `matchxml_learned` | trained | no | required | own environment | decision |
-| `unidec` | none | trained | no | required | own environment | decision |
-| `hill` | none | trained | no | required | own environment | decision |
-| `radar` | none | trained | no | required | own environment | decision |
+[Start offline](getting-started.md) explains this result.
 
-## Rules and comparisons
+### Pretrained GLiClass
 
-The comparison column suggests a control for the same split. It gives no ranking.
-The final column lists test modules without the `test_` prefix.
-`test_boundaries` checks all canonical names and aliases. The external tests use a synthetic driver.
+Without training documents, the hierarchical GLiClass uses the pretrained weights and recognises
+nodes by their names. `tune` chooses the settings of the walk and the threshold on development
+documents.
 
-| Class | Intended rule | Compare with | Saved state | Tests |
-|---|---|---|---|---|
-| `HierarchicalGLiClass` | GLiClass fine-tuned on the decisions of a top-down walk through the taxonomy. | Flat GLiClass | Encoder when fitted | hierarchical_gliclass, full_recipe, evidence, slow_gliclass |
-| `FlatGLiClass` | Independent GLiClass scores across all label chunks with matched training exposure. | Hierarchical GLiClass | Encoder when fitted | flat_control, adapters |
-| `HierarchicalGLiClassEnsemble` | Several hierarchical GLiClass models whose path scores are averaged. | Single fit | Members | hierarchical_gliclass |
-| `ZeroShotGLiClass` | GLiClass walks down the taxonomy and decides which children of a node apply. | Matched zero-shot | Backbone reference | hierarchical_gliclass, slow_gliclass |
-| `EmbeddingSimilarity` | Path cosine similarity raised to the strongest descendant and mapped to [0, 1]. | Zero-shot GLiClass | Node vectors | hierarchical_gliclass, slow_gliclass |
-| `LLMTraversal` | An open LLM chooses children and combines their scores by path products. | Name match | Engine settings | llm, slow_llm |
-| `LLMRetrievalTraversal` | LLM path products with retrieved training documents and node descriptions. | LLM traversal | Retrieval index | llm, slow_llm |
-| `LLMAgent` | An LLM agent scores submitted nodes and their ancestors at one. | LLM retrieval | Retrieval index | llm, slow_llm |
-| `FlatBert` | A BERT encoder with one sigmoid output per node. | Flat GLiClass | Encoder and head | encoder_methods |
-| `ConditionalBert` | A BERT encoder multiplies conditional probabilities along each node’s path. | Flat BERT | Encoder and head | encoder_methods |
-| `Hydra` | One shared encoder with an independent sigmoid head per taxonomy level. | Flat BERT | Encoder and heads | encoder_methods |
-| `LabelPrior` | Every document gets the same score per node: its share of the training documents. | Name match | Counts | label_prior |
-| `NameMatch` | Finds the names of the nodes in the text. | Prior | Match statistics | explanations, lexical_combination |
-| `Annif` | Annif's tree-based linear Omikuji, alone or averaged with its lexical MLLM. | Name match | Index | lexical_combination |
-| `Hybrid` | A trained method for nodes with enough examples, a zero-shot one for the rest. | Both members | Members | lexical_combination |
-| `Fusion` | A monotone boosted-tree model over the scores of several methods, fitted on dev. | Best single member | Members and gate | lexical_combination |
-| `MatchXML` | A transformer trained along a label tree, with the taxonomy (or a learned tree). | Flat BERT | Driver files | external |
-| `UniDEC` | A dual encoder and a classifier trained jointly; the taxonomy enters by name. | Flat BERT | Driver files | external |
-| `HiLL` | A structure encoder of the taxonomy, aligned with the text contrastively. | HYDRA | Driver files | external |
-| `Radar` | A light transformer decoder that writes the label set level by level. | HYDRA | Driver files | external |
+<!-- not run: downloads the Edge weights -->
+```python
+model = hmlc.HierarchicalGLiClass(data.taxonomy, model="edge", device="cpu")
+model.tune(data.dev)
+print(model.predict("How jazz shaped American poetry")[0])
+```
 
-## Research options
+### Fine-tuned GLiClass
 
-| Question | Option or boundary |
+`fit` trains on the training documents and then tunes on the development documents.
+
+<!-- not run: downloads the Edge weights -->
+```python
+model = hmlc.HierarchicalGLiClass(data.taxonomy, model="edge", device="cpu", epochs=1)
+model.fit(data.train, dev=data.dev)
+print(hmlc.evaluate(model, data.test))
+model.save("my-model/")
+```
+
+On the example dataset this runs on a CPU in well under a minute once the weights are cached.
+For real data, use `model="large"` on a GPU and leave `epochs` unset.
+[The hierarchical GLiClass](methods/hierarchical-gliclass.md) follows a document and a training
+step through the method.
+
+### The reference preset
+
+`hmlc.HierarchicalGLiClass(taxonomy)` and `hmlc.recommended(taxonomy)` use the preset
+`recommended`, which may point to other settings in a later version. Name a versioned preset to
+keep a study fixed.
+
+```python
+model = hmlc.HierarchicalGLiClass(data.taxonomy, preset="paper-full-v1")
+print(model.config.model, model.config.max_items, model.config.mask_loss)
+print(model.config == hmlc.recommended(data.taxonomy).config)
+```
+
+```text
+large 0 True
+True
+```
+
+Constructing a model loads nothing. The weights are loaded at the first `fit`, `tune` or
+`predict`.
+
+### A matched comparison <a id="research-options"></a>
+
+To learn what a part of the method adds, change that part alone and keep the documents, the
+seed and the budget.
+
+| Question | Compare the hierarchical GLiClass with |
 |---|---|
-| What changes when the walk is removed? | Compare matched names and rich labels with `flat-gliclass`. Score all chunks before the output cap |
-| Does scoring children help? | Compare static paths, static children, random order and relevance. An advantage over random order alone cannot settle the static comparison |
-| Does a parent state add information? | Compare the experimental parent and local adapters on the same fit budget. Keep HYDRA as a separate level-wise baseline |
-| Does an explicit structure help? | A structural approximation failed its shuffled control. A separate graph comparison is unverified. Revisit only with a matched candidate set and trained control |
-| Does a change need retraining? | Ranking, adjustment, masks, different starting weights and added supervision do. Flow, relative decoding and expected hF1 can reuse weights |
-| Can new examples help? | Compare top-level or approved offline additions with equal-volume duplication. Privileged true-label generation is a diagnostic only |
-| What about additional routing or correction? | Learned correction, graph routing, pseudo-label completion and verifier cascades need independent matched evidence. No automatic release or hidden generation |
-| Can I audit a release? | Use [finite-pool acceptance](calibration.md) on a separate calibration design and review pool. A class threshold alone is insufficient |
+| What does the walk add? | `FlatGLiClass`, the same model trained with the same number of passes and scored without a walk |
+| What does training add? | The same constructor before `fit`, tuned on the same development documents |
+| What do the children in the label texts add? | The preset `matched-names` |
+| Does it beat a simple reference? | `label-prior` and `name-match` |
 
-See [migration](migration.md) for the versioned recipe, [extensions](extensions.md) for training
-and [evaluation](evaluation.md) for matched reports.
+Evaluate both on the same test documents and pair the reports, as
+[Evaluation](evaluation.md) shows.
+
+## What a method needs <a id="catalogue-and-local-setup"></a>
+
+- **Downloads.** The GLiClass methods, the BERT baselines, the embedding method and the LLM
+  methods load weights from the Hugging Face Hub at first use and keep them in its cache. Set
+  `HF_HUB_OFFLINE=1` to forbid downloads once the cache is filled. The name matcher and the
+  label prior download nothing. Annif needs the NLTK tokenizer data `punkt_tab` and fetches it
+  at first use, whatever `HF_HUB_OFFLINE` says. Install it beforehand for offline work:
+  `python -m nltk.downloader punkt_tab`.
+- **Extras.** `pip install "hmlc[lexical]"` adds Annif. `pip install "hmlc[llm]"` adds the
+  engines of the LLM methods; vLLM installs on Linux only.
+- **Hardware.** `device="auto"` uses a GPU if there is one. The LLM methods and the four
+  out-of-process methods need a GPU in practice. The others run on a CPU, slowly for large data.
+- **Own environments.** MatchXML, UniDEC, HiLL and RADAr run original research code in an
+  environment of their own. `hmlc external setup NAME` builds it.
+
+`setup_required()` reports what is missing on this machine, without loading any weights. It
+returns `None` when nothing is missing, and otherwise the extra to install or the command to
+run, such as `hmlc external setup hill`. For a combination it asks you to check the members.
+
+```python
+for method in hmlc.list_methods()[:2]:
+    print(method.name, "->", method.setup_required())
+```
+
+```text
+hierarchical-gliclass -> None
+flat-gliclass -> None
+```
+
+## All methods <a id="rules-and-comparisons"></a>
+
+```python
+print(hmlc.list_methods())
+```
+
+```text
+method                          family       kind                  GPU          new nodes  extra            status
+------------------------------  -----------  --------------------  -----------  ---------  ---------------  ---------
+hierarchical-gliclass *         ours         trained or zero-shot  recommended  yes        -                available
+flat-gliclass                   flat         trained or zero-shot  recommended  yes        -                available
+hierarchical-gliclass-ensemble  ours         combination           recommended  yes        -                available
+zero-shot-gliclass              zero-shot    zero-shot             recommended  yes        -                available
+embedding-similarity            zero-shot    zero-shot             recommended  yes        -                available
+llm-traversal                   llm          zero-shot             required     yes        llm              available
+llm-rag                         llm          few-shot              required     yes        llm              available
+llm-agent                       llm          few-shot              required     yes        llm              available
+flat                            flat         trained               recommended  no         -                available
+conditional                     flat         trained               recommended  no         -                available
+hydra                           level-wise   trained               recommended  no         -                available
+label-prior                     baseline     trained               no           no         -                available
+name-match                      lexical      trained or zero-shot  no           yes        -                available
+annif                           lexical      trained               no           no         lexical          available
+hybrid                          combination  combination           recommended  yes        -                available
+fusion                          combination  combination           recommended  yes        -                available
+matchxml                        xmc          trained               required     no         own environment  available
+unidec                          xmc          trained               required     no         own environment  available
+hill                            structure    trained               required     no         own environment  available
+radar                           generative   trained               required     no         own environment  available
+
+* recommended, settings may change
+```
+
+- **family** groups related methods; `ours` is the family of the paper's own method.
+- **kind** says whether a method trains (`trained`), works without training documents
+  (`zero-shot`), uses training documents as examples without training (`few-shot`), or combines
+  other methods.
+- **new nodes** says whether the method scores a node that was added after training.
+- **extra** names the extra to install, or `own environment`.
+
+A method is built by its registry name, `hmlc.create("hydra", taxonomy)`, or by its class,
+`hmlc.Hydra(taxonomy)`. The class name and the research names of the paper's code, such as
+`hgli` or `qwen_rag`, work as registry names too.
+
+| Family | Methods | Page |
+|---|---|---|
+| GLiClass | `hierarchical-gliclass`, `flat-gliclass`, `hierarchical-gliclass-ensemble` | [The hierarchical GLiClass](methods/hierarchical-gliclass.md) |
+| Zero-shot | `zero-shot-gliclass`, `embedding-similarity` | [Zero-shot methods](methods/zero-shot.md) |
+| LLM | `llm-traversal`, `llm-rag`, `llm-agent` | [LLM methods](methods/llm.md) |
+| Trained baselines | `flat`, `conditional`, `hydra`, `label-prior` | [Trained baselines](methods/trained.md) |
+| Lexical | `name-match`, `annif` | [Lexical methods](methods/lexical.md) |
+| Combinations | `hybrid`, `fusion` | [Combinations](methods/combinations.md) |
+| Out of process | `matchxml`, `unidec`, `hill`, `radar` | [Own environments](methods/external.md) |
+
+## Which method for which situation
+
+| Your situation | Start with | Why |
+|---|---|---|
+| No labelled documents | `hierarchical-gliclass` without training | It recognises nodes by their names. Label about 200 documents to tune the threshold. |
+| A few hundred labelled documents | `hierarchical-gliclass` | One model covers nodes with many, few and no training documents. |
+| Tens of thousands of labelled documents | `hierarchical-gliclass`, compared with `hydra` | A trained baseline with one output per node becomes competitive on frequent nodes. |
+| No GPU | `name-match`, `annif` or `embedding-similarity` | The first two run on a CPU. The embedding method needs no training. |
+| Nodes are added after training | `hierarchical-gliclass` or a zero-shot method | A method with one output per node cannot score a new node. |
+| You must be able to explain every label | `name-match` | Every label goes back to characters in the text. |
+
+Every method supports `fit` or `tune`, `predict`, `explain` with `method="decision"`,
+`evaluate`, `save` and `load`. The estimated effects of sentences
+([Inspect a decision](decisions.md)) exist for `hierarchical-gliclass`, `zero-shot-gliclass`
+and `flat-gliclass` with a single walk.

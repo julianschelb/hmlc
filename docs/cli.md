@@ -1,6 +1,17 @@
-# CLI Reference
+# CLI reference
 
 The `hmlc` command trains, predicts and evaluates without writing Python.
+
+```bash
+hmlc --help          # the commands, with examples
+hmlc --version
+hmlc train --help    # the options of one command
+```
+
+Results go to standard output, and progress and errors to standard error. The exit code is 0 on
+success and 2 for a wrong command line, a file that is missing or cannot be written, and an
+error that HMLC reports. Any other error ends with a traceback and exit code 1. `-q` before the
+command prints results only.
 
 ## `hmlc methods`
 
@@ -26,16 +37,9 @@ hmlc train label-prior --data my-data/ --out prior/ --set seed=3
 `--set NAME=VALUE` changes a setting and can be repeated; values are read as JSON, so lists and
 numbers work. `--preset` picks a named preset of the method.
 
-## `hmlc explain`
-
-Pass one literal text and a node from the saved model's taxonomy.
-The default `decision` reports the assignment and threshold.
-For single-walk GLiClass use `--method sentence`, `occlusion` or `lime` to rescore text.
-Use `--seed` for the surrogate and `--json` for a structured export without document text.
-
-```bash
-hmlc explain my-model/ "Galaxies emit light." --node SPA --method sentence --device cpu
-```
+The output folder is checked before training starts. It must be new, empty, or the folder of a
+saved model, which is then replaced as a whole. A file, another folder with content, the
+current folder and a place without write permission are refused.
 
 ## `hmlc predict`
 
@@ -44,6 +48,18 @@ Scores documents with a saved model and writes the [prediction format](data-form
 ```bash
 hmlc predict prior/ new.jsonl --out predictions.jsonl.gz
 hmlc predict prior/ new.jsonl --out predictions.jsonl.gz --threshold 0.4 --top 50
+```
+
+## `hmlc explain`
+
+Explains one decision: pass one text and a node of the saved model's taxonomy. The default
+method `decision` reports the status of the node, the rule and the threshold. For a GLiClass
+model with a single walk, `--method sentence`, `occlusion` or `lime` estimate the effect of
+each sentence. `--seed` sets the seed of `lime`, and `--json` prints the result without the
+text. [Inspect a decision](decisions.md) explains the output.
+
+```bash
+hmlc explain my-model/ "Galaxies emit light." --node SPA --method sentence --device cpu
 ```
 
 ## `hmlc evaluate`
@@ -64,7 +80,7 @@ one, which is the protocol of the paper. `--train` adds the scores per training-
 ## `hmlc external`
 
 Sets up the environments of the four methods that run out of process: MatchXML, UniDEC, HiLL and
-RADAr (see [Own Environments](methods/external.md)).
+RADAr (see [Own environments](methods/external.md)).
 
 ```bash
 hmlc external setup hill

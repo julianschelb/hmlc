@@ -17,7 +17,8 @@ do not shorten it. Run the tests after each structural change.
   `B, SIM`; `src/**/__init__.py` allows `F401` re-exports.
 - Ruff is pinned to the version of CI and pre-commit (0.15.1).
 - Mypy in strict mode; `poe typecheck` must pass.
-- Poe tasks `lint`, `format`, `format-check`, `typecheck` and `test` run over `src/` and `tests/`.
+- Poe tasks `lint`, `format` and `format-check` run over `src/` and `tests/`; `typecheck` runs
+  over `src/hmlc/` and `test` over `tests/`.
 
 ## File Layout
 

@@ -1,4 +1,4 @@
-# Methods in Their Own Environment
+# Methods in their own environment
 
 Four methods of the paper are large research codebases with old dependencies: MatchXML, UniDEC,
 HiLL and RADAr. HMLC runs each of them out of process, in a Python environment of its own, behind
@@ -15,7 +15,7 @@ model.save("hill-model/")
 All four need a GPU in practice. They train a BERT encoder for many epochs, and HiLL needed 18.5 GPU
 hours on PubMed.
 
-## Setting Up an Environment
+## Setting up an environment
 
 HMLC does not ship the original code. `hmlc external setup` clones the original repository at
 the commit of the paper's runs, applies our patches and installs the versions of the paper's runs in
@@ -49,17 +49,19 @@ raises an `ExternalMethodError` that names the setup command.
 
 Check the licence of the original code before you use a method in your work.
 
-## How It Works
+## How it works
 
 `fit` writes the taxonomy, the training documents and the development documents in the
 [data format](../data-format.md) to a temporary folder. It then runs our driver in the method's
-environment. The driver trains the method, keeps the epoch with the best dev hF1, saves the model and
+environment. The driver trains the method, saves the model and
 scores the development documents. HMLC tunes the threshold on these scores. `predict` runs the
 driver again: it loads the saved model and scores the new documents. Data passes only through files,
 so each environment may use its own Python and library versions.
 
 `save` copies the trained model into the model folder, so a saved HiLL model holds the BERT weights
-and the structure encoder. The output of every driver run is appended to `driver.log` in that folder.
+and the structure encoder. The output of the training run is kept as `driver.log` in that folder.
+The output of a prediction run is shown only when it fails. HiLL, RADAr and UniDEC keep the epoch
+with the best dev hF1. MatchXML trains a fixed number of steps and ignores `patience`.
 
 ## Settings
 
@@ -71,7 +73,7 @@ and the structure encoder. The output of every driver run is appended to `driver
 | `options` | `()` | More options of the driver, as `"name=value"`. |
 
 The batch size of prediction is a runtime choice, as for every method:
-`HiLL(taxonomy, inference_batch_size=64)`.
+`HiLL(taxonomy, inference_batch_size=64)`. RADAr scores with its own batch size and ignores it.
 
 `MatchXML` has one more setting, `tree`. With `"taxonomy"`, the default, it trains along the
 taxonomy; with `"learned"`, along a label tree that it learns by clustering. `UniDEC` runs without

@@ -1,4 +1,10 @@
-"""Zero-shot GLiClass: no training, only development documents to tune the walk and the threshold.
+"""Classify without training: zero-shot GLiClass, tuned on development documents.
+
+1. Load a dataset folder, or the example dataset.
+2. Tune the walk and the threshold of the pretrained model on the development documents.
+3. Evaluate on the test documents and classify one new text.
+
+The first run downloads the weights of the chosen GLiClass size.
 
 Usage:
     python examples/zero_shot.py

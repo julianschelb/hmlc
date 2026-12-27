@@ -1,10 +1,15 @@
 # Evaluation
 
+`evaluate` scores a model or its predictions against gold labels and returns a `Report`.
+[Evaluation](../evaluation.md) explains the metrics with a worked example.
+
 ::: hmlc.evaluation.evaluate.evaluate
 
 ::: hmlc.evaluation.evaluate.tune_threshold
 
 ::: hmlc.evaluation.evaluate.compare
+
+## Results
 
 ::: hmlc.evaluation.report.Report
 
@@ -14,7 +19,10 @@
 
 ::: hmlc.evaluation.bands.BandScores
 
-## The Port of the Research Evaluator
+## The port of the research evaluator
+
+These two modules repeat the arithmetic of the evaluator of the paper's code on plain dicts. A
+test compares them with its recorded output.
 
 ::: hmlc.evaluation.metrics
     options:

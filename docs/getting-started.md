@@ -1,120 +1,213 @@
-# Getting started
+# Start offline <a id="getting-started"></a>
 
-Install HMLC from [PyPI](https://pypi.org/project/hmlc/) with Python 3.11 to 3.14.
+This page classifies one sentence with the name matcher and reads every part of the result.
+Nothing is downloaded: the name matcher needs no model weights, and the example taxonomy ships
+with HMLC. The same steps work for every other method.
+
+## Install
 
 ```bash
 python -m pip install hmlc
 ```
 
-To install from a checkout, replace `hmlc` with `.` or use the path to a wheel.
-Installation needs the dependencies, including Torch. A local wheelhouse can supply them offline.
+HMLC needs Python 3.11 to 3.14. The installation brings PyTorch along, which the trained methods
+use. To install from a checkout, replace `hmlc` with `.`.
 
-HMLC assigns several labels to a document in a tree of categories.
-Try the bundled 15-node taxonomy with a simple name matcher.
-Once installed, this example runs offline without weights, tokens or a GPU.
+## The example taxonomy
+
+A taxonomy is a tree of nodes. Each node has an id and a name.
 
 ```python
 import hmlc
 
 data = hmlc.load_example()
-model = hmlc.create("name-match", data.taxonomy)
-text = "Quantum physics describes how light interacts with matter."
-result = model.predict([text])[0]
-print(result.top(3))
-print(model.explain(text, node="SPQ"))
-```
+taxonomy = data.taxonomy
+print(taxonomy)
 
-The two candidates are `SP` (Physics) and `SPQ` (Quantum physics).
-Both names occur in the text, so both score 1.
-The matcher adds `S` (Science) as an ancestor.
-The explanation prints the matched characters in the original text.
+
+def show(node="ROOT", depth=0):
+    for child in taxonomy.children(node):
+        print("  " * depth + f"{child}  {taxonomy.name(child)}")
+        show(child, depth + 1)
+
+
+show()
+```
 
 ```text
-SPQ (Science > Physics > Quantum physics) assigned, score 1, threshold 0.5.
+Taxonomy(15 nodes, 3 levels: 2 / 5 / 8)
+S  Science
+  SM  Mathematics
+    SMN  Number theory
+    SMG  Geometry
+  SP  Physics
+    SPQ  Quantum physics
+    SPA  Astrophysics
+  SB  Biology
+    SBG  Genetics
+A  Arts
+  AM  Music
+    AMJ  Jazz
+  AL  Literature
+    ALP  Poetry
+    ALN  Novels
+```
+
+The example also holds 14 training documents, 8 development documents and 8 test documents.
+They are short and synthetic. They show how the package works and say nothing about the quality
+of a method.
+
+## Classify a document
+
+```python
+model = hmlc.create("name-match", taxonomy)
+model.tune(data.dev)
+
+text = "How jazz shaped American poetry"
+prediction = model.predict(text)[0]
+print(prediction)
+```
+
+```text
+Prediction('1', 5 labels at threshold 0.0001)
+  + 1.00  ALP  Arts > Literature > Poetry
+  + 1.00  AMJ  Arts > Music > Jazz
+```
+
+`hmlc.create` builds a method by its registry name. `tune` chooses the decision threshold on the
+development documents. `predict` accepts one text or many and always returns one prediction per
+document, so `[0]` takes the first.
+
+## Candidates, decisions and labels
+
+A prediction answers three different questions.
+
+```python
+for candidate in prediction.top(2):
+    print(candidate.node, candidate.path, candidate.score, candidate.status)
+print("reached the threshold:", prediction.raw_labels)
+print("labels:", prediction.labels)
+```
+
+```text
+ALP Arts > Literature > Poetry 1.0 assigned
+AMJ Arts > Music > Jazz 1.0 assigned
+reached the threshold: ('ALP', 'AMJ')
+labels: ('A', 'AL', 'AM', 'ALP', 'AMJ')
+```
+
+- **Candidates** are the nodes the method kept, best first: those with a positive score, up to
+  the cap on retained nodes. `top(2)` returns the two best.
+  A candidate can lie below the threshold. Its status is then `candidate`.
+- **Decisions** compare each score with the threshold. `raw_labels` holds the nodes whose own
+  score reaches it. Their status is `assigned`.
+- **Labels** add every ancestor of those nodes. Labels in a taxonomy are *ancestor-closed*:
+  a document about jazz is also about music and about the arts.
+
+The two candidates give five labels. *Poetry* brings *Literature* and *Arts*. *Jazz* brings
+*Music* and *Arts*. Both paths share *Arts*, so three plus three minus one is five.
+
+## What a score of 1 means
+
+```python
+print(model.explain(text, node="AMJ"))
+```
+
+```text
+AMJ (Arts > Music > Jazz) assigned, score 1, threshold 0.0001.
+Each name match scores 1 before training.
+Predicted labels A, AL, AM, ALP, AMJ.
+[4, 8) 'jazz'
+```
+
+The last line gives the matched characters: `text[4:8]` is `'jazz'`. The name matcher looks for
+the names of the nodes in the text, and before training every match scores 1. The score records
+that a name occurred. It does not measure certainty: a text about parking near a jazz club would
+score 1 as well. After `fit` on labelled documents, a match scores the smoothed share of
+training documents with that name that carry the node. A score is a method's own measure, and only the
+tuned threshold turns it into a decision.
+
+## No match, and an untuned threshold
+
+A document without any node name gets no candidates and no labels.
+
+```python
+empty = model.predict("No match here.")[0]
+print(empty.top(3), empty.labels)
+```
+
+```text
+[] ()
+```
+
+A model that was never tuned uses the default threshold of its method and says so once.
+
+```python
+import warnings
+
+untuned = hmlc.create("name-match", taxonomy)
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    untuned.predict(text)
+print(caught[0].message)
+```
+
+```text
+NameMatch uses its default threshold 0.5, which is not tuned. Tune it with model.tune(dev) on about 200 labelled documents.
+```
+
+## Input that cannot be read
+
+HMLC checks the input before any model runs, and the error says what to change.
+
+```python
+try:
+    model.predict([{"text": 5}])
+except hmlc.CorpusError as error:
+    print(error)
+print(model.predict([{"id": "doc-1", "text": "Jazz."}])["doc-1"].labels)
+```
+
+```text
+record 1: the 'text' field is not a string.
+('A', 'AM', 'AMJ')
+```
+
+Every error that HMLC raises on purpose is an `HMLCError` and also the built-in error that fits,
+here a `ValueError`. A list of records needs a `text` string per record. An `id` is optional, and
+a prediction can then be looked up by it.
+
+## A second check: overlapping names
+
+```python
+text = "Quantum physics describes how light interacts with matter."
+prediction = model.predict(text)[0]
+print(prediction)
+print(prediction.labels)
+print(model.explain(text, node="SP"))
+```
+
+```text
+Prediction('1', 3 labels at threshold 0.0001)
+  + 1.00  SP   Science > Physics
+  + 1.00  SPQ  Science > Physics > Quantum physics
+('S', 'SP', 'SPQ')
+SP (Science > Physics) assigned, score 1, threshold 0.0001.
 Each name match scores 1 before training.
 Predicted labels S, SP, SPQ.
-[0, 15) 'Quantum physics'
+[8, 15) 'physics'
 ```
 
-The warning means the initial threshold of 0.5 has never been tuned.
-A score of 1 here records a name match. It does not measure certainty.
-Tune the threshold on development documents and allow an empty candidate list.
+Two names match here, and one lies inside the other: *Quantum physics* covers `text[0:15]` and
+*Physics* covers `text[8:15]`. Both nodes are candidates. Ancestor closure adds *Science*, which
+the text never names.
 
-```python
-model.tune(data.dev)
-assert model.predict("No match here.")[0].top(3) == []
-```
+## Next steps
 
-## A real saved model
-
-Use a fresh destination. Saving to an existing HMLC model folder replaces that model.
-This CPU tutorial overrides the size and number of epochs to keep the run short.
-
-```python
-import hmlc
-
-data = hmlc.load_example()
-model = hmlc.HierarchicalGLiClass(
-    data.taxonomy, preset="paper-full-v1", model="edge", epochs=1,
-    device="cpu", progress=False,
-)
-doc = data.dev[0]
-print(model.predict(doc)[0].top(3))  # pretrained weights
-model.fit(data.train, dev=data.dev)
-print(hmlc.evaluate(model, data.test))
-model.save("my-model/")
-
-restored = hmlc.load("my-model/", device="cpu", progress=False)
-result = restored.predict([doc], trace=True)[0]
-print(result.top(3))
-print(restored.explain(doc, node="SPA", method="sentence", prediction=result))
-```
-
-The constructor is lazy. The first prediction loads Edge from the Hugging Face cache or
-downloads the pinned revision. Calling `fit` first would load the same starting weights.
-The saved folder contains the trained weights, tokenizer, taxonomy, resolved config and threshold.
-Keep it intact. `load` reads metadata first and loads the weights locally on first use.
-For offline runs, cache any separate encoders first and set `HF_HUB_OFFLINE=1` before starting Python.
-An unfitted model folder can still require the original backbone.
-
-The Edge run in `examples/real_model.py` took about 11 seconds on one CPU setup
-with cached weights, two threads, fp32 and one epoch, including import, evaluation and reload.
-Runtime depends on hardware and input length. The 14 training documents and two splits of eight
-documents are synthetic and establish no model quality.
-`SPA` (Astrophysics) has no training documents.
-A low score is different from an unvisited branch.
-The latter gets a blocking decision and a clearly marked counterfactual for sentence evidence.
-
-## Standard training and a reference
-
-Use the versioned recipe for reproducibility. It defaults to Large.
-The matched zero-shot start is the same constructor used before calling `fit`.
-For path-only labels, use `hmlc.create("zero-shot-gliclass", data.taxonomy)`.
-For a trained reference, change the registry name to `"label-prior"` and call `fit`.
-
-```python
-model = hmlc.HierarchicalGLiClass(data.taxonomy, preset="paper-full-v1")
-model.fit(data.train, dev=data.dev)
-print(hmlc.evaluate(model, data.test))
-model.save("full-model/")
-restored = hmlc.load("full-model/")
-```
-
-## Bring your own documents
-
-```python
-data = hmlc.load_dataset("my-data/")
-model = hmlc.create("label-prior", data.taxonomy).fit(data.train, dev=data.dev)
-batch = model.predict([{"id": "article", "text": "Energy levels in atoms."}])
-print(batch["article"].top(3))
-```
-
-Use a [dataset folder](data-format.md) or pass a corpus, one document, a mapping,
-a pandas frame or a homogeneous sequence to the same API.
-Single-line strings ending in `.jsonl` or `.jsonl.gz` and path objects name files.
-Other strings represent one document. Use `Document("id", text)` to force literal text.
-IDs are strings. Text lists and records without IDs count from `"1"`.
-Frames without the ID column use the index. Supply explicit stable IDs for comparisons.
-Empty batches and duplicate IDs raise errors. Empty text can have no candidates.
-`predict` always returns `Predictions` in input order. Integer or ID lookup returns
-one `Prediction` and slicing returns another batch.
+- <a id="bring-your-own-documents"></a>[Use your own data](data-format.md): the smallest
+  taxonomy and document files.
+- <a id="standard-training-and-a-reference"></a>[Choose and train a model](choosing-a-method.md):
+  from the name matcher to the hierarchical GLiClass.
+- <a id="a-real-saved-model"></a>[Read the results](results.md): export, save and reload
+  predictions and models.
+- [Inspect a decision](decisions.md): why a node was assigned or missed.

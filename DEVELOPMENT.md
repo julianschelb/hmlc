@@ -28,6 +28,11 @@ pytest -m gpu     # tests with the real models on a GPU; never run in CI
 
 Tests are marked `slow` (tiny models, CPU) or `gpu` (real models). The default run leaves both out.
 
+Three test modules keep the documentation true: `tests/test_docs.py` executes the code blocks of
+the README and the guides and compares the output they show, `tests/test_examples.py` compiles
+every example script and runs the offline ones, and `tests/test_public_api.py` checks that the
+exported names, the catalogue and the API pages agree.
+
 ### Parity with the Research Evaluator
 
 `tests/fixtures/tiny/expected_metrics.json` holds the output of the research evaluator on the
@@ -97,11 +102,11 @@ If the tests pass and the commits warrant a version change, semantic-release upd
 a GitHub release. Check the version and the two distributions before approving the
 `pypi` deployment in the same run. Declining the upload leaves the GitHub release in place.
 
-Only the upload job can request a PyPI identity. The trusted publisher for project `hmlc`
-uses repository `julianschelb/hmlc`, workflow `release.yml` and environment `pypi`.
-Restrict that environment to the `main` branch and require the repository owner's review.
-The first approved upload creates the PyPI project. A pending publisher does not reserve the name.
-GitHub supplies its own workflow token. No personal token or PyPI secret is needed.
+Only the upload job can request a PyPI identity. The trusted publisher of the PyPI project
+[`hmlc`](https://pypi.org/project/hmlc/) uses repository `julianschelb/hmlc`, workflow
+`release.yml` and environment `pypi`. Restrict that environment to the `main` branch and require
+the repository owner's review. GitHub supplies its own workflow token. No personal token or
+PyPI secret is needed.
 
 Leave `RELEASE_ENABLED` unset for manual releases. Setting it to `true` also enables releases
 after a successful CI run for a push to `main`. The PyPI review still applies.
