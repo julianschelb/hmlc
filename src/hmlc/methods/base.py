@@ -30,6 +30,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar, Self
 
+from hmlc.callbacks import check_callbacks
 from hmlc.catalogue import MethodInfo
 from hmlc.config import Config, Precision, Runtime, check_names, resolve_config
 from hmlc.corpus import Corpus
@@ -190,11 +191,13 @@ class Classifier(ABC):
             LabelError: Without training documents for a method that needs them.
             CorpusError: For inputs that cannot be read, or too few documents to hold out a
                 development set.
+            ConfigError: For callbacks that are no list of objects with ``on_epoch_end``.
 
         A model that was trained before continues from its current weights; build a new model
         to train from the start. If training fails or is interrupted, the model refuses to
         predict and to be saved, because its weights are then in an unknown state.
         """
+        check_callbacks(callbacks)
         train_corpus, dev_corpus = self._fit_corpora(train, dev)
         if callbacks and not self.uses_callbacks:
             warnings.warn(
@@ -204,6 +207,7 @@ class Classifier(ABC):
                 stacklevel=2,
             )
         if train_corpus is not None and self.trains:
+            self._before_training()
             self._run_training(train_corpus, dev_corpus, callbacks)
         if train_corpus is not None:
             self.label_counts = train_corpus.label_counts()
@@ -265,6 +269,9 @@ class Classifier(ABC):
         self._failed_fit = False
         self.trained_on = len(train)
         self._known_nodes = frozenset(self.taxonomy.nodes)
+        # The threshold and the settings were tuned for the weights before this training.
+        self.threshold, self.threshold_tuned = self.default_threshold, False
+        self.settings, self.tuned_on = {}, None
 
     def _hold_out(self, train: Corpus) -> tuple[Corpus, Corpus]:
         """Split a development set off the training documents, with the config's seed."""
@@ -373,6 +380,7 @@ class Classifier(ABC):
         Raises:
             NotFittedError: For a method that needs training and is not trained.
         """
+        _check_top(top)
         corpus = self._prepare_input(docs)
         cut = self.threshold if threshold is None else threshold
         scores, details = self._predict_rows(corpus, top=top, trace=trace)
@@ -490,6 +498,7 @@ class Classifier(ABC):
         Raises:
             NotFittedError: For a method that needs training and is not trained.
         """
+        _check_top(top)
         corpus = self._prepare_input(docs)
         return [top_scores(s, top) for s in self._score(corpus, top=top)]
 
@@ -498,6 +507,13 @@ class Classifier(ABC):
         return evaluate(self, test, **kwargs)
 
     # ---------- Hooks ----------
+
+    def _before_training(self) -> None:  # noqa: B027 (optional hook)
+        """Refuse a fit that cannot start, before anything of the model is touched.
+
+        An error raised here leaves a fitted model as it was. An error raised by ``_train``
+        marks the model as failed, since its weights may have changed.
+        """
 
     def _train(self, train: Corpus, dev: Corpus | None, callbacks: Sequence[Any]) -> None:
         """Learn from the training documents; trained methods implement this."""
@@ -661,6 +677,11 @@ class Classifier(ABC):
             tuned = f"threshold {self.threshold:.3g} (default, not tuned)"
         parts = "; ".join(p for p in (fields, state, tuned) if p)
         return f"{type(self).__name__}({parts})"
+
+
+def _check_top(top: int) -> None:
+    if not isinstance(top, int) or top < 1:
+        raise ConfigError(f"top must be at least 1, not {top!r}: it is the most nodes kept.")
 
 
 def _documents(count: int | None, kind: str = "") -> str:

@@ -11,9 +11,11 @@ import math
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
+from hmlc.documents import Document
 from hmlc.errors import ConfigError, CorpusError
 from hmlc.explainability.result import Evidence, Explainer, Explanation, Span
 from hmlc.inference import Decision, Edge
+from hmlc.inputs import JSONL_SUFFIXES
 from hmlc.predictions import Prediction
 from hmlc.preprocessing import as_corpus
 
@@ -43,7 +45,7 @@ def explain(
         method: ``"decision"``, a local evidence method of the classifier (``"sentence"``,
             ``"occlusion"``, ``"lime"``) or a callable of text, node and prediction.
         prediction: A prediction of this document made with ``trace=True``; predicted here if
-            not given.
+            not given. A bare text takes the document id of the prediction given with it.
         seed: The seed of the local fit.
         perturbations: The number of text variants of the local fit.
 
@@ -56,6 +58,10 @@ def explain(
         ConfigError: For a method the classifier does not offer, a prediction without a trace
             or from another model, document or threshold, or evidence outside the visible text.
     """
+    if isinstance(doc, str) and prediction is not None and not doc.endswith(JSONL_SUFFIXES):
+        # A bare text has no id of its own. Its prediction says which document it is, and the
+        # trace still refuses the prediction of another text.
+        doc = Document(prediction.id, doc)
     corpus = as_corpus(doc, taxonomy=model.taxonomy)
     if len(corpus) != 1:
         raise CorpusError("Explain one document at a time.")

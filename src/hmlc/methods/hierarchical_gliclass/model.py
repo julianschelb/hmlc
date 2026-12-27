@@ -38,7 +38,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 from hmlc.backbones.embedder import NodeVectors
 from hmlc.callbacks import notify
 from hmlc.corpus import Corpus
-from hmlc.errors import ConfigError, ModelFolderError
+from hmlc.errors import ConfigError, ModelFolderError, NotFittedError
 from hmlc.inference import Decision
 from hmlc.methods.hierarchical_gliclass.config import PRESETS, HGLiClassConfig
 from hmlc.methods.hierarchical_gliclass.decoding import (
@@ -58,7 +58,7 @@ from hmlc.methods.hierarchical_gliclass.extensions import (
 from hmlc.methods.hierarchical_gliclass.items import Sampler
 from hmlc.methods.hierarchical_gliclass.label_texts import LabelTexts
 from hmlc.methods.hierarchical_gliclass.losses import Loss, prior_logits
-from hmlc.methods.hierarchical_gliclass.training import train
+from hmlc.methods.hierarchical_gliclass.training import check_restart, train
 from hmlc.methods.hierarchical_gliclass.tree import ChunkTree
 from hmlc.methods.hierarchical_gliclass.tuning import setting_grid, tune
 from hmlc.methods.hierarchical_gliclass.walk import Decisions, Scorer, replay
@@ -161,6 +161,7 @@ class HierarchicalGLiClass(GLiClassWalker):
         self._loss = loss
         self._decoder = decode
         self._trained = False
+        self._training = False
         self._node_vectors = NodeVectors()
         self.budget: dict[str, Any] = {}
 
@@ -377,7 +378,21 @@ class HierarchicalGLiClass(GLiClassWalker):
                 details.append(Decision(tuple(raw), rule=rule))
         return scores, details
 
+    def _before_training(self) -> None:
+        check_restart(self._checkpoint, self._resume, self._sampler, self._loss)
+
     def _train(self, train_set: Corpus, dev: Corpus | None, callbacks: Sequence[Any]) -> None:
+        self._training = True
+        try:
+            self._train_decisions(train_set, dev, callbacks)
+        finally:
+            self._training = False
+        self._trained = True
+
+    def _train_decisions(
+        self, train_set: Corpus, dev: Corpus | None, callbacks: Sequence[Any]
+    ) -> None:
+        """Fine-tune the decision model, with the seeding of the research code."""
         import torch
 
         c = self.config
@@ -420,7 +435,6 @@ class HierarchicalGLiClass(GLiClassWalker):
                 show_progress=self.runtime.progress,
                 on_epoch_end=on_epoch_end,
             )
-        self._trained = True
 
     # ---------- Research helpers ----------
 
@@ -477,6 +491,11 @@ class HierarchicalGLiClass(GLiClassWalker):
         self.budget = dict(state.get("budget") or {})
 
     def _save_state(self, folder: Path) -> None:
+        if self._training:
+            raise NotFittedError(
+                "A model cannot be saved while it trains: the folder would hold no trained "
+                "weights. Save it after fit, or pass checkpoint=... for restart points."
+            )
         if self._decoder is not None:
             raise ConfigError(
                 "Custom decoders cannot be saved. Save a model with a built-in decoder."

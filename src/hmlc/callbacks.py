@@ -18,6 +18,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
+from hmlc.errors import ConfigError
+
 # =============================================================================
 # Callbacks
 # =============================================================================
@@ -30,6 +32,26 @@ def notify(callbacks: Sequence[Any], model: Any, epoch: int, logs: dict[str, Any
     """
     stops = [bool(cb.on_epoch_end(model, epoch, logs)) for cb in callbacks]
     return any(stops)
+
+
+def check_callbacks(callbacks: Any) -> None:
+    """Refuse callbacks that training could not call, before any training starts.
+
+    Raises:
+        ConfigError: If ``callbacks`` is no list, or an item has no ``on_epoch_end``.
+    """
+    if isinstance(callbacks, (str, bytes)) or not isinstance(callbacks, Sequence):
+        raise ConfigError(
+            "callbacks must be a list of objects with on_epoch_end(model, epoch, logs), such as "
+            f"[EarlyStopping()], not an object of type {type(callbacks).__name__}."
+        )
+    for position, callback in enumerate(callbacks):
+        if not callable(getattr(callback, "on_epoch_end", None)):
+            raise ConfigError(
+                f"the callback at position {position} is an object of type "
+                f"{type(callback).__name__} without on_epoch_end(model, epoch, logs). Pass "
+                "objects such as EarlyStopping()."
+            )
 
 
 class Callback:
@@ -61,6 +83,10 @@ class PrintMetrics(Callback):
 class EarlyStopping(Callback):
     """Stop when a metric has not improved for ``patience`` epochs.
 
+    One object can serve several models: the count starts afresh with the first epoch of every
+    training run. A run that is resumed from a restart point does not carry the count over, so
+    it can stop at another epoch than the uninterrupted run.
+
     Args:
         patience: Epochs without improvement before stopping.
         metric: The key in the epoch's record; larger is better.
@@ -73,6 +99,9 @@ class EarlyStopping(Callback):
 
     def on_epoch_end(self, model: Any, epoch: int, logs: dict[str, Any]) -> bool | None:
         """Stop when the metric has not improved for ``patience`` epochs."""
+        if epoch == 1:
+            # A new training run: forget the best value of the model trained before.
+            self.best, self.bad = float("-inf"), 0
         value = logs.get(self.metric)
         if value is None:
             return None

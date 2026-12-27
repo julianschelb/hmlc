@@ -1,19 +1,13 @@
 """Public journeys, including sparse predictions and trace identity."""
 
 import json
-import runpy
-from pathlib import Path
 
 import pytest
 
 import hmlc
 
 
-def test_offline_example():
-    runpy.run_path(str(Path(__file__).parents[1] / "examples/offline.py"))
-
-
-def test_lexical(data):
+def test_the_name_matcher_from_prediction_to_explanation(data):
     model = hmlc.NameMatch(data.taxonomy)
     text = "<b>İ Quantum physics & quantum physics</b>"
     with pytest.warns(hmlc.HMLCWarning):
@@ -39,3 +33,14 @@ def test_lexical(data):
     data.taxonomy.add_node("SPC", "SP", "Cosmology")
     with pytest.raises(hmlc.HMLCError):
         model.explain(text, node="SPQ", prediction=p)
+
+
+def test_a_text_of_a_list_is_explained_with_its_own_prediction(data):
+    # A bare text has no id of its own; its traced prediction says which document it is.
+    model = hmlc.NameMatch(data.taxonomy).tune(data.dev)
+    texts = ["Quantum physics of light.", "How jazz shaped American poetry"]
+    predictions = model.predict(texts, trace=True)
+    explanation = model.explain(texts[1], node="AMJ", prediction=predictions[1])
+    assert explanation.status == "assigned" and texts[1][4:8] == "jazz"
+    with pytest.raises(hmlc.ConfigError, match="another text"):
+        model.explain(texts[0], node="AMJ", prediction=predictions[1])

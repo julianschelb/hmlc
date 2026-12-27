@@ -27,7 +27,8 @@ def test_import_loads_no_method_and_no_heavy_dependency():
         "import sys, hmlc\n"
         "families = [m for m in sys.modules if m.startswith('hmlc.methods.')"
         " and m not in ('hmlc.methods.base', 'hmlc.methods.persistence')]\n"
-        "heavy = [m for m in ('torch', 'pandas', 'scipy', 'sklearn', 'gliclass') if m in sys.modules]\n"
+        "heavy = [m for m in ('numpy', 'torch', 'transformers', 'pandas', 'scipy', 'sklearn',"
+        " 'gliclass') if m in sys.modules]\n"
         "print(families, heavy)"
     )
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
@@ -166,3 +167,12 @@ def test_option_numbers_keep_their_width_above_99():
 def test_epochs_zero_is_refused(data):
     with pytest.raises(ConfigError, match="epochs must be None or at least 1"):
         hmlc.FlatBert(data.taxonomy, epochs=0)
+
+
+@pytest.mark.parametrize("top", [0, -1])
+def test_the_number_of_kept_nodes_must_be_positive(data, top):
+    model = NameMatch(data.taxonomy).tune(data.dev)
+    with pytest.raises(ConfigError, match="top must be at least 1"):
+        model.predict(data.test, top=top)
+    with pytest.raises(ConfigError, match="top must be at least 1"):
+        model.predict_scores(data.test, top=top)
