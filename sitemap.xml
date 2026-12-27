@@ -1,95 +1,115 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-         <loc>https://julianschelb.github.io/shelver/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/choosing-a-method/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/calibration/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/cli/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/choosing-a-method/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/data-format/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/cli/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/development/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/data-format/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/evaluation/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/decisions/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/examples/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/development/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/getting-started/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/evaluation/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/growing-taxonomies/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/examples/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/api/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/extensions/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/api/data/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/getting-started/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/api/evaluation/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/growing-taxonomies/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/api/methods/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/migration/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/api/predictions/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/api/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/api/registry/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/api/components/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/methods/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/api/data/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/methods/combinations/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/api/evaluation/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/methods/external/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/api/methods/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/methods/hierarchical-gliclass/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/api/predictions/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/methods/lexical/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/api/registry/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/methods/llm/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/methods/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/methods/trained/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/methods/combinations/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
     <url>
-         <loc>https://julianschelb.github.io/shelver/methods/zero-shot/</loc>
-         <lastmod>2026-12-07</lastmod>
+         <loc>https://julianschelb.github.io/hmlc/methods/external/</loc>
+         <lastmod>2026-12-27</lastmod>
+    </url>
+    <url>
+         <loc>https://julianschelb.github.io/hmlc/methods/hierarchical-gliclass/</loc>
+         <lastmod>2026-12-27</lastmod>
+    </url>
+    <url>
+         <loc>https://julianschelb.github.io/hmlc/methods/lexical/</loc>
+         <lastmod>2026-12-27</lastmod>
+    </url>
+    <url>
+         <loc>https://julianschelb.github.io/hmlc/methods/llm/</loc>
+         <lastmod>2026-12-27</lastmod>
+    </url>
+    <url>
+         <loc>https://julianschelb.github.io/hmlc/methods/trained/</loc>
+         <lastmod>2026-12-27</lastmod>
+    </url>
+    <url>
+         <loc>https://julianschelb.github.io/hmlc/methods/zero-shot/</loc>
+         <lastmod>2026-12-27</lastmod>
     </url>
 </urlset>
