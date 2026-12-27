@@ -16,6 +16,7 @@ from hmlc.errors import (
     InputError,
     MethodNotAvailableError,
     ModelFolderError,
+    TaxonomyError,
 )
 
 # =============================================================================
@@ -242,3 +243,12 @@ def test_the_function_tune_threshold_says_what_to_call_for_a_model(data):
     model = hmlc.load_model("name-match", data.taxonomy)
     with pytest.raises(InputError, match=r"model\.tune_threshold\(dev\)"):
         hmlc.tune_threshold(model, data.dev)
+
+
+def test_load_taxonomy_names_a_folder_and_a_file_in_another_encoding(tmp_path):
+    with pytest.raises(TaxonomyError, match="is a folder"):
+        hmlc.load_taxonomy(tmp_path)
+    other = tmp_path / "taxonomy.tsv"
+    other.write_bytes("node\tparent\tname\nA\tROOT\tÄrzte\n".encode("latin-1"))
+    with pytest.raises(TaxonomyError, match="UTF-8"):
+        hmlc.load_taxonomy(other)

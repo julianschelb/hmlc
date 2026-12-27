@@ -23,12 +23,14 @@ from hmlc.taxonomy.validation import ROOT
 def load_taxonomy(path: str | Path) -> Taxonomy:
     """Read a taxonomy from its TSV file: ``taxonomy = hmlc.load_taxonomy("taxonomy.tsv")``.
 
-    The file has one row per node with the columns ``node``, ``parent``, ``level`` and ``name``;
-    see ``Taxonomy.from_tsv``. A taxonomy from a DataFrame, edges or paths is built with
-    ``Taxonomy.from_frame``, ``from_edges`` or ``from_paths``.
+    The file has one row per node with the columns ``node`` and ``parent`` and, optionally,
+    ``level`` and ``name``; see ``Taxonomy.from_tsv``. A taxonomy from a DataFrame, edges or
+    paths is built with ``Taxonomy.from_frame``, ``from_edges`` or ``from_paths``.
 
     Raises:
-        TaxonomyError: For a file that is no valid taxonomy; the message names the line.
+        TaxonomyError: For a folder, a file that is no UTF-8 text, or content that is no valid
+            taxonomy; the message names the file and the line.
+        FileNotFoundError: If the file does not exist.
     """
     return Taxonomy.from_tsv(path)
 

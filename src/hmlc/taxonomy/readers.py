@@ -38,8 +38,18 @@ class TsvRows(NamedTuple):
 def read_tsv(path: Path) -> TsvRows:
     """Read the research TSV format; see ``Taxonomy.from_tsv``."""
     path = Path(path)
-    with open_text(path) as f:
-        lines = f.read().splitlines()
+    if path.is_dir():
+        raise TaxonomyError(
+            f"{path} is a folder. Pass the taxonomy file, such as {path / 'taxonomy.tsv'}."
+        )
+    try:
+        with open_text(path) as f:
+            lines = f.read().splitlines()
+    except UnicodeDecodeError as error:
+        raise TaxonomyError(
+            f"{path} is no UTF-8 text file ({error.reason} at byte {error.start}). Save the "
+            "taxonomy as UTF-8."
+        ) from error
     if not lines:
         raise TaxonomyError(f"{path} is empty. Expected the header: {', '.join(TSV_HEADER)}.")
     header = [h.strip().lower() for h in lines[0].split("\t")]
