@@ -120,7 +120,7 @@ class ExternalMethod(Classifier):
         if dev is None:
             raise ExternalMethodError(
                 f"{type(self).__name__} needs development documents to choose its epoch. Pass "
-                "dev=... to fit."
+                "dev=... to finetune."
             )
         c = self.config
         model_dir = temporary_workdir(self, f"hmlc-{self.info.name}-")

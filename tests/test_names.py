@@ -10,7 +10,13 @@ import pytest
 
 import hmlc
 from hmlc.cli import main
-from hmlc.errors import ConfigError, HMLCWarning, MethodNotAvailableError, ModelFolderError
+from hmlc.errors import (
+    ConfigError,
+    HMLCWarning,
+    InputError,
+    MethodNotAvailableError,
+    ModelFolderError,
+)
 
 # =============================================================================
 # load_model
@@ -165,3 +171,74 @@ def test_an_unknown_family_is_refused_with_the_families():
     with pytest.raises(ConfigError, match="zero-shot"):
         hmlc.list_methods(family="nope")
     assert len(hmlc.list_methods(family="zero-shot")) > 0
+
+
+# =============================================================================
+# Names that could mislead
+# =============================================================================
+
+
+def test_a_research_name_of_a_variant_says_that_it_selects_the_method_only(data):
+    with pytest.warns(HMLCWarning, match="default settings"):
+        model = hmlc.load_model("hgli_edge", data.taxonomy)
+    assert isinstance(model, hmlc.HierarchicalGLiClass)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        hmlc.load_model("hgli", data.taxonomy)
+        hmlc.load_model("prior", data.taxonomy)
+        hmlc.load_model("LabelPrior", data.taxonomy)
+
+
+def test_load_model_refuses_settings_for_a_saved_model(data, tmp_path):
+    hmlc.load_model("label-prior", data.taxonomy).finetune(data.train, dev=data.dev).save(
+        tmp_path / "prior-model"
+    )
+    with pytest.raises(ConfigError, match="keeps its settings"):
+        hmlc.load_model(tmp_path / "prior-model", seed=3)
+    assert hmlc.load_model(tmp_path / "prior-model", device="cpu", progress=False).is_fitted
+
+
+def test_load_model_says_when_a_name_is_a_method_and_a_saved_folder(data, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    hmlc.load_model("label-prior", data.taxonomy).finetune(data.train, dev=data.dev).save("prior")
+    with pytest.warns(HMLCWarning, match="also the folder of a saved model"):
+        fresh = hmlc.load_model("prior", data.taxonomy)
+    assert not fresh.is_fitted
+    assert hmlc.load_model("prior").is_fitted
+
+
+@pytest.mark.parametrize("wrong", [None, 3, b"name-match", hmlc.NameMatch])
+def test_load_model_refuses_what_is_neither_a_name_nor_a_path(wrong, data):
+    with pytest.raises(ConfigError, match="name of a method"):
+        hmlc.load_model(wrong, data.taxonomy)
+
+
+def test_load_model_reads_a_folder_under_the_home_folder(data, tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    hmlc.load_model("label-prior", data.taxonomy).finetune(data.train, dev=data.dev).save(
+        tmp_path / "prior-model"
+    )
+    assert hmlc.load_model("~/prior-model").is_fitted
+
+
+def test_a_subclass_that_overrides_an_earlier_name_is_told_to_rename_it():
+    with pytest.warns(HMLCWarning, match="Rename the method to tune_threshold"):
+
+        class Earlier(hmlc.NameMatch):
+            def tune(self, dev, **overrides):
+                return super().tune(dev, **overrides)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+
+        class Current(hmlc.NameMatch):
+            def tune_threshold(self, dev, **overrides):
+                return super().tune_threshold(dev, **overrides)
+
+    assert Earlier and Current
+
+
+def test_the_function_tune_threshold_says_what_to_call_for_a_model(data):
+    model = hmlc.load_model("name-match", data.taxonomy)
+    with pytest.raises(InputError, match=r"model\.tune_threshold\(dev\)"):
+        hmlc.tune_threshold(model, data.dev)

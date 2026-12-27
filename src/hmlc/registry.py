@@ -19,12 +19,20 @@ Example:
 from __future__ import annotations
 
 import functools
+import os
+import warnings
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, overload
 
 from hmlc.catalogue import CATALOGUE, MethodInfo
-from hmlc.errors import ConfigError, MethodNotAvailableError, ModelFolderError, did_you_mean
+from hmlc.errors import (
+    ConfigError,
+    HMLCWarning,
+    MethodNotAvailableError,
+    ModelFolderError,
+    did_you_mean,
+)
 from hmlc.recommended import RECOMMENDED
 
 if TYPE_CHECKING:
@@ -32,6 +40,24 @@ if TYPE_CHECKING:
 
     from hmlc.methods.base import Classifier
     from hmlc.taxonomy import Taxonomy
+
+VARIANT_NAMES = frozenset(
+    {
+        "hgli_bu",
+        "hgli_new",
+        "hgli_base",
+        "hgli_edge",
+        "gliclass_base",
+        "gliclass_edge",
+        "mistral",
+        "hydra_base",
+        "hydra_large",
+        "matchxml_learned",
+    }
+)
+"""Research names of variants of a method. They select the method, not the settings of the variant."""
+LOAD_OPTIONS = ("device", "precision", "inference_batch_size", "scorer", "encoder", "progress")
+"""What can be chosen when a saved model is loaded; everything else is stored in its folder."""
 
 # =============================================================================
 # Lookup
@@ -65,10 +91,22 @@ def method_info(name: str) -> MethodInfo:
 def get_method(name: str) -> type[Classifier]:
     """The class of a method, imported on first use.
 
+    A research name of a variant, such as ``hgli_edge``, selects the method with its default
+    settings and warns, because the name promises the variant.
+
     Raises:
         MethodNotAvailableError: For an unknown or planned method.
     """
-    return method_info(name).load()
+    info = method_info(name)
+    if name in VARIANT_NAMES:
+        warnings.warn(
+            f"{name!r} is the research name of a variant of {info.name}. It selects the method "
+            "with its default settings, not the variant. Pass the settings of the variant as "
+            f"keywords to hmlc.load_model({info.name!r}, taxonomy, ...).",
+            HMLCWarning,
+            stacklevel=3,
+        )
+    return info.load()
 
 
 def load_model(
@@ -83,7 +121,7 @@ def load_model(
 
     A method needs the taxonomy it works on. Pretrained weights are downloaded when the model
     first needs them, not here. A saved model brings its taxonomy, its settings and its
-    threshold.
+    threshold. With a taxonomy the first argument is read as a method, without one as a folder.
 
     Args:
         name_or_path: The name of a method, as ``hmlc.list_methods()`` shows it, or the folder
@@ -97,13 +135,20 @@ def load_model(
         The model.
 
     Raises:
-        ConfigError: For a method without a taxonomy, or a saved model with one.
+        ConfigError: For a method without a taxonomy, a saved model with a taxonomy or with
+            settings, or a first argument that is neither a name nor a path.
         MethodNotAvailableError: For an unknown method.
         ModelFolderError: For a folder that holds no saved model.
     """
     from hmlc.methods.persistence import model_metadata
 
-    name, path = str(name_or_path), Path(name_or_path)
+    if not isinstance(name_or_path, (str, os.PathLike)):
+        raise ConfigError(
+            "load_model takes the name of a method or the folder of a saved model, not an "
+            f"object of type {type(name_or_path).__name__}."
+        )
+    name = str(name_or_path)
+    path = Path(name_or_path).expanduser()
     is_method = name in _aliases()
     is_saved = path.is_dir() and model_metadata(path).is_file()
     if taxonomy is not None:
@@ -111,6 +156,14 @@ def load_model(
             raise ConfigError(
                 f"{path} is a saved model, which brings its own taxonomy. Load it with "
                 f"hmlc.load_model({name!r}), without a taxonomy."
+            )
+        if is_saved:
+            warnings.warn(
+                f"{name!r} is a method and also the folder of a saved model here. A taxonomy was "
+                f"given, so this is a new {method_info(name).cls}. To load the saved model, call "
+                f"hmlc.load_model({name!r}) without a taxonomy.",
+                HMLCWarning,
+                stacklevel=2,
             )
         return create(name, taxonomy, **settings)
     if is_method and not is_saved:
@@ -125,6 +178,12 @@ def load_model(
             f"{did_you_mean(name, names)} A method also needs its taxonomy: "
             "hmlc.load_model(name, taxonomy). `hmlc methods` lists the methods."
         )
+    unknown = sorted(set(settings) - set(LOAD_OPTIONS))
+    if unknown:
+        raise ConfigError(
+            f"A saved model keeps its settings, so {', '.join(unknown)} cannot be given to "
+            f"load_model({name!r}). Only {', '.join(LOAD_OPTIONS)} can be chosen when loading."
+        )
     from hmlc.methods.base import load
 
     return load(path, **settings)
@@ -135,7 +194,7 @@ def create(name: str, taxonomy: Taxonomy | str | Path, **kwargs: Any) -> Classif
     return get_method(name)(taxonomy, **kwargs)
 
 
-def recommended(taxonomy: Taxonomy, **kwargs: Any) -> Classifier:
+def recommended(taxonomy: Taxonomy | str | Path, **kwargs: Any) -> Classifier:
     """A new model of the recommended method (``RECOMMENDED``) with its recommended preset.
 
     Args:

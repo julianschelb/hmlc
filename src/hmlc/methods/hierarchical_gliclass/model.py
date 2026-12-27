@@ -172,7 +172,9 @@ class HierarchicalGLiClass(GLiClassWalker):
         """The dense encoder for relevance, entry points and the direct score, loaded on first use."""
         if self._encoder is None:
             if self._requires_encoder:
-                raise ConfigError("This model needs its custom encoder. Pass encoder=... to load.")
+                raise ConfigError(
+                    "This model needs its custom encoder. Pass it when loading: hmlc.load_model(folder, encoder=...)."
+                )
             from hmlc.backbones.embedder import DenseEncoder
 
             c = self.config
@@ -494,7 +496,7 @@ class HierarchicalGLiClass(GLiClassWalker):
         if self._training:
             raise NotFittedError(
                 "A model cannot be saved while it trains: the folder would hold no trained "
-                "weights. Save it after fit, or pass checkpoint=... for restart points."
+                "weights. Save it after finetune, or pass checkpoint=... for restart points."
             )
         if self._decoder is not None:
             raise ConfigError(

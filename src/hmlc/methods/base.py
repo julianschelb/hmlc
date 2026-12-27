@@ -1,5 +1,5 @@
 # methods/base.py
-"""The interface every method shares: fit, tune, predict, evaluate, save and load.
+"""The interface every method shares: finetune, tune_threshold, predict, explain, evaluate, save.
 
 A method subclasses ``Classifier`` and implements a few hooks: ``_score`` (node scores for
 documents), and for trained methods ``_train``; ``_tune`` when it tunes more than the threshold;
@@ -165,6 +165,17 @@ class Classifier(ABC):
         """Whether the method cannot predict before it is trained."""
         return self.info.requires_training
 
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        for earlier, name in (("fit", "finetune"), ("tune", "tune_threshold")):
+            if earlier in cls.__dict__ and name not in cls.__dict__:
+                warnings.warn(
+                    f"{cls.__name__} overrides {earlier}, the earlier name of {name}. HMLC "
+                    f"calls {name}, so the override is not used. Rename the method to {name}.",
+                    HMLCWarning,
+                    stacklevel=2,
+                )
+
     # ---------- Training ----------
 
     def finetune(
@@ -305,9 +316,10 @@ class Classifier(ABC):
     def tune_threshold(self, dev: Any, **overrides: Any) -> Self:
         """Choose the decision threshold and the inference settings on development documents.
 
-        The weights do not change. ``finetune`` calls this after training, so call it yourself
-        only for a model you use without training, or to tune again on other documents.
-        ``tune`` is the earlier name of this method.
+        The weights of a model do not change. A combination (``Hybrid``, ``Fusion``) learns
+        how to combine its members in this step. ``finetune`` calls this after training, so
+        call it yourself only for a model you use without training, or to tune again on other
+        documents. ``tune`` is the earlier name of this method.
 
         A method with a ``dev_max`` setting tunes on the first ``dev_max`` documents. If tuning
         fails, the model keeps its config, settings and threshold.
@@ -330,8 +342,8 @@ class Classifier(ABC):
             if fixed:
                 allowed = ", ".join(sorted(self.tunable)) or "none"
                 raise ConfigError(
-                    f"{', '.join(fixed)} cannot change after training. Settings that tune can "
-                    f"change: {allowed}."
+                    f"{', '.join(fixed)} cannot change after training. The settings that "
+                    f"tune_threshold can change: {allowed}."
                 )
             config = config.replace(**overrides)
         self._check_trained()
@@ -593,8 +605,8 @@ class Classifier(ABC):
         """
         if self._failed_fit:
             raise NotFittedError(
-                "A model whose last fit failed or was interrupted cannot be saved. Build a new "
-                "model and fit it, or load a completed model."
+                "A model whose last training run failed or was interrupted cannot be saved. "
+                "Build a new model and fine-tune it, or load a completed model."
             )
         return persistence.save(self, path)
 
@@ -648,9 +660,9 @@ class Classifier(ABC):
     def _check_trained(self) -> None:
         if self._failed_fit:
             raise NotFittedError(
-                "The last fit of this model failed or was interrupted, so its weights are in an "
-                "unknown state. Build a new model and fit it, load a completed model, or resume "
-                "a hierarchical GLiClass from its checkpoint with resume=True."
+                "The last training run of this model failed or was interrupted, so its weights "
+                "are in an unknown state. Build a new model and fine-tune it, load a completed "
+                "model, or resume a hierarchical GLiClass from its checkpoint with resume=True."
             )
         if self.requires_training and self.trained_on is None:
             raise NotFittedError(

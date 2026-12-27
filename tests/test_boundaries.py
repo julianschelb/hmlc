@@ -1,21 +1,25 @@
 """Check every public spelling and its declared capabilities without fetching a model."""
 
 import json
+import warnings
 
 import pytest
 
 import hmlc
 from fakes import FakeScorer
 from hmlc.cli import main
-from hmlc.registry import method_info
+from hmlc.registry import VARIANT_NAMES, method_info
 
 
 @pytest.mark.parametrize("info", list(hmlc.list_methods()), ids=lambda info: info.name)
 def test_all_spellings(info, taxonomy):
     for name in {info.name, info.cls, info.cls.lower(), info.name.replace("-", "_"), *info.aliases}:
         assert method_info(name) is info
-        assert hmlc.get_method(name) is info.load()
-        model = hmlc.create(name, taxonomy)
+        with warnings.catch_warnings():
+            # A research name of a variant warns that it selects the method only.
+            warnings.simplefilter("error" if name not in VARIANT_NAMES else "ignore")
+            assert hmlc.get_method(name) is info.load()
+            model = hmlc.create(name, taxonomy)
         assert model.info is info and "decision" in info.explanations
         if info.requires_training:
             with pytest.raises(hmlc.HMLCError):

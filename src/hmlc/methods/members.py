@@ -24,7 +24,7 @@ from hmlc.taxonomy import Taxonomy
 def fit_members(
     members: Sequence[Any], train: Any, dev: Any, *, callbacks: Sequence[Any] = ()
 ) -> None:
-    """Fit every member that is not fitted yet (zero-shot members are tuned on ``dev``).
+    """Fine-tune every member that is not ready yet (zero-shot members are tuned on ``dev``).
 
     The callbacks go to the members that train in epochs. The others would only warn that they
     do not call them.

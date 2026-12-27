@@ -58,7 +58,7 @@ def evaluate(
         test: The labelled documents, in any form that ``as_corpus`` accepts.
         train: The training documents, in any form that ``as_corpus`` accepts, or a mapping
             of node to its number of training documents. They define the training-frequency
-            bands. A fitted model knows its counts already.
+            bands. A fine-tuned model knows its counts already.
         threshold: A threshold that overrides the model's or the predictions'.
         bands: Compute the scores per band when training counts are known.
 
@@ -219,8 +219,20 @@ def tune_threshold(predictions: Predictions, dev: Any) -> tuple[float, float]:
         The threshold and the hF1 it reaches.
 
     Raises:
+        InputError: If ``predictions`` are no ``Predictions``. A model tunes its own threshold
+            with ``model.tune_threshold(dev)``.
         CorpusError: For documents that ``load_dataset`` read as a test split.
     """
+    if not isinstance(predictions, Predictions):
+        advice = (
+            " For a model, call model.tune_threshold(dev)."
+            if hasattr(predictions, "predict")
+            else ""
+        )
+        raise InputError(
+            "hmlc.tune_threshold takes the predictions of the development documents, not an "
+            f"object of type {type(predictions).__name__}.{advice}"
+        )
     taxonomy = predictions.taxonomy
     dev_corpus = as_corpus(dev, taxonomy=taxonomy, labelled=True, what="development set")
     preds = {p.id: p.scores.items() for p in predictions}
@@ -252,10 +264,10 @@ def compare(
     resamples: int = 1000,
     seed: int = 13,
 ) -> ComparisonTable:
-    """Fit, evaluate and compare several methods in one table.
+    """Fine-tune, evaluate and compare several methods in one table.
 
-    Methods that are not fitted yet are fitted on ``train`` and ``dev`` (zero-shot methods are
-    tuned on ``dev``); fitted models and ``Predictions`` are used as they are. Every method is
+    Methods that are not ready yet are fine-tuned on ``train`` and ``dev`` (zero-shot methods
+    are tuned on ``dev``); ready models and ``Predictions`` are used as they are. Every method is
     compared with the baseline by a paired bootstrap.
 
     Args:

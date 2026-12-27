@@ -116,7 +116,9 @@ class GLiClassWalker(Classifier):
         """The decision model, loaded on first use."""
         if self._scorer is None:
             if self._requires_scorer:
-                raise ConfigError("This model needs its custom scorer. Pass scorer=... to load.")
+                raise ConfigError(
+                    "This model needs its custom scorer. Pass it when loading: hmlc.load_model(folder, scorer=...)."
+                )
             from hmlc.backbones.gliclass import GLiClassScorer, resolve_gliclass
 
             c = self.config
