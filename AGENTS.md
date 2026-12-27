@@ -13,7 +13,7 @@ do not shorten it. Run the tests after each structural change.
 - Ruff lint plus `ruff format`; line length **100**; `target-version = "py310"`.
 - Lint select: `E, W, F, I, UP, B, SIM`; ignores: `E501, E702, SIM108, B905, UP006, UP007, UP035,
   UP045`.
-- isort with `known-first-party = ["hmlc", "hmlc_gui"]`; per-file ignores: `tests/*` relaxes
+- isort with `known-first-party = ["hmlc", "shelver"]`; per-file ignores: `tests/*` relaxes
   `B, SIM`; `src/**/__init__.py` allows `F401` re-exports.
 - Ruff is pinned to the version of CI and pre-commit (0.15.1).
 - Mypy in strict mode; `poe typecheck` must pass.
@@ -42,7 +42,7 @@ do not shorten it. Run the tests after each structural change.
   dataclass and an entry in `src/hmlc/catalogue.py`.
 - `src/hmlc/methods/external/drivers/` is the exception: these scripts run in the environments of
   MatchXML, UniDEC, HiLL and RADAr (Python 3.8 and later), keep the style of the research drivers,
-  and are excluded from ruff and mypy. Changes to them are marked with a `hmlc:` comment.
+  and are excluded from ruff and mypy. Changes to them are marked with an `hmlc:` comment.
 
 ## Docstrings
 
