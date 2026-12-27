@@ -9,9 +9,9 @@ error HMLC raises on purpose.
 Examples:
     ```bash
     hmlc methods
-    hmlc finetune label-prior --data my-data/ --out prior/
-    hmlc predict prior/ new.jsonl --out predictions.jsonl.gz
-    hmlc evaluate prior/ my-data/test.jsonl
+    hmlc finetune label-prior --data my-data/ --out my-model/
+    hmlc predict my-model/ new.jsonl --out predictions.jsonl.gz
+    hmlc evaluate my-model/ my-data/test.jsonl
     hmlc evaluate predictions.jsonl.gz test.jsonl --taxonomy taxonomy.tsv \\
         --dev-predictions predictions_dev.jsonl.gz --dev-gold dev.jsonl
     hmlc external setup hill
@@ -36,10 +36,10 @@ from hmlc.predictions import TOP_NODES
 
 EXAMPLES = """examples:
   hmlc methods
-  hmlc finetune label-prior --data my-data/ --out prior/
-  hmlc predict prior/ new.jsonl --out predictions.jsonl.gz
-  hmlc evaluate prior/ my-data/test.jsonl
-  hmlc explain prior/ "A text about jazz." --node AMJ
+  hmlc finetune label-prior --data my-data/ --out my-model/
+  hmlc predict my-model/ new.jsonl --out predictions.jsonl.gz
+  hmlc evaluate my-model/ my-data/test.jsonl
+  hmlc explain my-model/ "A text about jazz." --node AMJ
 
 Run "hmlc COMMAND --help" for the options of a command.
 """
@@ -85,6 +85,16 @@ def _finetune(args: argparse.Namespace) -> int:
     cls = get_method(args.method)
     overrides = dict(_setting(s) for s in args.set)
     model = cls(taxonomy, preset=args.preset, device=args.device, **overrides)
+    if train is None and model.requires_training:
+        raise UsageError(
+            f"{args.method} learns from labelled documents: give them with --train FILE or "
+            "--data FOLDER."
+        )
+    if train is None and dev is None:
+        raise UsageError(
+            "give labelled documents: --data FOLDER, or --dev FILE to tune the threshold of a "
+            "method that needs no training."
+        )
     model.finetune(train, dev)
     folder = model.save(args.out)
     print(model)
@@ -222,6 +232,10 @@ def build_parser() -> argparse.ArgumentParser:
         "finetune",
         aliases=["train"],
         help="fine-tune a method, or tune one that needs no training, and save the model",
+        description=(
+            "Fine-tune a method on labelled documents and save the model. A method that needs "
+            "no training only has its threshold tuned on the development documents."
+        ),
     )
     p.add_argument("method", help="a registry name, such as hierarchical-gliclass")
     p.add_argument("--data", help="a dataset folder with taxonomy.tsv, train.jsonl, dev.jsonl")

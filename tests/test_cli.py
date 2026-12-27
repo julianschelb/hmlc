@@ -102,7 +102,7 @@ def test_version(capsys):
 def test_help_shows_examples(capsys):
     with pytest.raises(SystemExit):
         main(["--help"])
-    assert "hmlc finetune label-prior --data my-data/ --out prior/" in capsys.readouterr().out
+    assert "hmlc finetune label-prior --data my-data/ --out my-model/" in capsys.readouterr().out
 
 
 def test_train_checks_the_output_folder_before_it_trains(tmp_path, monkeypatch, capsys):
@@ -200,3 +200,21 @@ def test_evaluate_reads_the_gold_file_whatever_its_name(tmp_path, example_dir, c
     capsys.readouterr()
     assert main(["-q", "evaluate", str(model), str(gold), "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["test_docs"] == 8
+
+
+def test_finetune_names_the_option_for_missing_training_documents(example_dir, tmp_path, capsys):
+    out = tmp_path / "model"
+    args = ["--taxonomy", str(example_dir / "taxonomy.tsv"), "--out", str(out)]
+    assert (
+        main(["-q", "finetune", "label-prior", *args, "--dev", str(example_dir / "dev.jsonl")]) == 2
+    )
+    assert "--train" in capsys.readouterr().err
+    assert main(["-q", "finetune", "name-match", *args]) == 2
+    assert "--dev" in capsys.readouterr().err
+    assert not out.exists()
+
+
+def test_the_help_of_finetune_says_what_the_command_does(capsys):
+    with pytest.raises(SystemExit):
+        main(["finetune", "--help"])
+    assert "Fine-tune a method" in capsys.readouterr().out
