@@ -100,7 +100,8 @@ class LLMMethod(Classifier):
     Args:
         taxonomy: The taxonomy.
         config: The method's config.
-        backend: An engine to use instead of building one (for tests and shared engines).
+        backend: An engine to use instead of building one (for tests and shared engines), or
+            the name of the engine to build: ``"auto"``, ``"vllm"`` or ``"transformers"``.
         **kwargs: Runtime choices and settings, as for every ``Classifier``.
     """
 
@@ -111,9 +112,13 @@ class LLMMethod(Classifier):
         taxonomy: Taxonomy,
         config: LLMEngineConfig | None = None,
         *,
-        backend: LLMBackend | None = None,
+        backend: LLMBackend | str | None = None,
         **kwargs: Any,
     ):
+        if isinstance(backend, str):
+            # A name is the setting of the config, as every other keyword; an object is an engine.
+            kwargs["backend"] = backend
+            backend = None
         super().__init__(taxonomy, config, **kwargs)
         self._backend = backend
 

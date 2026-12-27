@@ -156,15 +156,23 @@ class RetrievalIndex:
     def _neighbours(
         self, keys: Sequence[str], texts: Sequence[str]
     ) -> dict[str, list[tuple[int, float]]]:
-        """The most similar training documents of every query, the query itself left out."""
+        """The most similar training documents of every query, the query itself left out.
+
+        A training document is the query itself if it has the same id and the same text. The
+        id alone does not say so: records and plain texts without ids are both numbered from 1.
+        """
         if self.train_vectors is None or not len(self.train_ids):
             return {k: [] for k in keys}
         sims = fp16_rounded(self.encoder.encode(list(texts))) @ self.train_vectors.T
         k = self.config.neighbours
         out = {}
-        for key, row in zip(keys, sims):
+        for key, text, row in zip(keys, texts, sims):
             order = np.argsort(-row, kind="stable")[: k + 1]
-            out[key] = [(int(j), float(row[j])) for j in order if self.train_ids[j] != key][:k]
+            out[key] = [
+                (int(j), float(row[j]))
+                for j in order
+                if not (self.train_ids[j] == key and self.train_texts[j] == text)
+            ][:k]
         return out
 
     def _example_text(self, j: int, tokens: int) -> str:
