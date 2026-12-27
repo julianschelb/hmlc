@@ -27,9 +27,9 @@ print(model.explain(text, node="SPQ").spans)
 (Span(start=0, end=15, effect=1.0),)
 ```
 
-Without training documents, every match scores 1. With them, a match scores how often the name
-meant the node in training: the share of training documents containing the name that carry the
-node, smoothed towards the share over all names.
+Without training documents, every match scores 1. With them, `finetune` counts how often a
+name meant its node. A match then scores the share of training documents containing the name
+that carry the node, smoothed towards the share over all names.
 
 ```python
 trained = hmlc.NameMatch(data.taxonomy).finetune(data.train, dev=data.dev)

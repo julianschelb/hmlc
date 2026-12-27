@@ -16,8 +16,12 @@ give the same results and do not warn. The guides use the new names.
 | the command `hmlc train` | the command `hmlc finetune` |
 
 `finetune` trains a method on labelled documents and then tunes its threshold. `tune_threshold`
-only chooses the threshold and the inference settings, without changing any weights. Exported
-predictions keep the key `raw_labels`.
+only chooses the threshold and the inference settings. It changes no weights of a model; a
+combination learns how to combine its members in this step. Exported predictions keep the key
+`raw_labels`.
+
+A subclass overrides `finetune` and `tune_threshold`. An override of `fit` or `tune` is not
+called by HMLC any more, and defining one warns.
 
 ## From Shelver to HMLC <a id="package-name"></a>
 
@@ -113,8 +117,11 @@ These changes correct results that were wrong without any sign of it, or make an
 | A fit that is refused leaves the model as it was | A restart point that does not fit the run, or a wrong callback, is refused before training starts. A fitted model stays usable |
 | A new fit forgets the old tuning | After training, the threshold and the tuned settings of an earlier fit are cleared, so a model never predicts with a threshold tuned for other weights |
 | A model cannot be saved while it trains | `model.save()` inside a callback raises a `NotFittedError`. Before, it wrote a folder without the trained weights. Use `checkpoint=` for restart points |
-| `explain` accepts a text of a batch with its prediction | `model.explain(texts[3], predictions[3])` works for a prediction with a trace. Before, only the first text of a list passed the check |
+| `explain` accepts a text of a batch with its prediction | `model.explain(texts[3], node="SPQ", prediction=predictions[3])` works for a prediction with a trace. Before, only the first text of a list passed the check |
 | Messages name the file | Errors about a restart point, a model folder or a trace name the path and say what differs |
 | `hmlc methods --family` and `list_methods(family=...)` refuse an unknown family | The message lists the families. Before, the table was empty |
 | `hmlc evaluate` reads the labelled documents from a file of any name | A file that did not end in `.jsonl` was read as one text |
 | A damaged `hmlc.json` raises a `ModelFolderError` | The message names the file. Before, the error came from the JSON reader |
+| A research name of a variant warns | `hgli_edge`, `mistral`, `matchxml_learned` and seven more select the method with its default settings, as before, and now say so. Pass the settings of the variant as keywords |
+| `hmlc finetune` asks for the documents it needs | A method that learns from documents needs `--train` or `--data`, and every method needs documents to tune on. Before, a run without documents saved an untuned model |
+| A taxonomy file in another encoding, or a folder in its place, raises a `TaxonomyError` | The message names the file. Before, the error came from the file system |

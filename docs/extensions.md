@@ -206,15 +206,18 @@ per weight, so plan for the time each write takes with a large model. `resume=Tr
 a run with the same ordered documents, settings, scorer and device, and refuses any other
 before training starts. A finished model is saved separately with `model.save`.
 
-A fit that fails, runs out of memory or is interrupted while it trains leaves a model that
-refuses to predict and to be saved. Its weights are those of the broken run, and a second
-`finetune` on the same model would continue from them. Resume the run from its restart point, or
-build a new model and fit that. A fit that is interrupted later, while it tunes, leaves a
-trained model without tuned settings: call `tune_threshold` on it.
+A training run that fails, runs out of memory or is interrupted leaves a model that refuses to
+predict and to be saved. Its weights are those of the broken run, and a second `finetune` on
+the same model would continue from them. Resume the run from its restart point, or build a new
+model and fine-tune that. A run that is interrupted later, while it tunes the threshold,
+leaves a trained model without tuned settings: call `tune_threshold` on it.
 
-To start from earlier training, fit and save a hierarchical GLiClass on another taxonomy, then
-pass the `model/` subfolder of the saved folder as `model=` to a new constructor. The encoder
-and the tokenizer transfer. The thresholds and the nodes do not: fit and tune again.
+To start from earlier training, fine-tune and save a hierarchical GLiClass on another
+taxonomy, then pass the `model/` subfolder of the saved folder as `model=` to `load_model`. The
+encoder and the tokenizer transfer. The thresholds and the nodes do not: fine-tune again.
+
+A subclass of a method overrides `finetune` and `tune_threshold`. An override of the earlier
+names `fit` and `tune` is not called by HMLC, and defining one warns.
 
 ## Experimental parts <a id="experimental-contextual-messages"></a>
 

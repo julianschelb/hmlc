@@ -18,7 +18,9 @@ fusion.finetune(train, dev=dev)
 
 ## What to know <a id="comparison-scope"></a>
 
-- Members may be fitted already. Members that are not are fitted by the combination.
+- Members may be fine-tuned already. The combination fine-tunes those that are not.
+- `tune_threshold` on a combination does more than choose a threshold: `Hybrid` chooses which
+  member scores which node, and `Fusion` learns its rule.
 - `Fusion` learns its rule on the development documents. Members that were tuned on the same
   documents have seen them, so give the fusion development documents of its own.
 - A combination scores a node added later only as far as its members do. Build the members on

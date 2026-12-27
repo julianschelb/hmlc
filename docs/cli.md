@@ -32,9 +32,9 @@ Fine-tunes a method on labelled documents, or tunes the threshold of a method th
 training, and saves the model. `hmlc train` is the earlier name of this command and still works.
 
 ```bash
-hmlc finetune label-prior --data my-data/ --out prior/
-hmlc finetune label-prior --taxonomy taxonomy.tsv --train train.jsonl --dev dev.jsonl --out prior/
-hmlc finetune label-prior --data my-data/ --out prior/ --set seed=3
+hmlc finetune label-prior --data my-data/ --out my-model/
+hmlc finetune label-prior --taxonomy taxonomy.tsv --train train.jsonl --dev dev.jsonl --out my-model/
+hmlc finetune label-prior --data my-data/ --out my-model/ --set seed=3
 ```
 
 `--set NAME=VALUE` changes a setting and can be repeated; values are read as JSON, so lists and
@@ -49,8 +49,8 @@ current folder and a place without write permission are refused.
 Scores documents with a saved model and writes the [prediction format](data-format.md).
 
 ```bash
-hmlc predict prior/ new.jsonl --out predictions.jsonl.gz
-hmlc predict prior/ new.jsonl --out predictions.jsonl.gz --threshold 0.4 --top 50
+hmlc predict my-model/ new.jsonl --out predictions.jsonl.gz
+hmlc predict my-model/ new.jsonl --out predictions.jsonl.gz --threshold 0.4 --top 50
 ```
 
 ## `hmlc explain`
@@ -70,10 +70,10 @@ hmlc explain my-model/ "Galaxies emit light." --node SPA --method sentence --dev
 Evaluates a saved model, or a prediction file, on labelled documents.
 
 ```bash
-hmlc evaluate prior/ my-data/test.jsonl
+hmlc evaluate my-model/ my-data/test.jsonl
 hmlc evaluate predictions.jsonl.gz test.jsonl --taxonomy taxonomy.tsv \
     --dev-predictions predictions_dev.jsonl.gz --dev-gold dev.jsonl
-hmlc evaluate prior/ my-data/test.jsonl --json
+hmlc evaluate my-model/ my-data/test.jsonl --json
 ```
 
 The file with the labelled documents is read as JSON lines whatever its name. A prediction file

@@ -21,9 +21,9 @@ documents, because it reads the names of the nodes.
 
 | Step | Call |
 |---|---|
-| Load a method, or a model you saved | `hmlc.load_model("hierarchical-gliclass", taxonomy)`, `hmlc.load_model("my-model/")` |
+| Load a model: a method by its name, or a model you saved | `hmlc.load_model("hierarchical-gliclass", taxonomy)`, `hmlc.load_model("my-model/")` |
 | Fine-tune it on labelled documents | `model.finetune(train, dev=dev)` |
-| Tune its threshold without training | `model.tune_threshold(dev)` |
+| Or, without training documents, tune only its threshold | `model.tune_threshold(dev)` |
 | Predict | `model.predict(texts)` |
 | Explain a decision | `model.explain(text, node="AMJ")` |
 | Evaluate | `model.evaluate(test)` |

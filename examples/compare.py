@@ -1,6 +1,6 @@
 """Compare two methods on the same documents, then save, reload and grow the taxonomy.
 
-1. Fit the name matcher and the label prior on the example dataset.
+1. Fine-tune the name matcher and the label prior on the example dataset.
 2. Evaluate both on the test documents and pair the reports with a bootstrap.
 3. Save the model, load it again and check that it gives the same scores.
 4. Add a node to the taxonomy of the loaded model and score it without retraining.

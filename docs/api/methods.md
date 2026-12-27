@@ -21,7 +21,7 @@ names of the first two.
 
 ## The hierarchical GLiClass
 
-The recommended method, its matched flat control and the ensemble of several fits.
+The recommended method, its matched flat control and the ensemble of several fine-tuned models.
 
 ::: hmlc.methods.hierarchical_gliclass.model.HierarchicalGLiClass
 

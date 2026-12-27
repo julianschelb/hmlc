@@ -1121,7 +1121,9 @@ The main steps read as what they do, and the guides use these names only:
   methods without them, such as the label prior, learn from the training documents alone
   under the same verb, so that every method keeps one interface.
 - ``model.tune_threshold(dev)`` chooses the threshold and the inference settings and changes no
-  weights. It has the name of ``hmlc.tune_threshold`` for prediction files, which does the same.
+  weights of a model; a combination learns how to combine its members in this step. The
+  function ``hmlc.tune_threshold`` does the same for prediction files and returns the
+  threshold with its hF1. It refuses a model and names the method to call.
 - ``prediction.assigned_labels`` are the labels before their ancestors; the candidates among
   them have the status ``"assigned"``. "raw" now only means "before normalisation"
   (``raw_scores``).
@@ -1130,7 +1132,9 @@ The main steps read as what they do, and the guides use these names only:
 - The command is ``hmlc finetune``.
 
 The earlier names (``create``, ``load``, ``fit``, ``tune``, ``raw_labels``, ``hmlc train``) are
-aliases without a warning and are tested against the new names. The sections above were written
+aliases without a warning and are tested against the new names. A subclass that overrides an
+earlier name warns at its definition, because the package calls the new names. A research name
+of a variant (``hgli_edge``, ``mistral``) warns that it selects the method only. The sections above were written
 before this change and use the earlier names. The key ``raw_labels`` of exported predictions
 and the class names of the errors (``NotFittedError``) are unchanged.
 

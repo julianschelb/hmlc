@@ -21,6 +21,9 @@ model = LLMAgent(taxonomy).finetune(train, dev=dev)                  # with tool
 - **`LLMAgent`** explores the taxonomy with tools: it lists children, reads descriptions, searches
   node names and retrieves examples, then submits its nodes. It needs a Qwen3 model.
 
+`finetune` changes no weights of the language model here. For the two methods with retrieval it
+stores the training documents as examples and tunes the threshold.
+
 ## Engines
 
 ```bash

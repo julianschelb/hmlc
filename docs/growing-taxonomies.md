@@ -55,9 +55,9 @@ Three things to know:
 - A model keeps the taxonomy object you gave it, and `add_node` changes that object. Every
   model built on the same object sees the new node, and so do the members of a combination
   that were built on it. Pass `taxonomy.copy()` to keep models apart.
-- A saved model stores its taxonomy with the added nodes. After `hmlc.load_model`, add further nodes
-  with `model.taxonomy.add_node`. Do not edit `taxonomy.tsv` in the folder: `load` refuses a
-  folder whose taxonomy changed.
+- A saved model stores its taxonomy with the added nodes. After `hmlc.load_model`, add further
+  nodes with `model.taxonomy.add_node`. Do not edit `taxonomy.tsv` in the folder: `load_model`
+  refuses a folder whose taxonomy changed.
 - For the hierarchical GLiClass, a new child changes the label text of its parent, which lists
   its children. Predict again after adding nodes, and tune again when you have development
   documents for them.

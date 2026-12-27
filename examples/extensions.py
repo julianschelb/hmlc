@@ -120,8 +120,8 @@ print(len(wide.scores), "scored nodes with the built-in rule,", len(narrow.score
 # 3. An explainer replaces the evidence of an explanation.
 print(model.explain(text, node="SPQ", prediction=prediction, method=literal))
 
-# 4. A sampler replaces the draw of training items. The constructor stays lazy: fitting this
-#    model needs a trainable scorer, such as the built-in GLiClass.
+# 4. A sampler replaces the draw of training items. The constructor stays lazy: fine-tuning
+#    this model needs a trainable scorer, such as the built-in GLiClass.
 trainable = hmlc.HierarchicalGLiClass(data.taxonomy, sampler=sample)
 
 # 5. An augmentation adds documents before training, with a control of equal size.

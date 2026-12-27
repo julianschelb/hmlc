@@ -117,7 +117,7 @@ not empty, and the current folder.
 
 Compare the scores of the reloaded model with the original once, as above. For a model with
 weights, allow a difference below 0.00001 on a CPU. Only load folders you trust: a folder holds
-model weights, and the checks of `load` detect a changed or mixed-up folder but do not prove
+model weights, and the checks of `load_model` detect a changed or mixed-up folder but do not prove
 where it came from.
 
 ## A first report

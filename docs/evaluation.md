@@ -86,7 +86,7 @@ labels. `finetune` and `tune_threshold` choose it on the development documents f
 grid: 0.01 to 0.99 in steps of 0.01, and a few smaller values for methods whose scores are not
 probabilities. A node whose score equals the threshold is predicted.
 
-**Training-frequency bands.** A fitted model knows how many training documents each node has.
+**Training-frequency bands.** A fine-tuned model knows how many training documents each node has.
 The report then scores the nodes in four groups: no training document, 1 to 9, 10 to 99, and
 100 or more. The first band shows whether a method finds nodes it was never trained on. Each
 band has a precision, a recall and an F1 at the threshold, and an average precision (AP) that
@@ -134,8 +134,8 @@ the same ordered taxonomy. `compare` checks this and raises an error otherwise.
 The band rows also need the same training counts in both reports. If the counts differ, or one
 report has none, `compare` warns and leaves the band rows out.
 
-`hmlc.compare` does the same for several methods at once, fits those that are not fitted yet,
-and prints one table.
+`hmlc.compare` does the same for several methods at once, fine-tunes those that are not ready
+yet, and prints one table.
 
 ```python
 methods = {"name match": model, "label prior": prior}

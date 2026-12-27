@@ -62,6 +62,9 @@ is `None`. Files may be gzip-compressed (`train.jsonl.gz`).
 | `level` | Optional. 1 for the top level. A given level must match the tree. |
 | `name` | Optional. The name a method reads. A node without a name uses its id. |
 
+`hmlc.load_taxonomy("taxonomy.tsv")` reads the file on its own, and `hmlc.load_dataset` reads
+it together with the documents of a folder.
+
 A taxonomy is a tree: every node has exactly one parent, and the order of the rows is the order
 in which a walk scores the children of a node. Give nodes readable names. The methods that work
 without training documents know a node only by its name and its path.

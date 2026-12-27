@@ -172,8 +172,10 @@ radar                           generative   trained               required     
 - **extra** names the extra to install, or `own environment`.
 
 A method is loaded by its registry name, `hmlc.load_model("hydra", taxonomy)`, or built from
-its class, `hmlc.Hydra(taxonomy)`. The class name and the research names of the paper's code, such as
-`hgli` or `qwen_rag`, work as registry names too.
+its class, `hmlc.Hydra(taxonomy)`. The class name and the research names of the paper's code,
+such as `hgli` or `qwen_rag`, work as registry names too. A research name that stands for a
+variant, such as `hgli_edge` or `mistral`, selects the method with its default settings and
+warns. Pass the settings of the variant as keywords.
 
 | Family | Methods | Page |
 |---|---|---|
@@ -196,7 +198,7 @@ its class, `hmlc.Hydra(taxonomy)`. The class name and the research names of the 
 | Nodes are added after training | `hierarchical-gliclass` or a zero-shot method | A method with one output per node cannot score a new node. |
 | You must be able to explain every label | `name-match` | Every label goes back to characters in the text. |
 
-Every method supports `finetune` or `tune_threshold`, `predict`, `explain` with `method="decision"`,
-`evaluate`, `save` and `load`. The estimated effects of sentences
+Every method supports `finetune` or `tune_threshold`, `predict`, `explain` with
+`method="decision"`, `evaluate` and `save`, and `hmlc.load_model` loads it again. The estimated effects of sentences
 ([Inspect a decision](decisions.md)) exist for `hierarchical-gliclass`, `zero-shot-gliclass`
 and `flat-gliclass` with a single walk.

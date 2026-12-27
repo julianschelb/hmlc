@@ -1,5 +1,5 @@
 site_name: HMLC
-site_description: "Hierarchical multilabel text classification in Python: inference, fine-tuning, evaluation and explanation with one API."
+site_description: "Hierarchical multilabel text classification in Python: inference, fine-tuning and explanation with one API."
 site_url: https://julianschelb.github.io/hmlc/
 repo_url: https://github.com/julianschelb/hmlc
 repo_name: julianschelb/hmlc

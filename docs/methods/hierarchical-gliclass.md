@@ -222,7 +222,7 @@ model.save("my-model/")
 | How long does it train? | 3 epochs up to 2,000 training documents and 1 above, unless you set `epochs`. |
 | What changes the budget? | `epochs`, `batch_size`, `grad_accum`, `negatives` (wrong branches per document) and `max_items` (a cap on the items of an epoch above `small_data` documents; 0 means no cap). |
 | What does a model start from? | `HierarchicalGLiClass(taxonomy)` uses the preset `recommended`, which is `paper-full-v1`. Name a versioned preset to keep a study fixed. |
-| What if training stops? | A fit that fails or is interrupted while it trains leaves a model that cannot predict or be saved. Build a new model, or pass `checkpoint="run.pt"` to write a restart point after every update and `resume=True` to continue. See [Training and extensions](../extensions.md). |
+| What if training stops? | A training run that fails or is interrupted leaves a model that cannot predict or be saved. Build a new model, or pass `checkpoint="run.pt"` to write a restart point after every update and `resume=True` to continue. See [Training and extensions](../extensions.md). |
 
 Without training documents, `model.tune_threshold(dev)` tunes the pretrained model, which then works as
 a zero-shot classifier with the same label texts.
