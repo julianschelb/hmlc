@@ -278,7 +278,13 @@ class Annif(Classifier):
 
     def _save_state(self, folder: Path) -> None:
         if self.workdir is not None:
-            shutil.copytree(self.workdir, folder / "annif")
+            # The two corpus files hold every training text and serve training only, so a saved
+            # model leaves them out. Annif's own feature files stay.
+            shutil.copytree(
+                self.workdir,
+                folder / "annif",
+                ignore=shutil.ignore_patterns("train.tsv", "mllm_train.tsv"),
+            )
 
     def _load_state(self, folder: Path) -> None:
         if (folder / "annif").exists():

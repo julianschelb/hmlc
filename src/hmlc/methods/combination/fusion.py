@@ -293,7 +293,7 @@ class Fusion(Classifier):
         (folder / "fusion.pkl").write_bytes(pickle.dumps({"models": self.models}))
 
     def _load_state(self, folder: Path) -> None:
-        self.members = load_members(folder, self.runtime)
+        self.members = load_members(folder, self.runtime, self.taxonomy)
         if (folder / "fusion.pkl").exists():
             # Written by save; a model folder is trusted like any pickled model.
             self.models = pickle.loads((folder / "fusion.pkl").read_bytes())["models"]

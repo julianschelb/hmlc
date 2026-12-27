@@ -93,3 +93,6 @@ def test_annif(data, tmp_path):
     before = model.predict_scores(data.test)
     model.save(tmp_path / "annif")
     assert hmlc.load(tmp_path / "annif").predict_scores(data.test) == before
+    # A saved model does not carry the training texts along.
+    saved = [p.name for p in (tmp_path / "annif" / "annif").rglob("*") if p.is_file()]
+    assert "train.tsv" not in saved and "mllm_train.tsv" not in saved

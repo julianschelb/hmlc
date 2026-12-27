@@ -10,7 +10,8 @@ import pytest
 import hmlc
 from hmlc.callbacks import EarlyStopping, PrintMetrics, check_callbacks
 from hmlc.config import Runtime
-from hmlc.errors import ConfigError, NotFittedError
+from hmlc.errors import ConfigError, HMLCWarning, NotFittedError
+from hmlc.methods.members import fit_members
 
 
 def test_early_stopping_starts_afresh_for_every_training_run():
@@ -33,6 +34,21 @@ def test_early_stopping_still_stops_a_run_that_does_not_improve():
     assert answers == [None, False, True]
 
 
+class Member:
+    def __init__(self, uses_callbacks):
+        self.uses_callbacks, self.is_fitted, self.received = uses_callbacks, False, None
+
+    def fit(self, train, dev, callbacks=()):
+        self.received = tuple(callbacks)
+
+
+def test_only_members_that_train_in_epochs_receive_the_callbacks():
+    epochs, rule = Member(True), Member(False)
+    callback = PrintMetrics()
+    fit_members([epochs, rule], "train", "dev", callbacks=[callback])
+    assert epochs.received == (callback,) and rule.received == ()
+
+
 def test_callbacks_are_checked_before_training(data):
     model = hmlc.LabelPrior(data.taxonomy)
     for wrong in ([print], PrintMetrics(), ["early"]):
@@ -40,6 +56,18 @@ def test_callbacks_are_checked_before_training(data):
             model.fit(data.train, dev=data.dev, callbacks=wrong)
         assert model.trained_on is None
     check_callbacks([PrintMetrics(), EarlyStopping()])
+
+
+def test_a_stray_file_does_not_break_a_saved_combination(data, tmp_path):
+    hybrid = hmlc.Hybrid(
+        data.taxonomy,
+        trained=hmlc.LabelPrior(data.taxonomy),
+        zero_shot=hmlc.NameMatch(data.taxonomy),
+    ).fit(data.train, dev=data.dev)
+    hybrid.save(tmp_path / "hybrid")
+    (tmp_path / "hybrid" / "members" / ".DS_Store").write_bytes(b"\x00")
+    restored = hmlc.load(tmp_path / "hybrid")
+    assert restored.predict_scores(data.test) == hybrid.predict_scores(data.test)
 
 
 def test_a_device_that_does_not_exist_is_refused(monkeypatch):
@@ -114,6 +142,19 @@ def test_encoder_settings_are_checked_at_construction(taxonomy, setting):
         hmlc.FlatBert(taxonomy, **setting)
 
 
+def test_tuning_warns_once_per_call_not_per_member(data):
+    hybrid = hmlc.Hybrid(
+        data.taxonomy,
+        trained=hmlc.LabelPrior(data.taxonomy),
+        zero_shot=hmlc.NameMatch(data.taxonomy),
+    )
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", HMLCWarning)
+        hybrid.fit(data.train, dev=data.dev, callbacks=[])
+
+
 def test_a_broken_optional_package_is_not_reported_as_missing(tmp_path, monkeypatch):
     from hmlc.errors import MissingExtraError
     from hmlc.utils.extras import require
@@ -124,6 +165,32 @@ def test_a_broken_optional_package_is_not_reported_as_missing(tmp_path, monkeypa
         require("half_installed", extra="llm", method="The test")
     with pytest.raises(MissingExtraError, match="is not installed"):
         require("not_installed_at_all", extra="llm", method="The test")
+
+
+@pytest.mark.filterwarnings("ignore:LabelPrior cannot score")
+@pytest.mark.parametrize("kind", ["hybrid", "fusion"])
+def test_a_loaded_combination_scores_a_node_added_to_its_taxonomy(kind, tmp_path):
+    def build():
+        data = hmlc.load_example()
+        members = dict(
+            trained=hmlc.LabelPrior(data.taxonomy), zero_shot=hmlc.NameMatch(data.taxonomy)
+        )
+        if kind == "hybrid":
+            model = hmlc.Hybrid(data.taxonomy, **members)
+        else:
+            model = hmlc.Fusion(data.taxonomy, members=list(members.values()), min_samples_leaf=1)
+        return model.fit(data.train, dev=data.dev)
+
+    text = "Cosmology of the early universe."
+    in_memory = build()
+    in_memory.save(tmp_path / kind)
+    in_memory.taxonomy.add_node("SPC", parent="SP", name="Cosmology")
+    expected = in_memory.predict_scores(text)[0].get("SPC")
+
+    loaded = hmlc.load(tmp_path / kind)
+    assert all(member.taxonomy is loaded.taxonomy for member in loaded.members)
+    loaded.taxonomy.add_node("SPC", parent="SP", name="Cosmology")
+    assert expected is not None and loaded.predict_scores(text)[0].get("SPC") == expected
 
 
 # ---------- A fit that fails, is refused, or is used while it runs ----------
@@ -179,3 +246,39 @@ def test_checkpoint_errors_name_the_file(data, tmp_path):
 
 
 # ---------- Members and their taxonomies ----------
+
+
+def test_building_a_combination_leaves_the_taxonomy_of_a_member_alone(data):
+    # A member built on a copy stays on that copy; only loading joins the taxonomies.
+    own = data.taxonomy.copy()
+    member = hmlc.NameMatch(own)
+    hmlc.Hybrid(data.taxonomy, trained=hmlc.LabelPrior(data.taxonomy), zero_shot=member)
+    assert member.taxonomy is own
+
+
+def test_the_name_matcher_follows_a_taxonomy_it_is_given_later(data):
+    first = data.taxonomy.copy()
+    model = hmlc.NameMatch(first).tune(data.dev)
+    first.add_node("SX", parent="S", name="Xenology")
+    model.predict("Xenology.")  # builds the matcher for the first taxonomy, at version 1
+    grown = data.taxonomy.copy()
+    grown.add_node("SPC", parent="SP", name="Cosmology")  # another object, also at version 1
+    model.taxonomy = grown
+    assert "SPC" in model.predict_scores("Cosmology.")[0]
+
+
+@pytest.mark.filterwarnings("ignore:LabelPrior cannot score")
+def test_a_loaded_combination_of_a_combination_shares_one_taxonomy(tmp_path):
+    data = hmlc.load_example()
+    inner = hmlc.Hybrid(
+        data.taxonomy,
+        trained=hmlc.LabelPrior(data.taxonomy),
+        zero_shot=hmlc.NameMatch(data.taxonomy),
+    )
+    outer = hmlc.Fusion(
+        data.taxonomy, members=[inner, hmlc.NameMatch(data.taxonomy)], min_samples_leaf=1
+    ).fit(data.train, dev=data.dev)
+    outer.save(tmp_path / "nested")
+    loaded = hmlc.load(tmp_path / "nested")
+    nested = [m for member in loaded.members for m in getattr(member, "members", [])]
+    assert nested and all(m.taxonomy is loaded.taxonomy for m in nested)

@@ -122,14 +122,16 @@ class NameMatch(Classifier):
         """Node to (training documents whose text has its name, of which carry the node)."""
         self._prior = 1.0
         self._matcher: NameMatcher | None = None
-        self._version = -1
+        self._version: tuple[int, int] | None = None
 
     @property
     def matcher(self) -> NameMatcher:
         """The matcher of the current taxonomy, rebuilt when it grew."""
-        if self._matcher is None or self._version != self.taxonomy.version:
+        # The key holds the object as well as its version: two taxonomies can share a version.
+        key = (id(self.taxonomy), self.taxonomy.version)
+        if self._matcher is None or self._version != key:
             self._matcher = NameMatcher({n: self.taxonomy.name(n) for n in self.taxonomy.nodes})
-            self._version = self.taxonomy.version
+            self._version = key
         return self._matcher
 
     def _train(self, train: Corpus, dev: Corpus | None, callbacks: Sequence[Any]) -> None:

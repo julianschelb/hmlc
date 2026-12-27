@@ -559,14 +559,17 @@ class Classifier(ABC):
     def save(self, path: str | Path) -> Path:
         """Save the model to a folder.
 
-        The folder is created, or replaced if it holds a saved model; ``hmlc.json`` is written
-        last, so a folder with it is complete.
+        The folder is created, or replaced as a whole if it holds a saved model, including
+        files that were added to it by hand. ``hmlc.json`` is written last, so a folder with it
+        is complete.
 
         Returns:
             The folder.
 
         Raises:
-            ModelFolderError: If the folder holds other files.
+            ModelFolderError: If the folder holds other files and no saved model, is the current
+                folder, or cannot be written.
+            NotFittedError: If the last fit of the model failed.
         """
         if self._failed_fit:
             raise NotFittedError(

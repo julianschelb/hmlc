@@ -249,4 +249,4 @@ class Hybrid(Classifier):
         save_members(self.members, folder)
 
     def _load_state(self, folder: Path) -> None:
-        self.members = load_members(folder, self.runtime)
+        self.members = load_members(folder, self.runtime, self.taxonomy)

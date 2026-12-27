@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import tempfile
 import uuid
@@ -100,15 +101,28 @@ def check_target(path: str | Path) -> Path:
         The folder.
 
     Raises:
-        ModelFolderError: For a file, or a folder that is not empty and holds no saved model.
+        ModelFolderError: For a file, a folder that is not empty and holds no saved model, the
+            current folder or one above it, or a place where no folder can be created.
     """
     folder = Path(path)
+    target, here = folder.resolve(), Path.cwd().resolve()
+    if target == here or target in here.parents:
+        raise ModelFolderError(
+            f"{folder} is the current folder or lies above it. Saving replaces its target as a "
+            "whole, so give the model a folder of its own, such as my-model/."
+        )
     if folder.exists() and not folder.is_dir():
         raise ModelFolderError(f"{folder} is a file. Save the model into a folder.")
     if folder.is_dir() and any(folder.iterdir()) and not model_metadata(folder).is_file():
         raise ModelFolderError(
             f"{folder} is not empty and holds no saved model. Save into a new or empty folder, "
             "or into the folder of a saved model to replace it."
+        )
+    parent = next(p for p in (target.parent, *target.parent.parents) if p.exists())
+    if not os.access(parent, os.W_OK | os.X_OK):
+        raise ModelFolderError(
+            f"{folder} cannot be written: there is no permission to create a folder in "
+            f"{parent}. Choose another place."
         )
     return folder
 
