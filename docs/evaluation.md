@@ -1,10 +1,10 @@
 # Evaluation
 
-Shelver evaluates with the protocol of the paper. The code is a line-by-line port of the research
+HMLC evaluates with the protocol of the paper. The code is a line-by-line port of the research
 evaluator, and a test checks that both give the same numbers.
 
 ```python
-report = shelver.evaluate(model, test)       # or evaluate(predictions, test)
+report = hmlc.evaluate(model, test)       # or evaluate(predictions, test)
 print(report)
 ```
 
@@ -16,7 +16,7 @@ hierarchical F1, turns the scores into a prediction. The candidates are 0.01 to 
 its score reaches the threshold, and all its ancestors are added.
 
 ```python
-threshold, dev_hf1 = shelver.tune_threshold(dev_predictions, dev)
+threshold, dev_hf1 = hmlc.tune_threshold(dev_predictions, dev)
 ```
 
 ## The Metrics
@@ -42,7 +42,7 @@ at the threshold, and an average precision (AP) that needs no threshold. The fir
 whether a method can find nodes it was never trained on.
 
 ```python
-report = shelver.evaluate(predictions, test, train=train)   # a fitted model knows its counts
+report = hmlc.evaluate(predictions, test, train=train)   # a fitted model knows its counts
 report.bands["0"].recall
 ```
 
@@ -53,13 +53,13 @@ difference of hF1, of macro F1 and of the F1 of every band, with 95% intervals.
 
 ```python
 print(report.compare(other_report))
-print(shelver.compare([model_a, model_b], test, train=train, dev=dev))
+print(hmlc.compare([model_a, model_b], test, train=train, dev=dev))
 ```
 
 ## Paired development estimates
 
 ```python
-from shelver.evaluation import cross_fit
+from hmlc.evaluation import cross_fit
 
 held = cross_fit(model, data.dev)
 print(held.settings)

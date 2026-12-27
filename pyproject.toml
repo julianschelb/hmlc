@@ -1,7 +1,7 @@
 [project]
-name = "shelver"
+name = "hmlc"
 version = "0.0.0"
-description = "Shelver assigns documents to the nodes of a taxonomy: hierarchical multilabel classification with one API for training, prediction and evaluation."
+description = "Hierarchical multilabel text classification in Python with one API for training, prediction and evaluation."
 authors = [
     {name = "Julian Schelb", email = "julian.schelb@uni-konstanz.de"},
 ]
@@ -77,16 +77,18 @@ dev = [
     "mypy (>=1.10.0)",
     "pandas-stubs",
     "pre-commit (>=3.5.0)",
-    "python-semantic-release (>=9.0.0)",
+    "python-semantic-release (>=10.7,<11)",
     "build",
     "twine",
 ]
 
 [project.scripts]
-shelver = "shelver.cli:main"
+hmlc = "hmlc.cli:main"
+shelver = "shelver:main"
 
 [tool.poetry]
 packages = [
+    {include = "hmlc", from = "src"},
     {include = "shelver", from = "src"},
 ]
 
@@ -109,11 +111,11 @@ markers = [
 [tool.poe.tasks]
 test = "pytest"
 test-slow = "pytest -m slow"
-test-cov = "pytest --cov=shelver --cov-report=term-missing"
+test-cov = "pytest --cov=hmlc --cov-report=term-missing"
 lint = "ruff check src/ tests/"
 format = "ruff format src/ tests/"
 format-check = "ruff format --check src/ tests/"
-typecheck = "mypy src/shelver/"
+typecheck = "mypy src/hmlc/"
 docs = "mkdocs serve"
 docs-build = "mkdocs build --strict"
 docs-deploy = "mkdocs gh-deploy --force"
@@ -126,7 +128,7 @@ line-length = 100
 src = ["src", "tests"]
 # The drivers of the out-of-process methods run under the Pythons of those methods (3.8 to 3.12)
 # and are copies of the research drivers; they keep their own style.
-extend-exclude = ["src/shelver/methods/external/drivers"]
+extend-exclude = ["src/hmlc/methods/external/drivers"]
 
 [tool.ruff.lint]
 select = [
@@ -150,7 +152,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["shelver", "shelver_gui"]
+known-first-party = ["hmlc", "shelver"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["B", "SIM"]              # relax bugbear & simplify in tests
@@ -164,15 +166,15 @@ known-first-party = ["shelver", "shelver_gui"]
 python_version = "3.12"
 strict = true
 ignore_missing_imports = true
-exclude = ["tests/", "examples/", "src/shelver/methods/external/drivers/"]
+exclude = ["tests/", "examples/", "src/hmlc/methods/external/drivers/"]
 
 # ---------- Semantic Release ----------
 
 [tool.semantic_release]
 version_toml = ["pyproject.toml:project.version"]
-version_variables = ["src/shelver/_version.py:__version__"]
+version_variables = ["src/hmlc/_version.py:__version__"]
 branch = "main"
-build_command = "pip install build && python -m build"
+build_command = "python -m build"
 commit_message = "chore(release): v{version} [skip ci]"
 tag_format = "v{version}"
 # The version starts at 0.0.0: the first feat commit releases 0.1.0, and breaking changes stay

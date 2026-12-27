@@ -6,8 +6,8 @@ import sys
 
 import pytest
 
-import shelver
-from shelver import (
+import hmlc
+from hmlc import (
     ConfigError,
     LabelPrior,
     ModelFolderError,
@@ -16,17 +16,17 @@ from shelver import (
     TaxonomyError,
     UnknownDocumentError,
 )
-from shelver.callbacks import Callback, notify
-from shelver.config import RUNTIME_OPTIONS
-from shelver.documents import LabelledDocument
-from shelver.methods.llm import prompts
+from hmlc.callbacks import Callback, notify
+from hmlc.config import RUNTIME_OPTIONS
+from hmlc.documents import LabelledDocument
+from hmlc.methods.llm import prompts
 
 
 def test_import_loads_no_method_and_no_heavy_dependency():
     code = (
-        "import sys, shelver\n"
-        "families = [m for m in sys.modules if m.startswith('shelver.methods.')"
-        " and m not in ('shelver.methods.base', 'shelver.methods.persistence')]\n"
+        "import sys, hmlc\n"
+        "families = [m for m in sys.modules if m.startswith('hmlc.methods.')"
+        " and m not in ('hmlc.methods.base', 'hmlc.methods.persistence')]\n"
         "heavy = [m for m in ('torch', 'pandas', 'scipy', 'sklearn', 'gliclass') if m in sys.modules]\n"
         "print(families, heavy)"
     )
@@ -35,11 +35,11 @@ def test_import_loads_no_method_and_no_heavy_dependency():
 
 
 def test_every_exported_name_resolves():
-    for name in shelver.__all__:
-        assert getattr(shelver, name) is not None, name
+    for name in hmlc.__all__:
+        assert getattr(hmlc, name) is not None, name
 
 
-@pytest.mark.parametrize("info", [m for m in shelver.list_methods() if m.status == "available"])
+@pytest.mark.parametrize("info", [m for m in hmlc.list_methods() if m.status == "available"])
 def test_config_fields_and_runtime_keywords_never_collide(info):
     cls = info.load()
     fields = set(cls.config_class.field_names())
@@ -48,7 +48,7 @@ def test_config_fields_and_runtime_keywords_never_collide(info):
 
 
 def test_batch_size_keyword_sets_the_training_batch(data):
-    model = shelver.FlatBert(data.taxonomy, batch_size=8, inference_batch_size=64)
+    model = hmlc.FlatBert(data.taxonomy, batch_size=8, inference_batch_size=64)
     assert model.config.batch_size == 8 and model.runtime.inference_batch_size == 64
 
 
@@ -59,9 +59,9 @@ def test_ties_are_ordered_by_node_id_in_every_process(data):
     ties = [n for n, s in scores.items() if s == next(iter(scores.values()))]
     assert ties == sorted(ties)
     code = (
-        "import shelver\n"
-        "data = shelver.load_example()\n"
-        "m = shelver.NameMatch(data.taxonomy).tune(data.dev)\n"
+        "import hmlc\n"
+        "data = hmlc.load_example()\n"
+        "m = hmlc.NameMatch(data.taxonomy).tune(data.dev)\n"
         f"print(list(m.predict_scores([{text!r}])[0]))"
     )
     orders = {
@@ -110,13 +110,13 @@ class TestSaving:
         taxonomy = Taxonomy({"Ω": "ROOT", "Ω1": "Ω"}, names={"Ω": "Ωmega", "Ω1": "Straße"})
         docs = [{"id": str(i), "text": "x", "labels": ["Ω", "Ω1"]} for i in range(3)]
         LabelPrior(taxonomy).fit(docs, dev=docs).save(tmp_path / "m")
-        state = json.loads((tmp_path / "m" / "shelver.json").read_text(encoding="utf-8"))
+        state = json.loads((tmp_path / "m" / "hmlc.json").read_text(encoding="utf-8"))
         assert state["known_nodes"] == ["Ω", "Ω1"]
-        assert shelver.load(tmp_path / "m").taxonomy == taxonomy
+        assert hmlc.load(tmp_path / "m").taxonomy == taxonomy
 
     def test_load_takes_runtime_choices(self, data, tmp_path):
         LabelPrior(data.taxonomy).fit(data.train, dev=data.dev).save(tmp_path / "m")
-        loaded = shelver.load(tmp_path / "m", device="cpu", inference_batch_size=4, progress=False)
+        loaded = hmlc.load(tmp_path / "m", device="cpu", inference_batch_size=4, progress=False)
         assert loaded.runtime.inference_batch_size == 4 and loaded.runtime.device == "cpu"
 
 
@@ -132,7 +132,7 @@ class TestTaxonomy:
             Taxonomy({"A": "ROOT", "A ": "ROOT"})
 
     def test_label_set_queries_name_unknown_nodes(self, taxonomy):
-        with pytest.raises(shelver.UnknownNodeError, match="not in the taxonomy"):
+        with pytest.raises(hmlc.UnknownNodeError, match="not in the taxonomy"):
             taxonomy.is_closed(["NOPE"])
         assert taxonomy.most_specific(["S", "SM", "SMN", "A"]) == ("SMN", "A")
 
@@ -142,7 +142,7 @@ def test_labels_become_strings_whatever_their_container():
     assert LabelledDocument("a", "t", [1, 2]).labels == {"1", "2"}
 
 
-def test_unknown_document_ids_raise_a_shelver_error(data):
+def test_unknown_document_ids_raise_an_hmlc_error(data):
     with pytest.raises(UnknownDocumentError, match="no document with id 'zz'"):
         data.dev["zz"]
     predictions = LabelPrior(data.taxonomy).fit(data.train, dev=data.dev).predict(data.test)
@@ -153,8 +153,8 @@ def test_unknown_document_ids_raise_a_shelver_error(data):
 def test_prediction_files_name_the_line_of_a_bad_record(data, tmp_path):
     path = tmp_path / "p.jsonl"
     path.write_text('{"id": "1", "scores": []}\n{"id": "2"}\n')
-    with pytest.raises(shelver.CorpusError, match="line 2: expected a record with 'id' and"):
-        shelver.Predictions.read_jsonl(path, data.taxonomy)
+    with pytest.raises(hmlc.CorpusError, match="line 2: expected a record with 'id' and"):
+        hmlc.Predictions.read_jsonl(path, data.taxonomy)
 
 
 def test_option_numbers_keep_their_width_above_99():
@@ -165,4 +165,4 @@ def test_option_numbers_keep_their_width_above_99():
 
 def test_epochs_zero_is_refused(data):
     with pytest.raises(ConfigError, match="epochs must be None or at least 1"):
-        shelver.FlatBert(data.taxonomy, epochs=0)
+        hmlc.FlatBert(data.taxonomy, epochs=0)

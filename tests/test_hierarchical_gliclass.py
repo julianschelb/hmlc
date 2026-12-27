@@ -5,13 +5,13 @@ import random
 
 import pytest
 
-import shelver
+import hmlc
 from fakes import FakeEncoder, FakeScorer
-from shelver import HGLiClassConfig, HierarchicalGLiClass, ZeroShotGLiClass
-from shelver.errors import ConfigError, ShelverError
-from shelver.methods.hierarchical_gliclass import decoding, items, label_texts, losses, tuning, walk
-from shelver.methods.hierarchical_gliclass.tree import ChunkTree
-from shelver.taxonomy import ROOT
+from hmlc import HGLiClassConfig, HierarchicalGLiClass, ZeroShotGLiClass
+from hmlc.errors import ConfigError, HMLCError
+from hmlc.methods.hierarchical_gliclass import decoding, items, label_texts, losses, tuning, walk
+from hmlc.methods.hierarchical_gliclass.tree import ChunkTree
+from hmlc.taxonomy import ROOT
 
 
 def model(data, **kwargs):
@@ -162,7 +162,7 @@ class TestModel:
 
     def test_report(self, data):
         m = model(data).fit(dev=data.dev)
-        report = shelver.evaluate(m, data.test, train=data.train)
+        report = hmlc.evaluate(m, data.test, train=data.train)
         assert 0 < report.hf1 <= 1 and report.inconsistency == 0.0
 
     @pytest.mark.parametrize(
@@ -194,7 +194,7 @@ class TestModel:
             and m.config.label_depth == 1
             and m.config.mask_loss
         )
-        same = shelver.recommended(data.taxonomy, scorer=FakeScorer())
+        same = hmlc.recommended(data.taxonomy, scorer=FakeScorer())
         assert same.config == m.config and same.preset == m.preset
 
     @pytest.mark.parametrize("extra", [{"entry_points": 2}, {"direct": 6}])
@@ -206,7 +206,7 @@ class TestModel:
     def test_failed_tuning_keeps_the_config(self, data):
         m = model(data).fit(dev=data.dev)
         before = (m.config, m.settings, m.threshold)
-        with pytest.raises(shelver.UnknownNodeError):
+        with pytest.raises(hmlc.UnknownNodeError):
             m.tune([{"id": "x", "text": "t", "labels": ["NOPE"]}], bottom_up=(0.6,))
         assert (m.config, m.settings, m.threshold) == before
 
@@ -265,7 +265,7 @@ class TestEnsembleAndZeroShot:
         members = [model(data, seed=s) for s in (1, 2)]
         ens = HierarchicalGLiClass.ensemble(members, progress=False).fit(dev=data.dev)
         assert ens.threshold_tuned and len(ens.predict(data.test)) == 8
-        with pytest.raises(ShelverError):
+        with pytest.raises(HMLCError):
             HierarchicalGLiClass.ensemble([])
 
     def test_zero_shot_gliclass(self, data):
@@ -291,13 +291,13 @@ class TestEnsembleAndZeroShot:
 
 
 def test_embedding_similarity(data, tmp_path):
-    m = shelver.EmbeddingSimilarity(data.taxonomy, encoder=FakeEncoder(), progress=False).fit(
+    m = hmlc.EmbeddingSimilarity(data.taxonomy, encoder=FakeEncoder(), progress=False).fit(
         dev=data.dev
     )
     assert m.settings["hi"] >= m.settings["lo"]
     scores = m.predict_scores(["primes and number theory"])[0]
     assert scores["SM"] >= scores["SMN"] and scores["S"] >= scores["SM"]  # passed up the taxonomy
     m.save(tmp_path / "e")
-    loaded = shelver.load(tmp_path / "e")
+    loaded = hmlc.load(tmp_path / "e")
     loaded._encoder = FakeEncoder()
     assert loaded.predict_scores(["primes"]) == m.predict_scores(["primes"])

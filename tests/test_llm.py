@@ -5,12 +5,12 @@ import re
 
 import pytest
 
-import shelver
+import hmlc
 from fakes import FakeEncoder, FakeLLM
-from shelver import LLMAgent, LLMRetrievalTraversal, LLMTraversal
-from shelver.errors import ConfigError
-from shelver.methods.llm import prompts
-from shelver.methods.llm.traversal import Traversal, path_product, shaped
+from hmlc import LLMAgent, LLMRetrievalTraversal, LLMTraversal
+from hmlc.errors import ConfigError
+from hmlc.methods.llm import prompts
+from hmlc.methods.llm.traversal import Traversal, path_product, shaped
 
 
 class TestPrompts:
@@ -65,7 +65,7 @@ class TestTraversal:
         assert shaped({"a": 0.5, "b": 0.25}, 2.0, True) == {"a": 1.0, "b": 0.25}
 
     def test_replay_equals_the_walk(self, data):
-        config = shelver.LLMConfig()
+        config = hmlc.LLMConfig()
         backend = FakeLLM()
         walk = Traversal(data.taxonomy, config)
         docs = dict(zip(data.dev.ids, data.dev.texts))
@@ -85,7 +85,7 @@ class TestTraversal:
             "per_doc_norm",
             "prompts_per_doc",
         }
-        report = shelver.evaluate(model, data.test)
+        report = hmlc.evaluate(model, data.test)
         assert report.inconsistency == 0.0 and report.hf1 > 0
 
     def test_new_nodes_are_offered(self, data):
@@ -96,11 +96,11 @@ class TestTraversal:
         assert any("Cosmology" in p for p in backend.prompts[-3:])
 
     def test_models(self):
-        assert shelver.LLMConfig().resolved_model()[2] == "qwen"
-        assert shelver.LLMConfig(model="mistral").resolved_model()[0].startswith("RedHatAI/Mistral")
-        assert shelver.LLMConfig(model="org/my-Mistral-model").resolved_model()[2] == "mistral"
+        assert hmlc.LLMConfig().resolved_model()[2] == "qwen"
+        assert hmlc.LLMConfig(model="mistral").resolved_model()[0].startswith("RedHatAI/Mistral")
+        assert hmlc.LLMConfig(model="org/my-Mistral-model").resolved_model()[2] == "mistral"
         with pytest.raises(ConfigError):
-            shelver.LLMConfig(backend="openai")
+            hmlc.LLMConfig(backend="openai")
 
 
 class TestRetrieval:
@@ -126,7 +126,7 @@ class TestRetrieval:
     def test_save_and_load(self, data, tmp_path):
         model = self.model(data).fit(data.train, dev=data.dev)
         model.save(tmp_path / "rag")
-        loaded = shelver.load(tmp_path / "rag")
+        loaded = hmlc.load(tmp_path / "rag")
         loaded._backend, loaded._encoder = FakeLLM(), FakeEncoder()
         assert loaded.descriptions == model.descriptions and loaded.train_ids == model.train_ids
         assert loaded.predict_scores(data.test) == model.predict_scores(data.test)

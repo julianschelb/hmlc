@@ -4,21 +4,21 @@ import math
 
 import pytest
 
-import shelver
+import hmlc
 from fakes import FakeScorer
-from shelver.explainability import check_evidence
-from shelver.explainability.effects import estimate
-from shelver.preprocessing import sentences
+from hmlc.explainability import check_evidence
+from hmlc.explainability.effects import estimate
+from hmlc.preprocessing import sentences
 
 
 def walker(data, scorer=None, **kwargs):
-    return shelver.HierarchicalGLiClass(data.taxonomy, scorer=scorer or FakeScorer(), **kwargs)
+    return hmlc.HierarchicalGLiClass(data.taxonomy, scorer=scorer or FakeScorer(), **kwargs)
 
 
 def test_reuse(data):
     model = walker(data, expand_thresholds=(0.9,))
     doc = "Unrelated."
-    with pytest.warns(shelver.ShelverWarning):
+    with pytest.warns(hmlc.HMLCWarning):
         p = model.predict(doc, trace=True, threshold=0.25)[0]
     calls = model.scorer.calls
     e = model.explain(doc, node="SPA", prediction=p)
@@ -27,18 +27,18 @@ def test_reuse(data):
     assert e.why_not("SPQ").status == "unselected" and calls == model.scorer.calls
     ev = model.explain(doc, node="SPA", prediction=p, method="sentence").evidence
     assert ev.counterfactual and ev.chunk == ("SPQ", "SPA") and ev.passes == 2
-    with pytest.raises(shelver.ConfigError, match="trace"):
+    with pytest.raises(hmlc.ConfigError, match="trace"):
         model.explain(doc, node="S", prediction=model.predict(doc)[0])
-    with pytest.raises(shelver.ConfigError, match="match"):
+    with pytest.raises(hmlc.ConfigError, match="match"):
         walker(data).explain(doc, node="S", prediction=p)
     model.settings["bottom_up"] = 0.8
-    with pytest.raises(shelver.ConfigError, match="match"):
+    with pytest.raises(hmlc.ConfigError, match="match"):
         e.why_not("S")
 
 
 def test_products(data):
     model = walker(data, expand_thresholds=(0.001,), bottom_up=(1.0,))
-    with pytest.warns(shelver.ShelverWarning):
+    with pytest.warns(hmlc.HMLCWarning):
         e = model.explain("quantum", node="SPQ")
     assert [a.node for a in e.edges] == ["S", "SP", "SPQ"]
     assert e.edges[0].raised > e.edges[0].local
@@ -49,7 +49,7 @@ def test_products(data):
 def test_controls(data):
     model = walker(data, expand_thresholds=(0.001,))
     doc = "irrelevant. Quantum physics. unrelated. Quantum physics."
-    with pytest.warns(shelver.ShelverWarning):
+    with pytest.warns(hmlc.HMLCWarning):
         p = model.predict(doc, trace=True)[0]
 
     def est(m):
@@ -70,7 +70,7 @@ def test_truncated(data):
         def visible_end(self, text, labels):
             return min(8, len(text))
 
-    with pytest.warns(shelver.ShelverWarning):
+    with pytest.warns(hmlc.HMLCWarning):
         e = walker(data, Short()).explain("short.  quantum physics", node="SPQ", method="sentence")
     assert e.evidence.visible_end == 8 and e.spans[0].end <= 8
     assert "No positive" in str(e) and "<mark>" not in e.to_html()
@@ -96,7 +96,7 @@ def test_bad_row(data, value):
         def score(self, items):
             return [[value] * len(names) for _, _, names, _ in items]
 
-    with pytest.warns(shelver.ShelverWarning), pytest.raises(shelver.ConfigError):
+    with pytest.warns(hmlc.HMLCWarning), pytest.raises(hmlc.ConfigError):
         walker(data, Broken()).predict("Any.")
 
 
@@ -107,14 +107,14 @@ def test_normalized_and_rethresholded(data):
     p = model.predict(data.dev, trace=True)[0]
     assert p.top()[0].score == 1.0 and p.top()[0].raw_score < 1
     assert model.explain(data.dev[0], node="S", prediction=p).threshold == model.threshold
-    with pytest.raises(shelver.ConfigError):
+    with pytest.raises(hmlc.ConfigError):
         model.explain(data.dev[0], node="S", prediction=replace(p, raw_scores={}))
-    with pytest.raises(shelver.ConfigError):
+    with pytest.raises(hmlc.ConfigError):
         model.explain(data.dev[0], node="S", prediction=p.with_threshold(0.7))
 
 
 def test_scored_zero_saturation_and_tie(data):
-    from shelver.methods.hierarchical_gliclass.decoding import top_list
+    from hmlc.methods.hierarchical_gliclass.decoding import top_list
 
     assert top_list({"Z": 0.2, "A": 0.2}, 1) == [("A", 0.2)]
 
@@ -123,10 +123,10 @@ def test_scored_zero_saturation_and_tie(data):
             return [[0.0] * len(names) for _, _, names, _ in items]
 
     model = walker(data, Zero())
-    with pytest.warns(shelver.ShelverWarning):
+    with pytest.warns(hmlc.HMLCWarning):
         e = model.explain("test", node="S")
     assert "Scored" in e.reason and e.edges[0].local == 0
-    with pytest.raises(shelver.ConfigError, match="saturated"):
+    with pytest.raises(hmlc.ConfigError, match="saturated"):
         model.explain("test", node="S", method="sentence")
 
 
@@ -134,7 +134,7 @@ def test_direct_view_and_cap(data):
     from fakes import FakeEncoder
 
     model = walker(data, encoder=FakeEncoder(), direct=15, expand_thresholds=(0.99,))
-    with pytest.warns(shelver.ShelverWarning):
+    with pytest.warns(hmlc.HMLCWarning):
         p = model.predict("Astrophysics", trace=True, top=2)[0]
     assert len(p.scores) == 2 and len(p.trace.decision.direct) == 15
     why = model.explain("Astrophysics", node="SPA", prediction=p)
@@ -144,8 +144,8 @@ def test_direct_view_and_cap(data):
 def test_embedding_scale(data):
     from fakes import FakeEncoder
 
-    model = shelver.EmbeddingSimilarity(data.taxonomy, encoder=FakeEncoder())
-    with pytest.warns(shelver.ShelverWarning):
+    model = hmlc.EmbeddingSimilarity(data.taxonomy, encoder=FakeEncoder())
+    with pytest.warns(hmlc.HMLCWarning):
         p = model.predict("light", trace=True)[0]
     for c in p.top():
         assert c.score == pytest.approx((c.raw_score + 1) / 2, abs=1e-6)

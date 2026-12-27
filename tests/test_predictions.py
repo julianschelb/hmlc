@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from shelver import NotFittedError, Prediction, Predictions
+from hmlc import NotFittedError, Prediction, Predictions
 
 
 def make(taxonomy, threshold=0.5):

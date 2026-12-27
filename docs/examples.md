@@ -1,7 +1,7 @@
 # Examples
 
 The scripts in the `examples/` folder of the repository run on the example dataset that ships with
-Shelver, or on a dataset folder of your own.
+HMLC, or on a dataset folder of your own.
 
 | Script | What it shows |
 |---|---|

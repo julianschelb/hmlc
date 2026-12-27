@@ -2,52 +2,52 @@
 
 ## Inputs and training
 
-::: shelver.preprocessing.as_corpus
+::: hmlc.preprocessing.as_corpus
 
-::: shelver.preprocessing.sentences
+::: hmlc.preprocessing.sentences
 
-::: shelver.augmentation.Addition
+::: hmlc.augmentation.Addition
 
-::: shelver.augmentation.augment
+::: hmlc.augmentation.augment
 
-::: shelver.augmentation.Augmentation
+::: hmlc.augmentation.Augmentation
 
-::: shelver.training.batches
+::: hmlc.training.batches
 
-::: shelver.training.restart.Restart
+::: hmlc.training.restart.Restart
 
-::: shelver.methods.hierarchical_gliclass.items.build_items
+::: hmlc.methods.hierarchical_gliclass.items.build_items
 
-::: shelver.methods.hierarchical_gliclass.training.epoch_budget
+::: hmlc.methods.hierarchical_gliclass.training.epoch_budget
 
-::: shelver.experimental.message_model
+::: hmlc.experimental.message_model
 
 ## Prediction and explanation
 
-::: shelver.methods.hierarchical_gliclass.walk.Scorer
+::: hmlc.methods.hierarchical_gliclass.walk.Scorer
 
-::: shelver.methods.hierarchical_gliclass.walk.replay
+::: hmlc.methods.hierarchical_gliclass.walk.replay
 
-::: shelver.inference.trace.Trace
+::: hmlc.inference.trace.Trace
 
-::: shelver.inference.trace.Edge
+::: hmlc.inference.trace.Edge
 
-::: shelver.explainability.result.Explanation
+::: hmlc.explainability.result.Explanation
 
-::: shelver.explainability.result.Evidence
+::: hmlc.explainability.result.Evidence
 
-::: shelver.explainability.result.Span
+::: hmlc.explainability.result.Span
 
-::: shelver.explainability.checks.check_evidence
+::: hmlc.explainability.checks.check_evidence
 
 ## Evaluation and calibration
 
-::: shelver.evaluation.folds.cross_fit
+::: hmlc.evaluation.folds.cross_fit
 
-::: shelver.calibration.walk.WalkCalibration
+::: hmlc.calibration.walk.WalkCalibration
 
-::: shelver.calibration.policy.AcceptancePolicy
+::: hmlc.calibration.policy.AcceptancePolicy
 
-::: shelver.calibration.policy.Audit
+::: hmlc.calibration.policy.Audit
 
-::: shelver.calibration.bounds.errors_upper
+::: hmlc.calibration.bounds.errors_upper

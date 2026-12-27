@@ -8,15 +8,15 @@ Installation needs the dependencies, including Torch. A local wheelhouse can sup
 python -m pip install .
 ```
 
-Shelver assigns several labels to a document in a tree of categories.
+HMLC assigns several labels to a document in a tree of categories.
 Try the bundled 15-node taxonomy with a simple name matcher.
 Once installed, this example runs offline without weights, tokens or a GPU.
 
 ```python
-import shelver
+import hmlc
 
-data = shelver.load_example()
-model = shelver.create("name-match", data.taxonomy)
+data = hmlc.load_example()
+model = hmlc.create("name-match", data.taxonomy)
 text = "Quantum physics describes how light interacts with matter."
 result = model.predict([text])[0]
 print(result.top(3))
@@ -46,24 +46,24 @@ assert model.predict("No match here.")[0].top(3) == []
 
 ## A real saved model
 
-Use a fresh destination. Saving to an existing Shelver model folder replaces that model.
+Use a fresh destination. Saving to an existing HMLC model folder replaces that model.
 This CPU tutorial overrides the size and number of epochs to keep the run short.
 
 ```python
-import shelver
+import hmlc
 
-data = shelver.load_example()
-model = shelver.HierarchicalGLiClass(
+data = hmlc.load_example()
+model = hmlc.HierarchicalGLiClass(
     data.taxonomy, preset="paper-full-v1", model="edge", epochs=1,
     device="cpu", progress=False,
 )
 doc = data.dev[0]
 print(model.predict(doc)[0].top(3))  # pretrained weights
 model.fit(data.train, dev=data.dev)
-print(shelver.evaluate(model, data.test))
+print(hmlc.evaluate(model, data.test))
 model.save("my-model/")
 
-restored = shelver.load("my-model/", device="cpu", progress=False)
+restored = hmlc.load("my-model/", device="cpu", progress=False)
 result = restored.predict([doc], trace=True)[0]
 print(result.top(3))
 print(restored.explain(doc, node="SPA", method="sentence", prediction=result))
@@ -88,22 +88,22 @@ The latter gets a blocking decision and a clearly marked counterfactual for sent
 
 Use the versioned recipe for reproducibility. It defaults to Large.
 The matched zero-shot start is the same constructor used before calling `fit`.
-For path-only labels, use `shelver.create("zero-shot-gliclass", data.taxonomy)`.
+For path-only labels, use `hmlc.create("zero-shot-gliclass", data.taxonomy)`.
 For a trained reference, change the registry name to `"label-prior"` and call `fit`.
 
 ```python
-model = shelver.HierarchicalGLiClass(data.taxonomy, preset="paper-full-v1")
+model = hmlc.HierarchicalGLiClass(data.taxonomy, preset="paper-full-v1")
 model.fit(data.train, dev=data.dev)
-print(shelver.evaluate(model, data.test))
+print(hmlc.evaluate(model, data.test))
 model.save("full-model/")
-restored = shelver.load("full-model/")
+restored = hmlc.load("full-model/")
 ```
 
 ## Bring your own documents
 
 ```python
-data = shelver.load_dataset("my-data/")
-model = shelver.create("label-prior", data.taxonomy).fit(data.train, dev=data.dev)
+data = hmlc.load_dataset("my-data/")
+model = hmlc.create("label-prior", data.taxonomy).fit(data.train, dev=data.dev)
 batch = model.predict([{"id": "article", "text": "Energy levels in atoms."}])
 print(batch["article"].top(3))
 ```

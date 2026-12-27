@@ -6,7 +6,7 @@ import random
 import pandas as pd
 import pytest
 
-from shelver import Corpus, CorpusError, Document, LabelError, LabelledDocument, UnknownNodeError
+from hmlc import Corpus, CorpusError, Document, LabelError, LabelledDocument, UnknownNodeError
 
 
 def jsonl(tmp_path, records, name="docs.jsonl"):

@@ -1,7 +1,7 @@
 # Lexical Methods
 
 ```python
-from shelver import Annif, NameMatch
+from hmlc import Annif, NameMatch
 
 model = NameMatch(taxonomy).fit(train, dev=dev)
 model = Annif(taxonomy).fit(train, dev=dev)        # pip install ".[lexical]"

@@ -4,8 +4,8 @@ from dataclasses import dataclass
 
 import pytest
 
-from shelver import Config, ConfigError, Runtime
-from shelver.config import resolve_config
+from hmlc import Config, ConfigError, Runtime
+from hmlc.config import resolve_config
 
 
 @dataclass(frozen=True, kw_only=True)

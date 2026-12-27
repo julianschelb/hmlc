@@ -1,7 +1,7 @@
 # Combinations
 
 ```python
-from shelver import Fusion, Hybrid, Hydra, HierarchicalGLiClass, LLMTraversal, NameMatch
+from hmlc import Fusion, Hybrid, Hydra, HierarchicalGLiClass, LLMTraversal, NameMatch
 
 hybrid = Hybrid(taxonomy, trained=Hydra(taxonomy), zero_shot=LLMTraversal(taxonomy))
 hybrid.fit(train, dev=dev)

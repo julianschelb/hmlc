@@ -2,104 +2,104 @@
 
 ## Interface
 
-::: shelver.methods.base.Classifier
+::: hmlc.methods.base.Classifier
 
-::: shelver.config.Config
+::: hmlc.config.Config
 
-::: shelver.config.Runtime
+::: hmlc.config.Runtime
 
-::: shelver.methods.base.load
+::: hmlc.methods.base.load
 
 ## The Hierarchical GLiClass
 
-::: shelver.methods.hierarchical_gliclass.model.HierarchicalGLiClass
+::: hmlc.methods.hierarchical_gliclass.model.HierarchicalGLiClass
 
-::: shelver.methods.hierarchical_gliclass.flat.FlatGLiClass
+::: hmlc.methods.hierarchical_gliclass.flat.FlatGLiClass
 
-::: shelver.methods.hierarchical_gliclass.config.HGLiClassConfig
+::: hmlc.methods.hierarchical_gliclass.config.HGLiClassConfig
 
-::: shelver.methods.hierarchical_gliclass.ensemble.HierarchicalGLiClassEnsemble
+::: hmlc.methods.hierarchical_gliclass.ensemble.HierarchicalGLiClassEnsemble
 
-::: shelver.methods.hierarchical_gliclass.walker.WalkConfig
+::: hmlc.methods.hierarchical_gliclass.walker.WalkConfig
 
 ## Zero-Shot
 
-::: shelver.methods.hierarchical_gliclass.zero_shot.ZeroShotGLiClass
+::: hmlc.methods.hierarchical_gliclass.zero_shot.ZeroShotGLiClass
 
-::: shelver.methods.hierarchical_gliclass.zero_shot.ZeroShotGLiClassConfig
+::: hmlc.methods.hierarchical_gliclass.zero_shot.ZeroShotGLiClassConfig
 
-::: shelver.methods.zeroshot.embedding.EmbeddingSimilarity
+::: hmlc.methods.zeroshot.embedding.EmbeddingSimilarity
 
-::: shelver.methods.zeroshot.embedding.EmbeddingConfig
+::: hmlc.methods.zeroshot.embedding.EmbeddingConfig
 
 ## LLMs
 
-::: shelver.methods.llm.traversal.LLMTraversal
+::: hmlc.methods.llm.traversal.LLMTraversal
 
-::: shelver.methods.llm.traversal.LLMConfig
+::: hmlc.methods.llm.traversal.LLMConfig
 
-::: shelver.methods.llm.engine.LLMEngineConfig
+::: hmlc.methods.llm.engine.LLMEngineConfig
 
-::: shelver.methods.llm.rag.LLMRetrievalTraversal
+::: hmlc.methods.llm.rag.LLMRetrievalTraversal
 
-::: shelver.methods.llm.rag.RAGConfig
+::: hmlc.methods.llm.rag.RAGConfig
 
-::: shelver.methods.llm.rag.RetrievalConfig
+::: hmlc.methods.llm.rag.RetrievalConfig
 
-::: shelver.methods.llm.agent.LLMAgent
+::: hmlc.methods.llm.agent.LLMAgent
 
-::: shelver.methods.llm.agent.AgentConfig
+::: hmlc.methods.llm.agent.AgentConfig
 
 ## Trained Baselines
 
-::: shelver.methods.flat.flat.FlatBert
+::: hmlc.methods.flat.flat.FlatBert
 
-::: shelver.methods.flat.conditional.ConditionalBert
+::: hmlc.methods.flat.conditional.ConditionalBert
 
-::: shelver.methods.levelwise.hydra.Hydra
+::: hmlc.methods.levelwise.hydra.Hydra
 
-::: shelver.methods.encoder.EncoderConfig
+::: hmlc.methods.encoder.EncoderConfig
 
-::: shelver.methods.baselines.label_prior.LabelPrior
+::: hmlc.methods.baselines.label_prior.LabelPrior
 
 ## Lexical
 
-::: shelver.methods.lexical.name_match.NameMatch
+::: hmlc.methods.lexical.name_match.NameMatch
 
-::: shelver.methods.lexical.annif.Annif
+::: hmlc.methods.lexical.annif.Annif
 
-::: shelver.methods.lexical.annif.AnnifConfig
+::: hmlc.methods.lexical.annif.AnnifConfig
 
 ## Combinations
 
-::: shelver.methods.combination.hybrid.Hybrid
+::: hmlc.methods.combination.hybrid.Hybrid
 
-::: shelver.methods.combination.hybrid.HybridConfig
+::: hmlc.methods.combination.hybrid.HybridConfig
 
-::: shelver.methods.combination.fusion.Fusion
+::: hmlc.methods.combination.fusion.Fusion
 
-::: shelver.methods.combination.fusion.FusionConfig
+::: hmlc.methods.combination.fusion.FusionConfig
 
 ## Own Environments
 
-::: shelver.methods.external.methods.HiLL
+::: hmlc.methods.external.methods.HiLL
 
-::: shelver.methods.external.methods.Radar
+::: hmlc.methods.external.methods.Radar
 
-::: shelver.methods.external.methods.UniDEC
+::: hmlc.methods.external.methods.UniDEC
 
-::: shelver.methods.external.methods.MatchXML
+::: hmlc.methods.external.methods.MatchXML
 
-::: shelver.methods.external.base.ExternalConfig
+::: hmlc.methods.external.base.ExternalConfig
 
-::: shelver.methods.external.methods.MatchXMLConfig
+::: hmlc.methods.external.methods.MatchXMLConfig
 
-::: shelver.methods.external.environments.setup
+::: hmlc.methods.external.environments.setup
 
-::: shelver.methods.external.environments.register
+::: hmlc.methods.external.environments.register
 
-::: shelver.methods.external.environments.status
+::: hmlc.methods.external.environments.status
 
 ## Callbacks
 
-::: shelver.callbacks
+::: hmlc.callbacks

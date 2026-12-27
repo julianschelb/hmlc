@@ -1,13 +1,13 @@
 # Registry
 
-::: shelver.registry.methods
+::: hmlc.registry.methods
 
-::: shelver.registry.get_method
+::: hmlc.registry.get_method
 
-::: shelver.registry.create
+::: hmlc.registry.create
 
-::: shelver.catalogue.MethodInfo
+::: hmlc.catalogue.MethodInfo
 
-::: shelver.registry.recommended
+::: hmlc.registry.recommended
 
-::: shelver.recommended.Recommendation
+::: hmlc.recommended.Recommendation

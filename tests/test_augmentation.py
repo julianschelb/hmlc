@@ -2,27 +2,27 @@
 
 import pytest
 
-import shelver
-from shelver.augmentation import Addition, augment
-from shelver.methods.hierarchical_gliclass.items import build_items
+import hmlc
+from hmlc.augmentation import Addition, augment
+from hmlc.methods.hierarchical_gliclass.items import build_items
 
 
 def test_separate_sources_and_control(data):
     import random
 
-    from shelver.methods.hierarchical_gliclass.label_texts import LabelTexts
-    from shelver.methods.hierarchical_gliclass.tree import ChunkTree
+    from hmlc.methods.hierarchical_gliclass.label_texts import LabelTexts
+    from hmlc.methods.hierarchical_gliclass.tree import ChunkTree
 
-    top = Addition(shelver.LabelledDocument("u", "Stars emit light.", {"S"}), origin="top")
+    top = Addition(hmlc.LabelledDocument("u", "Stars emit light.", {"S"}), origin="top")
     pseudo = Addition(
-        shelver.LabelledDocument("p", "A rhyming verse.", {"A", "AL"}),
+        hmlc.LabelledDocument("p", "A rhyming verse.", {"A", "AL"}),
         origin="pseudo",
         producer="teacher",
         revision="r1",
         confidence=0.6,
     )
     privileged = Addition(
-        shelver.LabelledDocument("g", "Rhymes and poems.", {"A", "AL", "ALP"}),
+        hmlc.LabelledDocument("g", "Rhymes and poems.", {"A", "AL", "ALP"}),
         origin="synthetic",
         producer="writer",
         revision="v1",
@@ -38,7 +38,7 @@ def test_separate_sources_and_control(data):
     assert control == augment(data.train, duplicate=out.added)
     assert augment(data.train, inputs, dry_run=True).added == 1
     assert (
-        shelver.Corpus.from_records(out.corpus.to_records(), taxonomy=data.taxonomy)[
+        hmlc.Corpus.from_records(out.corpus.to_records(), taxonomy=data.taxonomy)[
             "u"
         ].observed_depth
         == 1
@@ -46,19 +46,19 @@ def test_separate_sources_and_control(data):
     tree = ChunkTree(data.taxonomy, LabelTexts(data.taxonomy, "static"), lambda _: 1, 100)
     rows = build_items([frozenset({"S"})], tree, 2, random.Random(1), depths=[1])
     assert len(rows) == 1 and rows[0][1] == ["S", "A"]
-    with pytest.raises(shelver.LabelError):
-        shelver.LabelPrior(data.taxonomy).fit(out.corpus, dev=data.dev)
+    with pytest.raises(hmlc.LabelError):
+        hmlc.LabelPrior(data.taxonomy).fit(out.corpus, dev=data.dev)
 
 
 def test_separation(data):
     for source in (data.dev, data.test):
-        with pytest.raises(shelver.CorpusError):
+        with pytest.raises(hmlc.CorpusError):
             augment(source)
-    with pytest.raises(shelver.CorpusError):
-        shelver.NameMatch(data.taxonomy).tune(data.test[:2])
+    with pytest.raises(hmlc.CorpusError):
+        hmlc.NameMatch(data.taxonomy).tune(data.test[:2])
     sample = Addition(data.dev[0], origin="synthetic", producer="x")
     assert augment(data.train, [sample], held_out=[data.dev]).rejected
-    with pytest.raises(shelver.CorpusError):
+    with pytest.raises(hmlc.CorpusError):
         augment(
             data.train,
             held_out=[data.dev],

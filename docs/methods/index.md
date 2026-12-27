@@ -1,11 +1,11 @@
 # Methods
 
-Every method in Shelver has the same interface: `fit`, `tune`, `predict`, `predict_scores`, `explain`,
+Every method in HMLC has the same interface: `fit`, `tune`, `predict`, `predict_scores`, `explain`,
 `evaluate`, `save` and `load`. Each one has a config dataclass whose fields are its settings, and
 every field is also a keyword of the constructor.
 
 ```python
-from shelver import Hydra
+from hmlc import Hydra
 
 model = Hydra(taxonomy, epochs=5, encoder="bert-base-uncased")   # settings as keywords
 model.fit(train, dev=dev)                  # train, then tune the threshold on dev

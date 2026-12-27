@@ -5,8 +5,8 @@ Run with ``pytest -m slow``; the models are downloaded from the Hugging Face Hub
 
 import pytest
 
-import shelver
-from shelver import HierarchicalGLiClass, ZeroShotGLiClass
+import hmlc
+from hmlc import HierarchicalGLiClass, ZeroShotGLiClass
 
 pytestmark = pytest.mark.slow
 
@@ -17,7 +17,7 @@ def test_zero_shot_gliclass_edge(data):
     zs = ZeroShotGLiClass(data.taxonomy, preset="edge", device="cpu", progress=False).fit(
         dev=data.dev
     )
-    report = shelver.evaluate(zs, data.test, train=data.train)
+    report = hmlc.evaluate(zs, data.test, train=data.train)
     assert 0 <= report.hf1 <= 1 and zs.settings["passes_per_doc"] > 0
 
 
@@ -34,7 +34,7 @@ def test_hierarchical_gliclass_edge_trains_saves_and_loads(data, tmp_path):
     before = model.predict_scores(data.test)
     model.save(tmp_path / "m")
     assert (tmp_path / "m" / "model").exists()
-    loaded = shelver.load(tmp_path / "m", device="cpu", progress=False)
+    loaded = hmlc.load(tmp_path / "m", device="cpu", progress=False)
     loaded.save(tmp_path / "again")  # the weights are copied without loading them
     assert loaded._scorer is None and (tmp_path / "again" / "model").exists()
     after = loaded.predict_scores(data.test)
@@ -59,7 +59,7 @@ def test_relevance_children_with_an_encoder(data):
 
 
 def test_embedding_similarity_with_a_tiny_encoder(data):
-    model = shelver.EmbeddingSimilarity(
+    model = hmlc.EmbeddingSimilarity(
         data.taxonomy, model=TINY_ENCODER["embedder"], revision=None, device="cpu", progress=False
     ).fit(dev=data.dev)
     assert len(model.predict(data.test)) == 8

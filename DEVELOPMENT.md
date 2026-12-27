@@ -1,6 +1,6 @@
 # Development Guide
 
-This guide covers the setup and the workflows for working on Shelver.
+This guide covers the setup and the workflows for working on HMLC.
 
 ## Prerequisites
 
@@ -31,14 +31,14 @@ Tests are marked `slow` (tiny models, CPU) or `gpu` (real models). The default r
 ### Parity with the Research Evaluator
 
 `tests/fixtures/tiny/expected_metrics.json` holds the output of the research evaluator on the
-fixture predictions, and `tests/test_metrics_parity.py` checks Shelver against it. After a change of
+fixture predictions, and `tests/test_metrics_parity.py` checks HMLC against it. After a change of
 the fixture, regenerate it from a checkout of the research repository, which the script only reads:
 
 ```bash
 python tests/fixtures/make_parity_fixture.py --hmc /path/to/hierarchical-multilabel-classification
 ```
 
-With `SHELVER_HMC_PATH` set to that checkout, the tests also run the research evaluator itself on
+With `HMLC_HMC_PATH` set to that checkout, the tests also run the research evaluator itself on
 random predictions.
 
 ## Lint, Format and Types
@@ -87,28 +87,24 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 | `feat!:` or `BREAKING CHANGE:` | `feat!: rename Corpus.split` | minor below 1.0.0, major after |
 | `docs:`, `test:`, `refactor:`, `ci:`, `chore:` | `docs: explain the bands` | none |
 
-After a green CI run on `main`, the **Release** workflow (`.github/workflows/release.yml`) bumps the
-version in `pyproject.toml` and `src/shelver/__init__.py`, updates `CHANGELOG.md`, tags the commit
-and creates a GitHub release. The upload to PyPI then waits for the owner's approval in the `pypi`
-environment.
+### Publish HMLC
 
-```bash
-semantic-release version --print   # preview the next version
-```
+Preview the next version locally with `semantic-release version --print`.
+In GitHub, open [Release](https://github.com/julianschelb/shelver/actions/workflows/release.yml),
+select **Run workflow** and choose `main`. This runs CI again without deploying the documentation.
+If the tests pass and the commits warrant a version change, semantic-release updates
+`pyproject.toml`, `src/hmlc/_version.py` and `CHANGELOG.md`, creates a tag and publishes
+a GitHub release. Check the version and the two distributions before approving the
+`pypi` deployment in the same run. Declining the upload leaves the GitHub release in place.
 
-### One-Time Repository Settings
+Only the upload job can request a PyPI identity. The trusted publisher for project `hmlc`
+uses repository `julianschelb/shelver`, workflow `release.yml` and environment `pypi`.
+Restrict that environment to the `main` branch and require the repository owner's review.
+The first approved upload creates the PyPI project. A pending publisher does not reserve the name.
+GitHub supplies its own workflow token. No personal token or PyPI secret is needed.
 
-1. A repository secret `GH_TOKEN`: a fine-grained token with contents write access, for
-   semantic-release.
-2. A pending trusted publisher on pypi.org: project `shelver`, owner `julianschelb`, repository
-   `shelver`, workflow `release.yml`, environment `pypi`.
-3. A GitHub environment `pypi` with the owner as required reviewer.
-4. GitHub Pages from the `gh-pages` branch, after the first docs deploy has created it.
-5. The repository variable `RELEASE_ENABLED` set to `true`, once releases should start. Until then
-   the Release workflow does nothing.
-
-Create the `pypi` environment with its reviewer before adding the trusted publisher: GitHub creates a
-missing environment on first use, without protection.
+Leave `RELEASE_ENABLED` unset for manual releases. Setting it to `true` also enables releases
+after a successful CI run for a push to `main`. The PyPI review still applies.
 
 ## Quick Reference
 

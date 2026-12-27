@@ -1,4 +1,4 @@
-site_name: Shelver
+site_name: HMLC
 site_description: Assign documents to the nodes of a taxonomy, with one API for training, prediction and evaluation.
 site_url: https://julianschelb.github.io/shelver/
 repo_url: https://github.com/julianschelb/shelver

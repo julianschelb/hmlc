@@ -4,7 +4,7 @@ Zero-shot methods read the names of the nodes and need no training documents. La
 still help: about 200 of them tune the threshold.
 
 ```python
-from shelver import EmbeddingSimilarity, ZeroShotGLiClass
+from hmlc import EmbeddingSimilarity, ZeroShotGLiClass
 
 model = ZeroShotGLiClass(taxonomy).tune(dev)
 model = EmbeddingSimilarity(taxonomy).tune(dev)

@@ -5,19 +5,17 @@ from collections import Counter
 
 import pytest
 
-import shelver
+import hmlc
 from fakes import FakeScorer
-from shelver.methods.hierarchical_gliclass.items import build_items
+from hmlc.methods.hierarchical_gliclass.items import build_items
 
 
 @pytest.mark.parametrize("preset", ["names", "rich"])
 def test_flat_control(data, preset):
-    from shelver.methods.hierarchical_gliclass.flat import flat_items
+    from hmlc.methods.hierarchical_gliclass.flat import flat_items
 
     scorer = FakeScorer()
-    flat = shelver.create(
-        "flat-gliclass", data.taxonomy, preset=preset, scorer=scorer, chunk_size=4
-    )
+    flat = hmlc.create("flat-gliclass", data.taxonomy, preset=preset, scorer=scorer, chunk_size=4)
     _, tree, labels = flat._structures()
     assert labels.static["SPQ"] == (
         "Quantum physics" if preset == "names" else data.taxonomy.path_text("SPQ")

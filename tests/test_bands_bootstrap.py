@@ -3,10 +3,10 @@
 import numpy as np
 import pytest
 
-import shelver
-from shelver import Predictions, ShelverError
-from shelver.evaluation.bands import BANDS, band_of, band_scores
-from shelver.evaluation.bootstrap import (
+import hmlc
+from hmlc import HMLCError, Predictions
+from hmlc.evaluation.bands import BANDS, band_of, band_scores
+from hmlc.evaluation.bootstrap import (
     band_counts,
     f1_of,
     macro_f1,
@@ -125,8 +125,8 @@ def test_report_compare(data):
             threshold=0.5,
         )
 
-    good = shelver.evaluate(preds(0.9), data.dev, train=data.train)
-    bad = shelver.evaluate(preds(0.3), data.dev, train=data.train)
+    good = hmlc.evaluate(preds(0.9), data.dev, train=data.train)
+    bad = hmlc.evaluate(preds(0.3), data.dev, train=data.train)
     comparison = good.compare(bad, resamples=100)
     assert comparison["hf1"][0] > 0 and comparison.significant("hf1")
     assert "hF1" in str(comparison) and "band 1 to 9" in str(comparison)
@@ -135,7 +135,7 @@ def test_report_compare(data):
 
 def test_compare_needs_the_same_documents(data):
     p = Predictions(data.dev.ids, [{} for _ in data.dev], taxonomy=data.taxonomy, threshold=0.5)
-    r1 = shelver.evaluate(p, data.dev)
-    r2 = shelver.evaluate(p, data.dev[:4])
-    with pytest.raises(ShelverError, match="different documents"):
+    r1 = hmlc.evaluate(p, data.dev)
+    r2 = hmlc.evaluate(p, data.dev[:4])
+    with pytest.raises(HMLCError, match="different documents"):
         r1.compare(r2)

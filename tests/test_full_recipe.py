@@ -4,16 +4,16 @@ import random
 
 import pytest
 
-import shelver
+import hmlc
 from fakes import FakeScorer
-from shelver.methods.hierarchical_gliclass import items, label_texts, training
-from shelver.methods.hierarchical_gliclass.tree import ChunkTree
+from hmlc.methods.hierarchical_gliclass import items, label_texts, training
+from hmlc.methods.hierarchical_gliclass.tree import ChunkTree
 
 
 def test_full_policy(data):
-    model = shelver.recommended(data.taxonomy)
+    model = hmlc.recommended(data.taxonomy)
     c = model.config
-    assert c == shelver.HierarchicalGLiClass(data.taxonomy, preset="paper-full-v1").config
+    assert c == hmlc.HierarchicalGLiClass(data.taxonomy, preset="paper-full-v1").config
     assert c.mask_loss and c.mask_parents and c.max_items == 0
     assert c.bottom_up == (0.0,) and c.label_children == "static" and c.label_words == 20
     tree = ChunkTree(
@@ -32,7 +32,7 @@ def test_full_policy(data):
 def test_gradient_matches_actual_items(count):
     import torch
 
-    from shelver.training import batches
+    from hmlc.training import batches
 
     weight = torch.tensor(2.0, requires_grad=True)
     observed = []
@@ -72,7 +72,7 @@ def test_resume(data, tmp_path):
     path = tmp_path / "restart.pt"
 
     def fit(*, fail=None, resume=False, seed=5, checkpoint=None):
-        return shelver.HierarchicalGLiClass(
+        return hmlc.HierarchicalGLiClass(
             data.taxonomy,
             scorer=TrainScorer(fail),
             epochs=2,
@@ -86,7 +86,7 @@ def test_resume(data, tmp_path):
     uninterrupted = fit()
     with pytest.raises(KeyboardInterrupt):
         fit(fail=4, checkpoint=path)
-    with pytest.raises(shelver.ConfigError, match="match"):
+    with pytest.raises(hmlc.ConfigError, match="match"):
         fit(resume=True, seed=6, checkpoint=path)
     resumed = fit(resume=True, checkpoint=path)
     for a, b in zip(uninterrupted.scorer.model.parameters(), resumed.scorer.model.parameters()):
@@ -104,7 +104,7 @@ def test_variable_items_and_cap(data):
         return rows + rows[: rng.randint(1, 12)]
 
     def fit(cap):
-        return shelver.HierarchicalGLiClass(
+        return hmlc.HierarchicalGLiClass(
             data.taxonomy,
             scorer=TrainScorer(),
             sampler=sampler,
@@ -123,7 +123,7 @@ def test_variable_items_and_cap(data):
     bounded = fit(14)
     assert bounded.budget["cap"] == 14
     assert all(r["documents"] == r["items"] == 14 for r in bounded.history)
-    with pytest.raises(shelver.ConfigError, match="cap"):
+    with pytest.raises(hmlc.ConfigError, match="cap"):
         fit(13)
 
 
@@ -140,21 +140,21 @@ def test_failed_update(data, failure, tmp_path):
                 return out * float("nan")
             return out
 
-    m = shelver.HierarchicalGLiClass(
+    m = hmlc.HierarchicalGLiClass(
         data.taxonomy, scorer=Broken(), batch_size=2, grad_accum=2, epochs=1, progress=False
     )
-    with pytest.raises(torch.OutOfMemoryError if failure == "oom" else shelver.ConfigError):
+    with pytest.raises(torch.OutOfMemoryError if failure == "oom" else hmlc.ConfigError):
         m.fit(data.train, dev=data.dev)
-    with pytest.raises(shelver.NotFittedError):
+    with pytest.raises(hmlc.NotFittedError):
         m.predict(data.dev)
-    with pytest.raises(shelver.NotFittedError):
+    with pytest.raises(hmlc.NotFittedError):
         m.save(tmp_path / "broken")
 
 
 def test_unknown_loss():
     import torch
 
-    from shelver.methods.hierarchical_gliclass.losses import bce
+    from hmlc.methods.hierarchical_gliclass.losses import bce
 
     x = torch.tensor([[2.0, 1.0]], requires_grad=True)
     mask = torch.zeros_like(x)
@@ -167,7 +167,7 @@ def test_training_stream_preserved(data, tmp_path):
     state = random.getstate()
     path = tmp_path / "checkpoint"
     for resume in (False, True):
-        shelver.HierarchicalGLiClass(
+        hmlc.HierarchicalGLiClass(
             data.taxonomy,
             scorer=TrainScorer(),
             epochs=1,

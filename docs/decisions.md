@@ -1,10 +1,10 @@
 # Inspect a decision
 
 ```python
-import shelver
+import hmlc
 
-data = shelver.load_example()
-model = shelver.NameMatch(data.taxonomy).tune(data.dev)
+data = hmlc.load_example()
+model = hmlc.NameMatch(data.taxonomy).tune(data.dev)
 text = "Quantum physics describes light."
 batch = model.predict(text, trace=True)
 prediction = batch[0]
@@ -46,7 +46,7 @@ and ancestor closure. It makes no claim about hidden states or LLM reasoning.
 After the [Edge tutorial](getting-started.md), try the following calls.
 
 ```python
-from shelver.explainability import check_evidence
+from hmlc.explainability import check_evidence
 
 e = restored.explain(doc, node="SPA", method="sentence", prediction=result)
 print(e.evidence)

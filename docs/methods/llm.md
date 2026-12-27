@@ -6,7 +6,7 @@ it answer only with valid numbers, so it cannot leave the taxonomy. The probabil
 item is the decision score of the child, and a node scores the product along its path.
 
 ```python
-from shelver import LLMAgent, LLMRetrievalTraversal, LLMTraversal
+from hmlc import LLMAgent, LLMRetrievalTraversal, LLMTraversal
 
 model = LLMTraversal(taxonomy).tune(dev)                       # Qwen3-30B-A3B, zero-shot
 model = LLMTraversal(taxonomy, model="mistral").tune(dev)      # Mistral-Small-3.2-24B

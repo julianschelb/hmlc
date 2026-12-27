@@ -1,13 +1,13 @@
 """Replace each strategy separately using the bundled taxonomy and no downloads."""
 
-import shelver
-from shelver.augmentation import Addition, augment
-from shelver.explainability import Evidence, Span
-from shelver.inference import replay
-from shelver.methods.hierarchical_gliclass.items import build_items
+import hmlc
+from hmlc.augmentation import Addition, augment
+from hmlc.explainability import Evidence, Span
+from hmlc.inference import replay
+from hmlc.methods.hierarchical_gliclass.items import build_items
 
-data = shelver.load_example()
-top = Addition(shelver.LabelledDocument("u", "A new theory of light.", {"S"}), origin="top")
+data = hmlc.load_example()
+top = Addition(hmlc.LabelledDocument("u", "A new theory of light.", {"S"}), origin="top")
 view = augment(data.train, [top], held_out=[data.dev, data.test])
 control = augment(data.train, duplicate=view.added, seed=13)
 assert len(view.corpus) == len(control.corpus)
@@ -57,7 +57,7 @@ def literal(text, node, prediction):
 
 
 def classify(**options):
-    return shelver.HierarchicalGLiClass(data.taxonomy, scorer=WordScorer(), **options).tune(
+    return hmlc.HierarchicalGLiClass(data.taxonomy, scorer=WordScorer(), **options).tune(
         data.dev
     )
 
@@ -68,4 +68,4 @@ p = model.predict(text, trace=True)[0]
 print(model.explain(text, node="SPQ", prediction=p, method=literal))
 print(classify(decode=decode).predict(text)[0])
 # Construction stays lazy. Fit this one on fully labelled data with a trainable scorer.
-trainable = shelver.HierarchicalGLiClass(data.taxonomy, sampler=sample)
+trainable = hmlc.HierarchicalGLiClass(data.taxonomy, sampler=sample)

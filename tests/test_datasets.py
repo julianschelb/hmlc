@@ -4,8 +4,8 @@ import shutil
 
 import pytest
 
-import shelver
-from shelver import CorpusError
+import hmlc
+from hmlc import CorpusError
 
 
 def test_example(data):
@@ -15,12 +15,12 @@ def test_example(data):
 
 def test_folder_with_gzip_and_missing_split(tmp_path, example_dir):
     shutil.copy(example_dir / "taxonomy.tsv", tmp_path)
-    data = shelver.load_example()
+    data = hmlc.load_example()
     data.dev.to_jsonl(tmp_path / "dev.jsonl.gz")
-    loaded = shelver.load_dataset(tmp_path)
+    loaded = hmlc.load_dataset(tmp_path)
     assert loaded.train is None and len(loaded.dev) == 8 and loaded.test is None
 
 
 def test_folder_without_taxonomy(tmp_path):
     with pytest.raises(CorpusError, match="no taxonomy.tsv"):
-        shelver.load_dataset(tmp_path)
+        hmlc.load_dataset(tmp_path)

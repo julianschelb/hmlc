@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from shelver import ROOT, Node, Taxonomy, TaxonomyError, UnknownNodeError
+from hmlc import ROOT, Node, Taxonomy, TaxonomyError, UnknownNodeError
 
 
 def write(tmp_path, text):

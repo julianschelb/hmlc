@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from shelver.cli import main
+from hmlc.cli import main
 
 
 def test_methods(capsys):
@@ -30,7 +30,7 @@ def test_train_predict_evaluate(tmp_path, example_dir, capsys):
         )
         == 0
     )
-    assert (model / "shelver.json").exists()
+    assert (model / "hmlc.json").exists()
     out = tmp_path / "p.jsonl.gz"
     assert (
         main(["-q", "predict", str(model), str(example_dir / "test.jsonl"), "--out", str(out)]) == 0

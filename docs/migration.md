@@ -1,8 +1,20 @@
 # Migration
 
+## Package name
+
+Shelver is now HMLC. Use `import hmlc` in Python and `hmlc` on the command line.
+Update submodule imports such as `from hmlc.evaluation import evaluate`.
+The old top-level import and command are deprecated.
+Use `HMLCError` and `HMLCWarning` for the base exception and warning.
+
+`hmlc.load` reads existing folders with `shelver.json`. New saves write `hmlc.json`.
+Save to a new folder to keep a copy for older installations.
+Set `HMLC_EXTERNAL_HOME` to your previous external environment directory to reuse it.
+The previous `SHELVER_EXTERNAL_HOME` setting still works when the new one is unset.
+
 ## Recommendation
 
-`shelver.recommended(taxonomy)` and `HierarchicalGLiClass(taxonomy)` now use
+`hmlc.recommended(taxonomy)` and `HierarchicalGLiClass(taxonomy)` now use
 `paper-full-v1`. The previous `relevance-2-bottom-up` remains available by that name
 and as `legacy-recommended`. Choose a versioned preset to keep a study fixed.
 The old `paper` and explicit `HGLiClassConfig()` retain the historical training switches.
@@ -22,8 +34,8 @@ The corrected trainer applies to every preset. These presets cannot reproduce an
 
 ## Folders and exports
 
-Keep existing imports and names. The old `shelver.inputs.as_corpus` is also available
-from `shelver.preprocessing`. The shared walk still lives with hierarchical GLiClass.
+The function `hmlc.inputs.as_corpus` is also available
+from `hmlc.preprocessing`. The shared walk still lives with hierarchical GLiClass.
 Prediction file and frame formats remain compatible. Use `to_dict()` to include candidate status.
 Trace reuse is opt-in and in memory only.
 

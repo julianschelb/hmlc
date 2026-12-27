@@ -7,9 +7,9 @@ import textwrap
 
 import pytest
 
-import shelver
-from shelver import ExternalMethodError, HiLL, MatchXML, UniDEC
-from shelver.methods.external import environments as environment
+import hmlc
+from hmlc import ExternalMethodError, HiLL, MatchXML, UniDEC
+from hmlc.methods.external import environments as environment
 
 FAKE_DRIVER = textwrap.dedent(
     """
@@ -43,11 +43,11 @@ FAKE_DRIVER = textwrap.dedent(
 
 @pytest.fixture
 def fake_env(tmp_path, monkeypatch):
-    monkeypatch.setenv("SHELVER_EXTERNAL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("HMLC_EXTERNAL_HOME", str(tmp_path / "home"))
     driver = tmp_path / "driver.py"
     driver.write_text(FAKE_DRIVER)
     monkeypatch.setattr(
-        "shelver.methods.external.base.driver_command",
+        "hmlc.methods.external.base.driver_command",
         lambda env, *args: [env.python, str(driver), *args],
     )
     code = tmp_path / "code"
@@ -58,8 +58,8 @@ def fake_env(tmp_path, monkeypatch):
 
 
 def test_missing_environment_says_how_to_set_it_up(tmp_path, monkeypatch, data):
-    monkeypatch.setenv("SHELVER_EXTERNAL_HOME", str(tmp_path))
-    with pytest.raises(ExternalMethodError, match="shelver external setup hill"):
+    monkeypatch.setenv("HMLC_EXTERNAL_HOME", str(tmp_path))
+    with pytest.raises(ExternalMethodError, match="hmlc external setup hill"):
         environment.environment("hill")
     assert environment.status()["radar"] == "not set up"
 
@@ -76,19 +76,19 @@ def test_fit_predict_save_load(fake_env, data, tmp_path):
     scores = model.predict_scores(["Some poetry about jazz."])[0]
     assert set(scores) == {"ALP", "AMJ"}
     model.save(tmp_path / "saved")
-    loaded = shelver.load(tmp_path / "saved")
+    loaded = hmlc.load(tmp_path / "saved")
     assert loaded.predict_scores(["Some poetry about jazz."]) == [scores]
 
 
 @pytest.mark.parametrize("name", ["hill", "matchxml", "unidec", "radar"])
 def test_wrapped_contract(name, fake_env, data, tmp_path):
-    model = shelver.create(name, data.taxonomy, epochs=1, progress=False)
+    model = hmlc.create(name, data.taxonomy, epochs=1, progress=False)
     assert model.info.setup_required() is None
     model.fit(data.train, dev=data.dev)
     path = model.save(tmp_path / "external")
-    other = shelver.load(path, progress=False)
+    other = hmlc.load(path, progress=False)
     result = other.predict(data.dev, trace=True)
-    assert model.evaluate(data.dev).hf1 == shelver.evaluate(result, data.dev).hf1
+    assert model.evaluate(data.dev).hf1 == hmlc.evaluate(result, data.dev).hf1
     assert other.explain(data.dev[0], node="S", prediction=result[0]).labels == result[0].labels
 
 
@@ -116,7 +116,7 @@ def test_options_of_the_paper_runs(fake_env, data):
 
 def test_driver_failure_shows_the_log(fake_env, data, monkeypatch):
     monkeypatch.setattr(
-        "shelver.methods.external.base.driver_command",
+        "hmlc.methods.external.base.driver_command",
         lambda env, *args: [env.python, "-c", "import sys; print('boom'); sys.exit(3)"],
     )
     with pytest.raises(ExternalMethodError, match="exit 3"):
@@ -124,8 +124,8 @@ def test_driver_failure_shows_the_log(fake_env, data, monkeypatch):
 
 
 def test_cli_status(capsys, tmp_path, monkeypatch):
-    monkeypatch.setenv("SHELVER_EXTERNAL_HOME", str(tmp_path))
-    from shelver.cli import main
+    monkeypatch.setenv("HMLC_EXTERNAL_HOME", str(tmp_path))
+    from hmlc.cli import main
 
     assert main(["external", "status"]) == 0
     assert "hill      not set up" in capsys.readouterr().out

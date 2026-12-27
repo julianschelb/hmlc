@@ -3,8 +3,8 @@
 import pandas as pd
 import pytest
 
-from shelver import Corpus, Document, EmptyCorpusError, LabelError
-from shelver.inputs import as_corpus
+from hmlc import Corpus, Document, EmptyCorpusError, LabelError
+from hmlc.inputs import as_corpus
 
 
 def test_text():

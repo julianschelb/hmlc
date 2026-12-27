@@ -1,6 +1,6 @@
 # API Reference
 
-The public API is importable from `shelver`.
+The public API is importable from `hmlc`.
 
 - [Taxonomy and Data](data.md): `Taxonomy`, `Node`, `Document`, `LabelledDocument`, `Corpus`,
   `Dataset`, `load_dataset`, `load_example`, `as_corpus`.

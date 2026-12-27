@@ -1,10 +1,10 @@
 # Growing Taxonomies
 
-A classification grows: new subjects, new patent groups, new categories. Shelver lets you add a node
+A classification grows: new subjects, new patent groups, new categories. HMLC lets you add a node
 to the taxonomy of a trained model.
 
 ```python
-model = shelver.load("my-model/")
+model = hmlc.load("my-model/")
 model.taxonomy.add_node("SPC", parent="SP", name="Cosmology")
 model.predict(["The expansion of the early universe."])
 ```
@@ -12,7 +12,7 @@ model.predict(["The expansion of the early universe."])
 Methods that read node names score the new node at once, without retraining: the hierarchical
 GLiClass, the zero-shot methods, the LLM methods and the name match. Methods with one trained output
 per node (`FlatBert`, `ConditionalBert`, `Hydra`, `Annif`, `LabelPrior`) score it 0 and warn once.
-`shelver methods` lists which methods can.
+`hmlc methods` lists which methods can.
 
 A saved model stores its taxonomy, including the added nodes.
 
@@ -25,5 +25,5 @@ hidden = ["SPA", "AMJ"]
 model = HierarchicalGLiClass(taxonomy.without(hidden))
 model.fit(train.without_labels(hidden), dev=dev.without_labels(hidden))
 model.taxonomy = taxonomy                      # test with the full taxonomy
-report = shelver.evaluate(model, test, train=train)
+report = hmlc.evaluate(model, test, train=train)
 ```

@@ -4,11 +4,11 @@ import importlib.util
 
 import pytest
 
-import shelver
+import hmlc
 from fakes import FakeEncoder
-from shelver import Annif, EmbeddingSimilarity, Fusion, Hybrid, LabelPrior, NameMatch
-from shelver.methods.combination.hybrid import mapped
-from shelver.methods.lexical.name_match import NameMatcher, name_variants
+from hmlc import Annif, EmbeddingSimilarity, Fusion, Hybrid, LabelPrior, NameMatch
+from hmlc.methods.combination.hybrid import mapped
+from hmlc.methods.lexical.name_match import NameMatcher, name_variants
 
 
 class TestNameMatch:
@@ -47,14 +47,14 @@ class TestHybrid:
             and zero_shot.is_fitted
             and hybrid.settings["min_train_docs"] in hybrid.config.min_train_docs
         )
-        assert shelver.evaluate(hybrid, data.test).n_docs == 8
+        assert hmlc.evaluate(hybrid, data.test).n_docs == 8
         hybrid.save(tmp_path / "h")
-        loaded = shelver.load(tmp_path / "h")
+        loaded = hmlc.load(tmp_path / "h")
         loaded.members[1]._encoder = FakeEncoder()
         assert loaded.predict_scores(data.test) == hybrid.predict_scores(data.test)
 
     def test_needs_two_members(self, data):
-        with pytest.raises(shelver.ConfigError, match="trained method and a zero-shot"):
+        with pytest.raises(hmlc.ConfigError, match="trained method and a zero-shot"):
             Hybrid(data.taxonomy).fit(data.train, dev=data.dev)
 
 
@@ -68,16 +68,16 @@ class TestFusion:
         )
         fusion.fit(data.train, dev=data.dev)
         assert len(fusion.models) == 2 and fusion.settings["candidates"] > 0
-        report = shelver.evaluate(fusion, data.test)
+        report = hmlc.evaluate(fusion, data.test)
         assert report.inconsistency == 0.0
         fusion.save(tmp_path / "f")
-        loaded = shelver.load(tmp_path / "f")
+        loaded = hmlc.load(tmp_path / "f")
         assert loaded.predict_scores(data.test) == fusion.predict_scores(data.test)
 
     def test_features(self, data):
         fusion = Fusion(data.taxonomy, members=[NameMatch(data.taxonomy)])
         fusion.label_counts = data.train.label_counts()
-        x, docs, nodes = fusion._features(shelver.Corpus.from_texts(["Number theory and poetry."]))
+        x, docs, nodes = fusion._features(hmlc.Corpus.from_texts(["Number theory and poetry."]))
         assert (
             x.shape == (len(nodes), 14)
             and set(docs) == {0}
@@ -92,4 +92,4 @@ def test_annif(data, tmp_path):
     assert model.settings["variant"] in ("omikuji", "ensemble")
     before = model.predict_scores(data.test)
     model.save(tmp_path / "annif")
-    assert shelver.load(tmp_path / "annif").predict_scores(data.test) == before
+    assert hmlc.load(tmp_path / "annif").predict_scores(data.test) == before

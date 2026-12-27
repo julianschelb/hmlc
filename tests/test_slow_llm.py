@@ -4,8 +4,8 @@ import re
 
 import pytest
 
-import shelver
-from shelver.methods.llm import TransformersBackend, prompts
+import hmlc
+from hmlc.methods.llm import TransformersBackend, prompts
 
 pytestmark = pytest.mark.slow
 
@@ -33,6 +33,6 @@ def test_answers_follow_the_grammar(backend, taxonomy):
 
 
 def test_walk_end_to_end(backend, data):
-    model = shelver.LLMTraversal(data.taxonomy, backend=backend, doc_tokens=50, progress=False)
+    model = hmlc.LLMTraversal(data.taxonomy, backend=backend, doc_tokens=50, progress=False)
     model.fit(dev=data.dev[:3])
-    assert shelver.evaluate(model, data.test[:2]).inconsistency == 0.0
+    assert hmlc.evaluate(model, data.test[:2]).inconsistency == 0.0

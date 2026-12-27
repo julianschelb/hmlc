@@ -2,11 +2,11 @@
 
 import pytest
 
-import shelver
-from shelver import LabelPrior, MethodNotAvailableError
-from shelver.catalogue import CATALOGUE
-from shelver.recommended import RECOMMENDED
-from shelver.registry import method_info
+import hmlc
+from hmlc import LabelPrior, MethodNotAvailableError
+from hmlc.catalogue import CATALOGUE
+from hmlc.recommended import RECOMMENDED
+from hmlc.registry import method_info
 
 KINDS = {"trained", "trained or zero-shot", "zero-shot", "few-shot", "combination"}
 
@@ -16,7 +16,7 @@ def test_catalogue_entries_are_complete():
     for m in CATALOGUE:
         assert m.kind in KINDS and m.gpu in {"no", "recommended", "required"}
         assert m.implementation in {"native", "wrapped", "external"}
-        assert m.summary.endswith(".") and m.paper and m.module.startswith("shelver.methods")
+        assert m.summary.endswith(".") and m.paper and m.module.startswith("hmlc.methods")
         assert m.name not in names
         names.add(m.name)
         for a in m.aliases:
@@ -33,7 +33,7 @@ def test_available_methods_load_and_match_their_entry():
 
 
 def test_planned_methods_say_so():
-    from shelver.registry import MethodInfo
+    from hmlc.registry import MethodInfo
 
     planned = MethodInfo(**{**method_info("hydra").__dict__, "status": "planned"})
     with pytest.raises(MethodNotAvailableError, match="planned"):
@@ -52,18 +52,18 @@ def test_unknown_method_suggests_a_match():
 
 
 def test_create(taxonomy):
-    assert isinstance(shelver.create("label-prior", taxonomy), LabelPrior)
+    assert isinstance(hmlc.create("label-prior", taxonomy), LabelPrior)
 
 
 def test_table():
-    table = shelver.list_methods()
+    table = hmlc.list_methods()
     text = repr(table)
     assert text.splitlines()[0].split()[:3] == ["method", "family", "kind"]
     assert "hierarchical-gliclass *" in text and "* recommended, settings may change" in text
-    assert len(shelver.list_methods(available_only=True)) == sum(
+    assert len(hmlc.list_methods(available_only=True)) == sum(
         m.status == "available" for m in CATALOGUE
     )
-    assert {m.family for m in shelver.list_methods(family="llm")} == {"llm"}
+    assert {m.family for m in hmlc.list_methods(family="llm")} == {"llm"}
     assert table.to_frame().recommended.sum() == 1
 
 
@@ -73,7 +73,7 @@ def test_recommended_points_to_the_catalogue():
 
 
 def test_recommended_builds_the_recommended_preset(taxonomy):
-    model = shelver.recommended(taxonomy)
+    model = hmlc.recommended(taxonomy)
     assert type(model).__name__ == "HierarchicalGLiClass" and model.preset == RECOMMENDED.preset
 
 
@@ -82,6 +82,6 @@ def test_import_stays_light():
     import sys
 
     heavy = ("numpy", "torch", "scipy", "pandas", "gliclass", "transformers", "sklearn")
-    code = f"import sys, shelver; print(any(m in sys.modules for m in {heavy!r}))"
+    code = f"import sys, hmlc; print(any(m in sys.modules for m in {heavy!r}))"
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "False"

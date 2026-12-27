@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent / "tiny"
-EXAMPLE = Path(__file__).resolve().parents[2] / "src" / "shelver" / "data" / "example"
+EXAMPLE = Path(__file__).resolve().parents[2] / "src" / "hmlc" / "data" / "example"
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -115,7 +115,7 @@ def expected(hmc: Path) -> None:
             self.nodes, y, score = [], [], []
             self.gold_sets = [gold[i] for i in gold]
             for i, g in gold.items():
-                # Entries in Shelver's order (by score, then the order in which nodes are reached),
+                # Entries in HMLC's order (by score, then the order in which nodes are reached),
                 # since ties of a parent and its child change the average precision.
                 best = {}
                 for n, s in preds.get(i, []):

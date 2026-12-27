@@ -1,6 +1,6 @@
 # Data Format
 
-Shelver reads and writes the files of the research repository of the paper. Plain Python lists and
+HMLC reads and writes the files of the research repository of the paper. Plain Python lists and
 pandas DataFrames work as well.
 
 ## Taxonomy: `taxonomy.tsv`
@@ -54,7 +54,7 @@ One JSON object per document with the scores of the best nodes, highest first:
 {"id": "e01", "scores": [["SPA", 0.91], ["SP", 0.88], ["S", 0.88]]}
 ```
 
-Scores lie between 0 and 1. Lists may be cut to the best 200 nodes. `shelver predict` also writes
+Scores lie between 0 and 1. Lists may be cut to the best 200 nodes. `hmlc predict` also writes
 the predicted `labels`; readers of the research format ignore the extra key.
 
 ```python
@@ -64,5 +64,5 @@ Predictions.read_jsonl("predictions.jsonl.gz", taxonomy)
 
 ## A Saved Model
 
-`model.save("my-model/")` writes `shelver.json` (the method, its settings, the threshold and the
+`model.save("my-model/")` writes `hmlc.json` (the method, its settings, the threshold and the
 training documents per node), `taxonomy.tsv`, and the weights of the method.

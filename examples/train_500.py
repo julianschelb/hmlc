@@ -7,7 +7,7 @@ Usage:
 
 import argparse
 
-import shelver
+import hmlc
 
 
 def main() -> None:
@@ -19,15 +19,15 @@ def main() -> None:
     ap.add_argument("--device", default="auto")
     a = ap.parse_args()
 
-    data = shelver.load_dataset(a.folder) if a.folder else shelver.load_example()
+    data = hmlc.load_dataset(a.folder) if a.folder else hmlc.load_example()
     train = data.train.sample(min(a.size, len(data.train)), seed=a.seed)
-    model = shelver.recommended(data.taxonomy, model=a.model, device=a.device)
+    model = hmlc.recommended(data.taxonomy, model=a.model, device=a.device)
     model.fit(train, dev=data.dev)
     print(model)
 
-    prior = shelver.LabelPrior(data.taxonomy).fit(train, dev=data.dev)
+    prior = hmlc.LabelPrior(data.taxonomy).fit(train, dev=data.dev)
     methods = {"hierarchical GLiClass": model, "label prior": prior}
-    print(shelver.compare(methods, data.test, train=train, baseline=1))
+    print(hmlc.compare(methods, data.test, train=train, baseline=1))
 
 
 if __name__ == "__main__":

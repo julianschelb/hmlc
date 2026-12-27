@@ -4,17 +4,17 @@ import warnings
 
 import pytest
 
-import shelver
-from shelver import (
+import hmlc
+from hmlc import (
     ConfigError,
     Corpus,
     CorpusError,
+    HMLCError,
+    HMLCWarning,
     LabelledDocument,
     LabelPrior,
     ModelFolderError,
     NotFittedError,
-    ShelverError,
-    ShelverWarning,
 )
 
 
@@ -36,7 +36,7 @@ class TestFit:
         assert scores["S"] == pytest.approx(11 / 14) and "SPA" not in scores
 
     def test_dev_is_held_out_when_missing(self, data, caplog):
-        caplog.set_level("INFO", logger="shelver")
+        caplog.set_level("INFO", logger="hmlc")
         model = LabelPrior(data.taxonomy, seed=4).fit(bigger(data.train))
         assert model.trained_on == 38 and model.tuned_on == 4
         assert "holding out 4 of 42 training documents (seed 4)" in caplog.text
@@ -46,7 +46,7 @@ class TestFit:
             LabelPrior(data.taxonomy).fit(data.train)
 
     def test_training_documents_are_required(self, data):
-        with pytest.raises(ShelverError, match="learns from labelled documents"):
+        with pytest.raises(HMLCError, match="learns from labelled documents"):
             LabelPrior(data.taxonomy).fit(dev=data.dev)
 
     def test_inputs_in_any_form(self, data, example_dir):
@@ -56,7 +56,7 @@ class TestFit:
         assert model.trained_on == 14
 
     def test_labels_are_checked_before_training(self, data):
-        with pytest.raises(shelver.UnknownNodeError):
+        with pytest.raises(hmlc.UnknownNodeError):
             LabelPrior(data.taxonomy).fit(
                 [{"id": "a", "text": "x", "labels": ["NOPE"]}], dev=data.dev
             )
@@ -88,7 +88,7 @@ class TestPredict:
         model = LabelPrior(data.taxonomy)
         model._train(data.train, None, ())  # trained, but not tuned
         model.trained_on = len(data.train)
-        with pytest.warns(ShelverWarning, match="default threshold 0.5, which is not tuned"):
+        with pytest.warns(HMLCWarning, match="default threshold 0.5, which is not tuned"):
             model.predict(["x"])
         with warnings.catch_warnings():
             warnings.simplefilter("error")
@@ -98,7 +98,7 @@ class TestPredict:
         model = LabelPrior(data.taxonomy).fit(data.train, dev=data.dev)
         data.taxonomy.add_node("SPC", parent="SP", name="Cosmology")
         with pytest.warns(
-            ShelverWarning, match=r"cannot score the 1 node\(s\) added after training \(SPC\)"
+            HMLCWarning, match=r"cannot score the 1 node\(s\) added after training \(SPC\)"
         ):
             preds = model.predict(["x"])
         assert "SPC" not in preds[0].scores
@@ -114,7 +114,7 @@ class TestPersistence:
     def test_save_and_load(self, data, tmp_path):
         model = LabelPrior(data.taxonomy, seed=5).fit(data.train, dev=data.dev)
         model.save(tmp_path / "prior")
-        for loaded in (LabelPrior.load(tmp_path / "prior"), shelver.load(tmp_path / "prior")):
+        for loaded in (LabelPrior.load(tmp_path / "prior"), hmlc.load(tmp_path / "prior")):
             assert isinstance(loaded, LabelPrior)
             assert loaded.config == model.config and loaded.threshold == model.threshold
             assert loaded.taxonomy == model.taxonomy and loaded.label_counts == model.label_counts
@@ -124,16 +124,16 @@ class TestPersistence:
         model = LabelPrior(data.taxonomy).fit(data.train, dev=data.dev)
         data.taxonomy.add_node("SPC", parent="SP")
         model.save(tmp_path / "m")
-        loaded = shelver.load(tmp_path / "m")
+        loaded = hmlc.load(tmp_path / "m")
         assert "SPC" in loaded.taxonomy
-        with pytest.warns(ShelverWarning, match="added after training"):
+        with pytest.warns(HMLCWarning, match="added after training"):
             loaded.predict(["x"])
 
     def test_missing_folder(self, tmp_path):
         with pytest.raises(ModelFolderError, match="holds no saved model"):
-            shelver.load(tmp_path)
+            hmlc.load(tmp_path)
 
 
 def test_evaluate_shortcut(data):
     model = LabelPrior(data.taxonomy).fit(data.train, dev=data.dev)
-    assert model.evaluate(data.test).hf1 == shelver.evaluate(model, data.test).hf1
+    assert model.evaluate(data.test).hf1 == hmlc.evaluate(model, data.test).hf1

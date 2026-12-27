@@ -1,4 +1,4 @@
-# Shelver
+# HMLC
 
 [![CI](https://github.com/julianschelb/shelver/actions/workflows/ci.yml/badge.svg)](https://github.com/julianschelb/shelver/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-julianschelb.github.io%2Fshelver-blue)](https://julianschelb.github.io/shelver/)
@@ -7,7 +7,7 @@
 **Hierarchical multilabel text classification in Python.**
 
 A study of jazz in American poetry belongs under both *Music* and *Literature*.
-Shelver assigns labels from several branches of a taxonomy and includes their ancestors.
+HMLC assigns labels from several branches of a taxonomy and includes their ancestors.
 
 ## Quick start
 
@@ -20,10 +20,10 @@ python -m pip install git+https://github.com/julianschelb/shelver.git
 Try the built-in name matcher on the example taxonomy. It runs offline.
 
 ```python
-import shelver
+import hmlc
 
-data = shelver.load_example()
-model = shelver.create("name-match", data.taxonomy)
+data = hmlc.load_example()
+model = hmlc.create("name-match", data.taxonomy)
 model.tune(data.dev)
 
 text = "How jazz shaped American poetry"
@@ -47,9 +47,12 @@ You can predict with pretrained weights or fine-tune the model on labelled docum
 This example runs on a CPU and downloads the Edge weights on first use unless already cached.
 
 ```python
-model = shelver.HierarchicalGLiClass(data.taxonomy, model="edge", device="cpu", epochs=1)
+model = hmlc.HierarchicalGLiClass(data.taxonomy, model="edge", device="cpu", epochs=1)
 model.fit(data.train, dev=data.dev)
-print(shelver.evaluate(model, data.test))
+print(hmlc.evaluate(model, data.test))
 ```
 
-[Use your own data](docs/data-format.md) · [Choose a method](docs/choosing-a-method.md) · [Run the examples](examples/) · [Command line](docs/cli.md)
+[Use your own data](https://github.com/julianschelb/shelver/blob/main/docs/data-format.md) ·
+[Choose a method](https://github.com/julianschelb/shelver/blob/main/docs/choosing-a-method.md) ·
+[Run the examples](https://github.com/julianschelb/shelver/tree/main/examples) ·
+[Command line](https://github.com/julianschelb/shelver/blob/main/docs/cli.md)

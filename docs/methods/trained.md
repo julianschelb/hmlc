@@ -4,7 +4,7 @@ These methods train a BERT encoder with one output per node. They need labelled 
 the frequent nodes well, but cannot score a node that had no training document or was added later.
 
 ```python
-from shelver import ConditionalBert, FlatBert, Hydra, LabelPrior
+from hmlc import ConditionalBert, FlatBert, Hydra, LabelPrior
 
 model = Hydra(taxonomy).fit(train, dev=dev)
 ```

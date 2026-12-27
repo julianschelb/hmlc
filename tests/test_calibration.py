@@ -4,8 +4,8 @@ from math import comb
 
 import pytest
 
-import shelver
-from shelver.calibration import AcceptancePolicy, errors_upper
+import hmlc
+from hmlc.calibration import AcceptancePolicy, errors_upper
 
 
 def test_exact_bound():
@@ -22,11 +22,11 @@ def test_exact_bound():
 
 
 def sample(taxonomy, n, prefix):
-    docs = shelver.Corpus(
-        [shelver.LabelledDocument(f"{prefix}{i}", str(i), {"S", "SP"}) for i in range(n)],
+    docs = hmlc.Corpus(
+        [hmlc.LabelledDocument(f"{prefix}{i}", str(i), {"S", "SP"}) for i in range(n)],
         taxonomy=taxonomy,
     )
-    return shelver.Predictions(docs.ids, [{"S": 0.95} for d in docs], taxonomy=taxonomy), docs
+    return hmlc.Predictions(docs.ids, [{"S": 0.95} for d in docs], taxonomy=taxonomy), docs
 
 
 @pytest.mark.parametrize("size,correct,accepted", [(5, True, 0), (100, False, 0), (100, True, 60)])
@@ -48,17 +48,17 @@ def test_audit(taxonomy, size, correct, accepted):
     assert report.precision == (1 if accepted else None)
     assert report.recall == accepted / (2 * size)
     assert report.retention == accepted / size
-    with pytest.raises(shelver.CorpusError):
+    with pytest.raises(hmlc.CorpusError):
         rule.apply(design, judge=judge)
 
 
 def test_tied_cut_and_empty_group(taxonomy):
     design, gold = sample(taxonomy, 12, "d")
-    wrong = shelver.Corpus(
+    wrong = hmlc.Corpus(
         [
             *gold[:10],
-            shelver.LabelledDocument("d10", "10", {"A"}),
-            shelver.LabelledDocument("d11", "11", {"A"}),
+            hmlc.LabelledDocument("d10", "10", {"A"}),
+            hmlc.LabelledDocument("d11", "11", {"A"}),
         ],
         taxonomy=taxonomy,
     )
@@ -79,9 +79,9 @@ def test_probation_and_review(taxonomy):
     design, gold = sample(taxonomy, 30, "d")
     pool, _ = sample(taxonomy, 120, "p")
     rule = AcceptancePolicy.fit(design, gold, counts={}, policy="probation", inspect=60)
-    with pytest.raises(shelver.ConfigError):
+    with pytest.raises(hmlc.ConfigError):
         rule.apply(pool)
-    with pytest.raises(shelver.ConfigError):
+    with pytest.raises(hmlc.ConfigError):
         rule.apply(pool, judge=lambda i, n: None)
     failed = rule.apply(pool, judge=lambda i, n: False)
     assert len(failed.inspected) == 10 and not failed.accepted
@@ -92,12 +92,12 @@ def test_probation_and_review(taxonomy):
 
 def test_walk_policy(data):
     from fakes import FakeScorer
-    from shelver.calibration import WalkCalibration
+    from hmlc.calibration import WalkCalibration
 
-    model = shelver.HierarchicalGLiClass(data.taxonomy, scorer=FakeScorer())
+    model = hmlc.HierarchicalGLiClass(data.taxonomy, scorer=FakeScorer())
     model.tune(data.dev[:2])
     model.label_counts = data.train.label_counts()
-    with pytest.raises(shelver.CorpusError):
+    with pytest.raises(hmlc.CorpusError):
         WalkCalibration.fit(model, data.test)
     rule = WalkCalibration.fit(model, data.dev[2:], policy="human")
     assert rule.weight in (0, 0.6, 0.8, 1)
@@ -105,5 +105,5 @@ def test_walk_policy(data):
     assert not audit.accepted and audit.evaluate(data.test).precision is None
     assert len(audit.abstained) == sum(len(row) for row in model.decisions(data.test))
     model.tune(data.dev[:2])
-    with pytest.raises(shelver.ConfigError):
+    with pytest.raises(hmlc.ConfigError):
         rule.apply(data.test)

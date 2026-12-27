@@ -1,11 +1,11 @@
 # Methods in Their Own Environment
 
 Four methods of the paper are large research codebases with old dependencies: MatchXML, UniDEC,
-HiLL and RADAr. Shelver runs each of them out of process, in a Python environment of its own, behind
+HiLL and RADAr. HMLC runs each of them out of process, in a Python environment of its own, behind
 the same interface as every other method.
 
 ```python
-from shelver import HiLL
+from hmlc import HiLL
 
 model = HiLL(taxonomy).fit(train, dev=dev)
 predictions = model.predict(["A study of the gaps between consecutive primes."])
@@ -17,24 +17,24 @@ hours on PubMed.
 
 ## Setting Up an Environment
 
-Shelver does not ship the original code. `shelver external setup` clones the original repository at
+HMLC does not ship the original code. `hmlc external setup` clones the original repository at
 the commit of the paper's runs, applies our patches and installs the versions of the paper's runs in
 a new virtual environment:
 
 ```bash
-shelver external setup hill
-shelver external status
+hmlc external setup hill
+hmlc external status
 ```
 
 Setup uses [uv](https://docs.astral.sh/uv/) when it is installed, since uv also installs the Python
 version that a method needs. Without uv, that Python version must be on the PATH (for example
-`python3.10` for HiLL). The environments live in `~/.cache/shelver/external/`. The environment
-variable `SHELVER_EXTERNAL_HOME` moves them.
+`python3.10` for HiLL). The environments live in `~/.cache/hmlc/external/`. The environment
+variable `HMLC_EXTERNAL_HOME` moves them.
 
 If you already have a checkout and an environment, register them instead:
 
 ```bash
-shelver external register hill --code-dir ~/src/HILL --python ~/envs/hill/bin/python
+hmlc external register hill --code-dir ~/src/HILL --python ~/envs/hill/bin/python
 ```
 
 The checkout must be at the pinned commit, with our patches applied. Without an environment, `fit`
@@ -54,7 +54,7 @@ Check the licence of the original code before you use a method in your work.
 `fit` writes the taxonomy, the training documents and the development documents in the
 [data format](../data-format.md) to a temporary folder. It then runs our driver in the method's
 environment. The driver trains the method, keeps the epoch with the best dev hF1, saves the model and
-scores the development documents. Shelver tunes the threshold on these scores. `predict` runs the
+scores the development documents. HMLC tunes the threshold on these scores. `predict` runs the
 driver again: it loads the saved model and scores the new documents. Data passes only through files,
 so each environment may use its own Python and library versions.
 
@@ -78,7 +78,7 @@ taxonomy; with `"learned"`, along a label tree that it learns by clustering. `Un
 in-batch clustering, as in the paper's runs.
 
 ```python
-from shelver import MatchXML
+from hmlc import MatchXML
 
 model = MatchXML(taxonomy, tree="learned", encoder="deepset/gbert-base").fit(train, dev=dev)
 ```

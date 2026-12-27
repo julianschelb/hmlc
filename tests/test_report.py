@@ -2,8 +2,8 @@
 
 import pytest
 
-import shelver
-from shelver import LabelPrior, Predictions
+import hmlc
+from hmlc import LabelPrior, Predictions
 
 RESEARCH_KEYS = {
     "hf1",
@@ -21,7 +21,7 @@ RESEARCH_KEYS = {
 
 def report(data, **kwargs):
     model = LabelPrior(data.taxonomy, progress=False).fit(data.train, dev=data.dev)
-    return shelver.evaluate(model, data.test, **kwargs)
+    return hmlc.evaluate(model, data.test, **kwargs)
 
 
 def test_printed_report(data):
@@ -71,7 +71,7 @@ def test_comparison_table(data):
         taxonomy=data.taxonomy,
         threshold=0.5,
     )
-    table = shelver.compare(
+    table = hmlc.compare(
         {"prior": prior, "oracle": perfect},
         data.test,
         train=data.train,
@@ -89,9 +89,9 @@ def test_comparison_table(data):
 def test_comparison_table_names_duplicates(data):
     a = LabelPrior(data.taxonomy, progress=False)
     b = LabelPrior(data.taxonomy, progress=False)
-    table = shelver.compare([a, b], data.test, train=data.train, dev=data.dev, resamples=20)
+    table = hmlc.compare([a, b], data.test, train=data.train, dev=data.dev, resamples=20)
     assert table.names == ("LabelPrior", "LabelPrior #2")
-    with pytest.raises(shelver.ConfigError, match="baseline 'Label' is not one of"):
-        shelver.compare([a, b], data.test, baseline="Label")
-    with pytest.raises(shelver.MethodNotAvailableError, match="no method 'Prior'"):
+    with pytest.raises(hmlc.ConfigError, match="baseline 'Label' is not one of"):
+        hmlc.compare([a, b], data.test, baseline="Label")
+    with pytest.raises(hmlc.MethodNotAvailableError, match="no method 'Prior'"):
         table["Prior"]

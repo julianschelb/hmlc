@@ -2,19 +2,19 @@
 
 from tempfile import TemporaryDirectory
 
-import shelver
+import hmlc
 
-data = shelver.load_example()
-model = shelver.HierarchicalGLiClass(
+data = hmlc.load_example()
+model = hmlc.HierarchicalGLiClass(
     data.taxonomy, preset="paper-full-v1", model="edge", epochs=1, device="cpu", progress=False
 )
 doc = data.dev[0]
 print("Before training", model.predict(doc)[0].top(3))
 model.fit(data.train, dev=data.dev)
-print(shelver.evaluate(model, data.test))
+print(hmlc.evaluate(model, data.test))
 with TemporaryDirectory() as folder:
     model.save(folder)
-    restored = shelver.load(folder, device="cpu", progress=False)
+    restored = hmlc.load(folder, device="cpu", progress=False)
     result = restored.predict([doc], trace=True)[0]
     print(result.top(3))
     explanation = restored.explain(doc, node="SPA", method="sentence", prediction=result)

@@ -3,9 +3,9 @@ outputs, and (slow) training with a tiny random BERT."""
 
 import pytest
 
-import shelver
-from shelver import ConditionalBert, FlatBert, Hydra
-from shelver.methods.encoder import research_epochs, research_patience
+import hmlc
+from hmlc import ConditionalBert, FlatBert, Hydra
+from hmlc.methods.encoder import research_epochs, research_patience
 
 TINY = "hf-internal-testing/tiny-random-bert"
 
@@ -57,12 +57,12 @@ def test_training_saving_loading(cls, data, tmp_path):
     assert model.trained_on == 14 and 1 <= len(model.history) <= 2 and "dev_hf1" in model.history[0]
     before = model.predict_scores(data.test)
     model.save(tmp_path / "m")
-    loaded = shelver.load(tmp_path / "m", device="cpu", progress=False)
+    loaded = hmlc.load(tmp_path / "m", device="cpu", progress=False)
     after = loaded.predict_scores(data.test)
     for a, b in zip(before, after):
         assert set(a) == set(b) and all(abs(a[n] - b[n]) < 1e-5 for n in a)
     if cls is not FlatBert:
-        assert shelver.evaluate(loaded, data.test).inconsistency == 0.0 or cls is Hydra
+        assert hmlc.evaluate(loaded, data.test).inconsistency == 0.0 or cls is Hydra
     loaded.taxonomy.add_node("SPC", parent="SP")
-    with pytest.warns(shelver.ShelverWarning, match="added after training"):
+    with pytest.warns(hmlc.HMLCWarning, match="added after training"):
         loaded.predict(["x"])

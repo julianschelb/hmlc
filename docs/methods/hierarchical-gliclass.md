@@ -38,7 +38,7 @@ in the loose walk. Replay then computes path products. Each decoder tunes the ex
 threshold, child limit, optional per-document normalisation and final threshold on development data.
 
 ```python
-from shelver.evaluation import cross_fit
+from hmlc.evaluation import cross_fit
 
 # Start from an already trained top-down model. Keep a separate calibration set if needed.
 top_down = cross_fit(model, data.dev)
@@ -79,7 +79,7 @@ A GPU helps on large corpora. The small CPU tutorial runs with Edge.
 
 ## Matched flat GLiClass
 
-`shelver.FlatGLiClass(taxonomy, preset="rich")` uses the same descriptions as the main walk.
+`hmlc.FlatGLiClass(taxonomy, preset="rich")` uses the same descriptions as the main walk.
 Its default `"names"` pairs with `matched-names`. The existing `"flat"` method is FlatBert.
 Flat GLiClass trains on every chunk containing a positive node.
 For each document it takes as many passes as the corresponding hierarchical draw.

@@ -6,16 +6,16 @@ Usage:
 
 import tempfile
 
-import shelver
+import hmlc
 
 
 def main() -> None:
-    data = shelver.load_example()
-    model = shelver.HierarchicalGLiClass(data.taxonomy, preset="paper", model="edge", epochs=1)
+    data = hmlc.load_example()
+    model = hmlc.HierarchicalGLiClass(data.taxonomy, preset="paper", model="edge", epochs=1)
     model.fit(data.train, dev=data.dev)
     with tempfile.TemporaryDirectory() as tmp:
         model.save(tmp)
-        model = shelver.load(tmp)  # the weights load from the folder on first use
+        model = hmlc.load(tmp)  # the weights load from the folder on first use
         model.taxonomy.add_node("SPC", parent="SP", name="Cosmology")
         prediction = model.predict(["The expansion of the early universe and the cosmic background."])[0]
     print(prediction)

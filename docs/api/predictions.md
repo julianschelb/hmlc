@@ -1,7 +1,7 @@
 # Predictions
 
-::: shelver.predictions.Predictions
+::: hmlc.predictions.Predictions
 
-::: shelver.predictions.Prediction
+::: hmlc.predictions.Prediction
 
-::: shelver.predictions.Candidate
+::: hmlc.predictions.Candidate

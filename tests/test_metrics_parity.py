@@ -1,7 +1,7 @@
 """Parity of the evaluation with the research evaluator (hmc/evaluate.py, explore/i30_errors.py).
 
 expected_metrics.json was written by tests/fixtures/make_parity_fixture.py with the research code
-itself. If the environment variable SHELVER_HMC_PATH points to a research checkout, the research
+itself. If the environment variable HMLC_HMC_PATH points to a research checkout, the research
 evaluator is also run here on random predictions.
 """
 
@@ -13,10 +13,10 @@ import sys
 
 import pytest
 
-import shelver
-from shelver import Corpus, Predictions
-from shelver.evaluation import metrics
-from shelver.evaluation.thresholds import THRESHOLDS, best_threshold, hf1_by_threshold
+import hmlc
+from hmlc import Corpus, Predictions
+from hmlc.evaluation import metrics
+from hmlc.evaluation.thresholds import THRESHOLDS, best_threshold, hf1_by_threshold
 
 EXACT = pytest.approx
 
@@ -88,23 +88,19 @@ class TestPortOnPlainDicts:
 class TestPortThroughTheApi:
     def test_tune_threshold(self, data, fixtures, expected):
         dev = Predictions.read_jsonl(fixtures / "predictions_dev.jsonl.gz", data.taxonomy)
-        t, hf1 = shelver.tune_threshold(dev, data.dev)
+        t, hf1 = hmlc.tune_threshold(dev, data.dev)
         assert t == expected["threshold"] and hf1 == EXACT(expected["dev_hf1"], abs=1e-12)
 
     def test_report(self, data, fixtures, expected):
         test = Predictions.read_jsonl(fixtures / "predictions.jsonl.gz", data.taxonomy)
-        report = shelver.evaluate(
-            test, data.test, threshold=expected["threshold"], train=data.train
-        )
+        report = hmlc.evaluate(test, data.test, threshold=expected["threshold"], train=data.train)
         actual = report.to_dict()
         assert actual["test_docs"] == 8
         assert_metrics({k: actual[k] for k in expected["test"]}, expected["test"])
 
     def test_bands(self, data, fixtures, expected):
         test = Predictions.read_jsonl(fixtures / "predictions.jsonl.gz", data.taxonomy)
-        report = shelver.evaluate(
-            test, data.test, threshold=expected["threshold"], train=data.train
-        )
+        report = hmlc.evaluate(test, data.test, threshold=expected["threshold"], train=data.train)
         bands = report.to_dict()["bands"]
         assert set(bands) == set(expected["bands"])
         for name, wanted in expected["bands"].items():
@@ -138,11 +134,11 @@ def test_fast_search_equals_the_loop_on_random_cases(seed, taxonomy):
     assert best_threshold(preds, gold, parent) == metrics.tune_threshold(preds, gold, parent)
 
 
-@pytest.mark.skipif("SHELVER_HMC_PATH" not in os.environ, reason="needs a research checkout")
+@pytest.mark.skipif("HMLC_HMC_PATH" not in os.environ, reason="needs a research checkout")
 @pytest.mark.parametrize("seed", range(10))
 def test_against_the_research_evaluator(seed, taxonomy, monkeypatch):
     monkeypatch.setattr(sys, "dont_write_bytecode", True)
-    monkeypatch.syspath_prepend(os.environ["SHELVER_HMC_PATH"])
+    monkeypatch.syspath_prepend(os.environ["HMLC_HMC_PATH"])
     from hmc import evaluate as research
 
     preds, gold = random_case(random.Random(100 + seed), taxonomy)
@@ -156,17 +152,17 @@ def test_against_the_research_evaluator(seed, taxonomy, monkeypatch):
 
 def test_documents_missing_from_the_predictions_count_as_empty(data):
     preds = Predictions(["d01"], [{"S": 0.9}], taxonomy=data.taxonomy, threshold=0.5)
-    report = shelver.evaluate(preds, data.dev)
+    report = hmlc.evaluate(preds, data.dev)
     assert report.n_docs == 8 and report.docs_without_prediction == 7
 
 
 def test_predictions_need_a_threshold(data):
     preds = Predictions(["d01"], [{"S": 0.9}], taxonomy=data.taxonomy)
-    with pytest.raises(shelver.NotFittedError, match="tune_threshold"):
-        shelver.evaluate(preds, data.dev)
+    with pytest.raises(hmlc.NotFittedError, match="tune_threshold"):
+        hmlc.evaluate(preds, data.dev)
 
 
 def test_test_documents_are_checked(data):
     preds = Predictions(["x"], [{"S": 0.9}], taxonomy=data.taxonomy, threshold=0.5)
-    with pytest.raises(shelver.LabelError, match="test set needs labelled documents"):
-        shelver.evaluate(preds, Corpus.from_texts(["x"]))
+    with pytest.raises(hmlc.LabelError, match="test set needs labelled documents"):
+        hmlc.evaluate(preds, Corpus.from_texts(["x"]))

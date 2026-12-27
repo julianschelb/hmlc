@@ -1,9 +1,9 @@
 """Classify and inspect a document without weights or a network connection."""
 
-import shelver
+import hmlc
 
-data = shelver.load_example()
-model = shelver.create("name-match", data.taxonomy)
+data = hmlc.load_example()
+model = hmlc.create("name-match", data.taxonomy)
 text = "Quantum physics describes how light interacts with matter."
 result = model.predict([text])[0]
 print(result.top(3))

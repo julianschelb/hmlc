@@ -15,11 +15,11 @@ poe docs-build    # strict build into site/
 
 | File | Content |
 |---|---|
-| `docs/index.md` | Home: the problem and who Shelver is for |
+| `docs/index.md` | Home: the problem and who HMLC is for |
 | `docs/getting-started.md` | Installation and a first model |
 | `docs/choosing-a-method.md` | Which method for which situation, and the method table |
 | `docs/methods/` | One page per method family |
-| `docs/data-format.md` | The files Shelver reads and writes |
+| `docs/data-format.md` | The files HMLC reads and writes |
 | `docs/evaluation.md` | The metrics of the paper |
 | `docs/cli.md` | The command line |
 | `docs/api/` | The API reference, generated from the docstrings |
@@ -27,7 +27,7 @@ poe docs-build    # strict build into site/
 
 ## API Reference
 
-The pages in `docs/api/` hold `::: shelver.module.Name` directives; mkdocstrings fills them from
+The pages in `docs/api/` hold `::: hmlc.module.Name` directives; mkdocstrings fills them from
 the Google-style docstrings. To document a new public name, give it a docstring and add a
 directive.
 

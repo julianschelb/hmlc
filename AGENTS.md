@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Code conventions for Shelver. The templates are the sibling packages **locisimiles** and
+Code conventions for HMLC. The templates are the sibling packages **locisimiles** and
 **retexo**: their source and their `pyproject.toml` are the reference for how code in this
 repository is formatted and organised. `DESIGN.md` describes the architecture.
 
@@ -13,7 +13,7 @@ do not shorten it. Run the tests after each structural change.
 - Ruff lint plus `ruff format`; line length **100**; `target-version = "py310"`.
 - Lint select: `E, W, F, I, UP, B, SIM`; ignores: `E501, E702, SIM108, B905, UP006, UP007, UP035,
   UP045`.
-- isort with `known-first-party = ["shelver", "shelver_gui"]`; per-file ignores: `tests/*` relaxes
+- isort with `known-first-party = ["hmlc", "hmlc_gui"]`; per-file ignores: `tests/*` relaxes
   `B, SIM`; `src/**/__init__.py` allows `F401` re-exports.
 - Ruff is pinned to the version of CI and pre-commit (0.15.1).
 - Mypy in strict mode; `poe typecheck` must pass.
@@ -26,11 +26,11 @@ do not shorten it. Run the tests after each structural change.
   # evaluation/metrics.py
   """One-sentence summary of the module."""
   ```
-  (not `# shelver/evaluation/metrics.py`).
+  (not `# hmlc/evaluation/metrics.py`).
 - Imports: `from __future__ import annotations` first, then stdlib, third-party, first-party, with
   one blank line between groups. Heavy dependencies (`torch`, `transformers`, `gliclass`, `pandas`,
   `scipy`, optional extras) are imported inside the functions that need them, so that
-  `import shelver` stays fast; a test checks this.
+  `import hmlc` stays fast; a test checks this.
 - Major classes and file sections are separated by full-width `#` banners with a title; smaller
   groups inside a file or class use `# ---------- Name ----------` lines.
 - **A class with many methods is grouped, not flat**: banner-labelled sections inside the class
@@ -38,11 +38,11 @@ do not shorten it. Run the tests after each structural change.
 - One concern per file: when a file passes about 400 lines or holds more than one major class plus
   its helpers, split it.
 - `__init__.py` files re-export the public API and list the exported names in the module docstring.
-- Methods live in `src/shelver/methods/<family>/`, one family per folder, each with its own config
-  dataclass and an entry in `src/shelver/catalogue.py`.
-- `src/shelver/methods/external/drivers/` is the exception: these scripts run in the environments of
+- Methods live in `src/hmlc/methods/<family>/`, one family per folder, each with its own config
+  dataclass and an entry in `src/hmlc/catalogue.py`.
+- `src/hmlc/methods/external/drivers/` is the exception: these scripts run in the environments of
   MatchXML, UniDEC, HiLL and RADAr (Python 3.8 and later), keep the style of the research drivers,
-  and are excluded from ruff and mypy. Changes to them are marked with a `shelver:` comment.
+  and are excluded from ruff and mypy. Changes to them are marked with a `hmlc:` comment.
 
 ## Docstrings
 
@@ -61,15 +61,15 @@ do not shorten it. Run the tests after each structural change.
 - Classes in PascalCase; functions and variables in snake_case; private helpers with a leading
   underscore; constants in UPPER_CASE.
 - Configs are frozen dataclasses with keyword-only fields and sensible defaults
-  (`@dataclass(frozen=True, kw_only=True)`), subclasses of `shelver.config.Config`.
+  (`@dataclass(frozen=True, kw_only=True)`), subclasses of `hmlc.config.Config`.
 - Result objects (`Prediction`, `Report`, ...) are frozen dataclasses with a readable `__repr__`.
 - Type hints use `X | None` and the `collections.abc` types.
 - Contracts are abstract base classes (`Classifier`); method code receives a `Corpus` only, never a
-  raw input format: `shelver.inputs.as_corpus` converts everything.
+  raw input format: `hmlc.inputs.as_corpus` converts everything.
 
 ## Errors
 
-- Every deliberate error is a subclass of `ShelverError` and of the fitting built-in exception.
+- Every deliberate error is a subclass of `HMLCError` and of the fitting built-in exception.
 - Messages name the document, file, line or node, and end with what to do
   (`did_you_mean` suggests close matches).
 - Validate early: in `Taxonomy`, `Corpus` and `as_corpus`, before any model is loaded.

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-import shelver
+import hmlc
 
 
 def test_offline_example():
@@ -14,9 +14,9 @@ def test_offline_example():
 
 
 def test_lexical(data):
-    model = shelver.NameMatch(data.taxonomy)
+    model = hmlc.NameMatch(data.taxonomy)
     text = "<b>İ Quantum physics & quantum physics</b>"
-    with pytest.warns(shelver.ShelverWarning):
+    with pytest.warns(hmlc.HMLCWarning):
         batch = model.predict([text], trace=True)
     p = batch[0]
     assert p.top(0) == []
@@ -28,14 +28,14 @@ def test_lexical(data):
     assert "<b>" not in e.to_html() and "&lt;b&gt;" in e.to_html()
     assert text not in json.dumps(p.to_dict())
     assert json.dumps(e.to_dict()) and batch[:1][0].trace == p.trace
-    with pytest.raises(shelver.ShelverError):
+    with pytest.raises(hmlc.HMLCError):
         model.explain("different", node="SPQ", prediction=p)
-    with pytest.raises(shelver.ShelverError):
+    with pytest.raises(hmlc.HMLCError):
         model.explain([text, text], node="S")
-    with pytest.raises(shelver.UnknownNodeError):
+    with pytest.raises(hmlc.UnknownNodeError):
         model.explain(text, node="ZZZ")
-    with pytest.raises(shelver.ShelverError):
+    with pytest.raises(hmlc.HMLCError):
         model.explain(text, node="S", method="sentence")
     data.taxonomy.add_node("SPC", "SP", "Cosmology")
-    with pytest.raises(shelver.ShelverError):
+    with pytest.raises(hmlc.HMLCError):
         model.explain(text, node="SPQ", prediction=p)

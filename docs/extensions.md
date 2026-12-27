@@ -3,11 +3,11 @@
 ## Augment a training split
 
 ```python
-import shelver
-from shelver.augmentation import Addition, augment
+import hmlc
+from hmlc.augmentation import Addition, augment
 
-data = shelver.load_example()
-item = Addition(shelver.LabelledDocument("u", "A new theory of light.", {"S"}), origin="top")
+data = hmlc.load_example()
+item = Addition(hmlc.LabelledDocument("u", "A new theory of light.", {"S"}), origin="top")
 held = [data.dev, data.test]
 preview = augment(data.train, [item], held_out=held, dry_run=True)
 print(preview.before, preview.after, preview.rejected)
@@ -35,7 +35,7 @@ Measure against equal-volume duplication on the same draw. Synthetic results can
 
 ```python
 options = dict(preset="paper-full-v1", seed=13, checkpoint="run.pt")
-model = shelver.HierarchicalGLiClass(data.taxonomy, **options)
+model = hmlc.HierarchicalGLiClass(data.taxonomy, **options)
 model.fit(data.train, dev=data.dev)
 # After an interruption, construct a new model with the same options and resume=True.
 ```
@@ -73,7 +73,7 @@ Custom decoders cannot be serialised.
 ## Experimental contextual messages
 
 ```python
-from shelver.experimental import message_model
+from hmlc.experimental import message_model
 
 parent = message_model(data.taxonomy, arm="parent", model="edge", seed=13)
 local = message_model(data.taxonomy, arm="local", model="edge", seed=13)

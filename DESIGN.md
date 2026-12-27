@@ -1,4 +1,4 @@
-# Shelver: Design
+# HMLC: Design
 
 ## Public API revision
 
@@ -7,10 +7,10 @@ the two entry points. The dated decisions and parity records below describe earl
 For the current defaults and migration rules see the migration guide.
 
 ```python
-import shelver
+import hmlc
 
-data = shelver.load_example()
-model = shelver.create("name-match", data.taxonomy)
+data = hmlc.load_example()
+model = hmlc.create("name-match", data.taxonomy)
 text = "Quantum physics describes how light interacts with matter."
 prediction = model.predict([text], trace=True)[0]
 assert prediction.labels == ("S", "SP", "SPQ")
@@ -66,9 +66,9 @@ Status: approved on 7 Dec 2026 with every recommendation of Section 1. Phases 2,
 Phase 4 is done except the training check on a GPU. Section 14 lists what changed during the work, and
 Section 15 holds the parity checks.
 
-Shelver turns the research code of *Multilabel Hierarchical Classification for Taxonomy Population* into a
+HMLC turns the research code of *Multilabel Hierarchical Classification for Taxonomy Population* into a
 library for practitioners. A practitioner has a taxonomy, documents and between zero and tens of thousands of
-labelled documents. Shelver lets them train or tune every method of the paper through one API, assign nodes to
+labelled documents. HMLC lets them train or tune every method of the paper through one API, assign nodes to
 new documents, show a reviewer the best candidates, and keep working when the taxonomy grows.
 
 This document has four parts:
@@ -97,7 +97,7 @@ Each item gives the recommendation that was approved. The rest of the document a
    everything else heavy stays in an extra.
 3. **The four large third-party codebases run out of process.** MatchXML, HiLL, RADAr and UniDEC each pin an old
    stack (MatchXML: Python 3.8, `torch` 1.9 and `transformers` 4.11) and live only on GitHub. A pip extra
-   cannot hold them. Their Shelver classes keep the common API. `shelver external setup <method>` clones the
+   cannot hold them. Their HMLC classes keep the common API. `hmlc external setup <method>` clones the
    original repository at the pinned commit, applies our patches and builds a separate environment. Training
    and prediction then run in that environment, and the data passes through the files of `FORMAT.md`.
    Therefore no `xmc` extra exists. Annif is a normal extra (`lexical`), since it is on PyPI.
@@ -107,18 +107,18 @@ Each item gives the recommendation that was approved. The rest of the document a
    quote a few context lines of unlicensed code. I suggest we ship them and ask the authors of RADAr, MatchXML
    and UniDEC to add a licence.
 5. **`HierarchicalGLiClass(taxonomy)` uses the recommended settings, and `preset="paper"` reproduces the main
-   runs.** One line in `shelver/recommended.py` names the recommended preset. Switching the highlighted variant
-   after the pilot is therefore a one-line change, and `shelver.recommended()` and the class agree.
+   runs.** One line in `hmlc/recommended.py` names the recommended preset. Switching the highlighted variant
+   after the pilot is therefore a one-line change, and `hmlc.recommended()` and the class agree.
 6. **`fit(train)` without `dev` holds out 10% of the training documents as the development set** (at most
    1,000, drawn with the config's seed), and logs it. An empty `dev` raises an error. The alternative is to
    require `dev` always.
 7. **Docs deploy as in locisimiles:** the `docs-deploy` job in `ci.yml` pushes to the `gh-pages` branch after a
-   green CI run. retexo's `pages.yml` builds a demo app that Shelver does not have.
+   green CI run. retexo's `pages.yml` builds a demo app that HMLC does not have.
 8. **LLM backends:** vLLM, as in the paper, plus a `transformers` backend with the same answer grammar. The
    second backend serves small models and the CPU. OpenAI-compatible servers are not offered, since they do not
    return token probabilities under the grammar, which the decision scores need.
 9. **Later, not in the first version:** a `review` module for automatic acceptance at a target precision, with
-   Learn then Test thresholds (Appendix F.3), once the calibration results are in. A GUI (`shelver_gui`) comes
+   Learn then Test thresholds (Appendix F.3), once the calibration results are in. A GUI (`hmlc_gui`) comes
    later as well.
 
 ---
@@ -128,19 +128,19 @@ Each item gives the recommendation that was approved. The rest of the document a
 ### 2.1 Five Lines
 
 ```python
-import shelver
+import hmlc
 
-data = shelver.load_dataset("my-data/")    # taxonomy.tsv, train.jsonl, dev.jsonl, test.jsonl
-model = shelver.recommended(data.taxonomy).fit(data.train, dev=data.dev)
+data = hmlc.load_dataset("my-data/")    # taxonomy.tsv, train.jsonl, dev.jsonl, test.jsonl
+model = hmlc.recommended(data.taxonomy).fit(data.train, dev=data.dev)
 predictions = model.predict(["A study of the gaps between consecutive primes."])
 print(predictions[0].top(5))               # candidates for a reviewer
-print(shelver.evaluate(model, data.test))  # the readable report
+print(hmlc.evaluate(model, data.test))  # the readable report
 ```
 
 ### 2.2 Data
 
 ```python
-from shelver import Corpus, Taxonomy
+from hmlc import Corpus, Taxonomy
 
 taxonomy = Taxonomy.from_tsv("taxonomy.tsv")
 taxonomy                       # Taxonomy(1,234 nodes, 3 levels with 63 / 520 / 651 nodes)
@@ -170,14 +170,14 @@ Corpus.from_texts(["...", "..."])                      # unlabelled, for predict
 `hmc/data/subsets.py` does. Seed 13 gives the nested subsets, and draw k of the 500-document setting uses seed
 12 + k.
 
-`Corpus.from_jsonl` reads one file. `shelver.load_dataset(folder)` reads a dataset folder in the research format
+`Corpus.from_jsonl` reads one file. `hmlc.load_dataset(folder)` reads a dataset folder in the research format
 and returns `Dataset(taxonomy, train, dev, test)`, with missing splits as `None`. The sketch in the brief read
 three files in one call and returned a tuple. One file per call keeps one return type.
 
 ### 2.3 Training
 
 ```python
-from shelver import HGLiClassConfig, HierarchicalGLiClass
+from hmlc import HGLiClassConfig, HierarchicalGLiClass
 
 model = HierarchicalGLiClass(taxonomy).fit(train, dev=dev)       # recommended preset
 model = HierarchicalGLiClass(taxonomy, preset="paper")           # the main runs of the paper
@@ -215,14 +215,14 @@ The rules for configuration:
 training loss and the dev hF1 per epoch. Callbacks are optional:
 
 ```python
-from shelver.callbacks import EarlyStopping, PrintMetrics
+from hmlc.callbacks import EarlyStopping, PrintMetrics
 model.fit(train, dev=dev, callbacks=[EarlyStopping(patience=3)])
 ```
 
 ### 2.4 Zero-Shot and Tuning
 
 ```python
-from shelver import ZeroShotGLiClass
+from hmlc import ZeroShotGLiClass
 
 zs = ZeroShotGLiClass(taxonomy)          # usable at once, with default settings and threshold
 zs.predict(texts)                        # warns once: settings and threshold not tuned
@@ -271,7 +271,7 @@ Prediction('d17', 3 labels above 0.42)
 ### 2.6 Evaluation
 
 ```python
-from shelver import evaluate
+from hmlc import evaluate
 
 report = evaluate(model, test)               # predicts test, uses the model's threshold
 report = evaluate(predictions, test)         # predictions made elsewhere
@@ -318,7 +318,7 @@ band 1 to 9                +##.#   [+##.#, +##.#]
 Several methods in one table:
 
 ```python
-table = shelver.compare([HierarchicalGLiClass(taxonomy), Hydra(taxonomy), ZeroShotGLiClass(taxonomy)],
+table = hmlc.compare([HierarchicalGLiClass(taxonomy), Hydra(taxonomy), ZeroShotGLiClass(taxonomy)],
                         train, dev, test)
 print(table)              # one row per method; arrows mark significant differences to the first
 table.to_frame()
@@ -327,7 +327,7 @@ table.to_frame()
 The research protocol, with one threshold tuned on dev predictions and applied to test predictions:
 
 ```python
-threshold, dev_hf1 = shelver.tune_threshold(dev_predictions, dev)
+threshold, dev_hf1 = hmlc.tune_threshold(dev_predictions, dev)
 report = evaluate(test_predictions.with_threshold(threshold), test)
 ```
 
@@ -335,7 +335,7 @@ report = evaluate(test_predictions.with_threshold(threshold), test)
 
 ```python
 model.save("my-model/")
-model = shelver.load("my-model/")                  # any method; or HierarchicalGLiClass.load(...)
+model = hmlc.load("my-model/")                  # any method; or HierarchicalGLiClass.load(...)
 
 model.taxonomy.add_node("11B99", parent="11B", name="Prime gaps, other")
 model.predict(texts)                               # the new node is scored, without retraining
@@ -352,7 +352,7 @@ time it predicts. A saved model stores its taxonomy, including the added nodes.
 ### 2.8 Forgiving Inputs, Clear Errors
 
 `fit`, `tune`, `predict` and `evaluate` accept a string, a list of strings, a list of dicts, a pandas
-DataFrame, a path to a JSONL file, a `Document`, or a `Corpus`. One function, `shelver.inputs.as_corpus`,
+DataFrame, a path to a JSONL file, a `Document`, or a `Corpus`. One function, `hmlc.inputs.as_corpus`,
 converts them all, so method code only ever sees a `Corpus`. Validation happens there and in `Taxonomy`, before
 any model is loaded. Examples of the messages:
 
@@ -362,10 +362,10 @@ Labels must include every ancestor of a node. Pass add_ancestors=True to Corpus.
 
 UnknownNodeError: document 'd3' has label '11B5', which is not in the taxonomy. Did you mean '11B05'?
 
-MissingExtraError: Annif needs the 'lexical' extra. Install it with: pip install "shelver[lexical]"
+MissingExtraError: Annif needs the 'lexical' extra. Install it with: pip install "hmlc[lexical]"
 
 ExternalMethodError: HiLL runs in its own environment, which is not set up yet.
-Run: shelver external setup hill
+Run: hmlc external setup hill
 
 EmptyCorpusError: the development set is empty. Pass at least about 100 labelled documents as dev,
 or leave dev out to hold out 10% of the training documents.
@@ -378,7 +378,7 @@ TaxonomyError: taxonomy.tsv, line 41: node '11B05' has level 2, but its parent '
 The pieces of the training loop are importable and replaceable:
 
 ```python
-from shelver.methods.hierarchical_gliclass import HierarchicalGLiClass, items, losses, label_texts
+from hmlc.methods.hierarchical_gliclass import HierarchicalGLiClass, items, losses, label_texts
 
 model = HierarchicalGLiClass(taxonomy, loss=losses.bce_with_rank(weight=1.0),
                              children=label_texts.RelevanceChildren(depth=2, words=40))
@@ -390,14 +390,14 @@ config can be saved. A saved model records the import path of a custom plug-in.
 ### 2.10 Command Line
 
 ```bash
-shelver methods                                       # the method table
-shelver train hierarchical-gliclass --data my-data/ --out my-model/ --set children=relevance --set depth=2
-shelver train zero-shot-gliclass --dev my-data/dev.jsonl --taxonomy my-data/taxonomy.tsv --out zs/
-shelver predict my-model/ new.jsonl --out predictions.jsonl.gz [--threshold 0.4] [--top 200]
-shelver evaluate my-model/ my-data/test.jsonl
-shelver evaluate predictions.jsonl.gz --gold test.jsonl --taxonomy taxonomy.tsv \
+hmlc methods                                       # the method table
+hmlc train hierarchical-gliclass --data my-data/ --out my-model/ --set children=relevance --set depth=2
+hmlc train zero-shot-gliclass --dev my-data/dev.jsonl --taxonomy my-data/taxonomy.tsv --out zs/
+hmlc predict my-model/ new.jsonl --out predictions.jsonl.gz [--threshold 0.4] [--top 200]
+hmlc evaluate my-model/ my-data/test.jsonl
+hmlc evaluate predictions.jsonl.gz --gold test.jsonl --taxonomy taxonomy.tsv \
     --dev-predictions predictions_dev.jsonl.gz --dev-gold dev.jsonl       # the research protocol
-shelver external setup hill                           # environments of the out-of-process methods
+hmlc external setup hill                           # environments of the out-of-process methods
 ```
 
 ### 2.11 What I Took From scikit-learn, transformers and locisimiles
@@ -476,7 +476,7 @@ class Classifier(ABC):
   loosest setting of the grid and record every decision. Every other setting is then evaluated exactly by
   replaying the walk on the recorded decisions, as in the research code.
 - **Saved model folder.**
-  - `shelver.json`: Shelver version, method name, config, preset, threshold, settings, training counts per node,
+  - `hmlc.json`: HMLC version, method name, config, preset, threshold, settings, training counts per node,
     history and the import paths of plug-ins;
   - `taxonomy.tsv`;
   - `model/`: the weights, with `save_pretrained` and safetensors;
@@ -506,10 +506,10 @@ methods/hierarchical_gliclass/
   model.py          HierarchicalGLiClass, the public class
 ```
 
-The GLiClass scorer is shared with `ZeroShotGLiClass` and lives in `shelver/backbones/gliclass.py`. It wraps
+The GLiClass scorer is shared with `ZeroShotGLiClass` and lives in `hmlc/backbones/gliclass.py`. It wraps
 `GLiClassModel` and `UniEncoderZeroShotClassificationPipeline.prepare_inputs`, which cut the text to the token
 budget and run length-sorted batches. The bge-m3 encoder for relevance children, entry points and the direct
-score is shared with `EmbeddingSimilarity` and lives in `shelver/backbones/embedder.py`.
+score is shared with `EmbeddingSimilarity` and lives in `hmlc/backbones/embedder.py`.
 
 ### 5.2 Config Fields and Research Defaults
 
@@ -548,11 +548,11 @@ dev like a single model.
 
 ### 5.3 Faithful-Port Notes
 
-These details decide whether Shelver reproduces the research numbers:
+These details decide whether HMLC reproduces the research numbers:
 
 1. **Prediction replays the loosest walk.** `hgli.py` walks the test documents with the loosest setting of the
    grid and decodes with the tuned setting (`apply`). With the bottom-up flow, this differs from a direct walk
-   with the tuned setting: the flow sees the decisions of the deeper nodes that the loose walk visited. Shelver
+   with the tuned setting: the flow sees the decisions of the deeper nodes that the loose walk visited. HMLC
    keeps the replay.
 2. **Out-of-memory batches are skipped and counted in training**, as in the research code, with a warning.
 3. **Teacher-forced decisions** (`decisions_*.jsonl.gz` for the error analysis) are an option for
@@ -567,7 +567,7 @@ These details decide whether Shelver reproduces the research numbers:
 
 ## 6. Evaluation
 
-`shelver/evaluation/` ports `hmc/evaluate.py` line by line and keeps its function names inside the module:
+`hmlc/evaluation/` ports `hmc/evaluate.py` line by line and keeps its function names inside the module:
 
 - **Closure:** `close`, and `predicted_sets` with the `s >= threshold` rule and nodes outside the taxonomy
   ignored.
@@ -596,7 +596,7 @@ The paired bootstrap follows `explore/i31_eval.py`:
 **Parity test.** `tests/fixtures/tiny/expected_metrics.json` holds the output of `hmc/evaluate.py` on the
 fixture predictions. A small script generates it once from a local research checkout, and the path to that
 checkout is an argument, so no path enters the repository. The test compares every field to 1e-12. A second
-test runs only when the environment variable `SHELVER_HMC_PATH` is set. It imports `hmc.evaluate` and compares
+test runs only when the environment variable `HMLC_HMC_PATH` is set. It imports `hmc.evaluate` and compares
 the two on random predictions.
 
 ---
@@ -644,25 +644,25 @@ Why each method is native or wrapped:
 - **Wrapped, in process:** Annif is a maintained PyPI package with a CLI and a Python API.
 - **Out of process:** MatchXML, UniDEC, HiLL and RADAr are large research codebases with old pins, on GitHub
   only (Section 1, items 3 and 4). Our drivers (`train_predict.py` for HiLL, RADAr and UniDEC, about 450 lines
-  each) are our code and ship with Shelver.
+  each) are our code and ship with HMLC.
 
 ### 7.2 Registry
 
 ```python
-shelver.list_methods()                    # MethodTable: prints as a table, .to_frame()
-shelver.get_method("hydra")          # the class; research names work as aliases ("hgli", "cond", ...)
-shelver.create("hydra", taxonomy, epochs=5)
+hmlc.list_methods()                    # MethodTable: prints as a table, .to_frame()
+hmlc.get_method("hydra")          # the class; research names work as aliases ("hgli", "cond", ...)
+hmlc.create("hydra", taxonomy, epochs=5)
 ```
 
 Every class registers itself with a decorator and a frozen `MethodInfo`. The fields are: name, aliases,
 family, kind, training data ("none", "a few hundred documents or more", ...), GPU ("no", "recommended",
 "required"), extras, new nodes, implementation, paper reference and status ("available" or "planned"). The CLI
-command `shelver methods` prints the same table.
+command `hmlc methods` prints the same table.
 
 ### 7.3 Recommended Method
 
 ```python
-# shelver/recommended.py
+# hmlc/recommended.py
 RECOMMENDED = Recommendation(method="hierarchical-gliclass", preset="relevance-2-bottom-up",
                              note="recommended, settings may change")
 
@@ -670,27 +670,27 @@ def recommended(taxonomy, **overrides) -> Classifier: ...
 ```
 
 `HierarchicalGLiClass` resolves its preset `"recommended"` through this constant. The README's quick start, the
-docs' "Choosing a method" page and the `shelver methods` table all read it.
+docs' "Choosing a method" page and the `hmlc methods` table all read it.
 
 ---
 
 ## 8. Out-of-Process Methods
 
-`shelver/methods/external/` holds one class per method, a shared base class and the environments:
+`hmlc/methods/external/` holds one class per method, a shared base class and the environments:
 
-- **`shelver external setup <method>`** clones the original repository at the commit of the paper's runs
-  into `~/.cache/shelver/external/<method>/code` (`SHELVER_EXTERNAL_HOME` moves it). It applies our
+- **`hmlc external setup <method>`** clones the original repository at the commit of the paper's runs
+  into `~/.cache/hmlc/external/<method>/code` (`HMLC_EXTERNAL_HOME` moves it). It applies our
   patches, creates a virtual environment with the Python version and the pins of the paper's runs (with uv
   when it is installed), and records the repository, the commit and the licence status in
-  `environment.json`. **`shelver external register`** records an existing checkout and Python instead.
+  `environment.json`. **`hmlc external register`** records an existing checkout and Python instead.
 - **The drivers** ship as package data (`methods/external/drivers/`): the research drivers of the paper's
-  runs with a save mode and a CPU fallback, and `shelver_driver.py` with a `train` and a `predict`
+  runs with a save mode and a CPU fallback, and `hmlc_driver.py` with a `train` and a `predict`
   command. The original code is never shipped.
 - **`fit`** writes `taxonomy.tsv`, `train.jsonl` and `dev.jsonl` to a temporary folder and runs
-  `shelver_driver.py train` in the method's environment. The driver trains, keeps the epoch with the best
-  dev hF1, saves the model and writes the dev scores, on which Shelver tunes the threshold. **`predict`**
-  runs `shelver_driver.py predict` with the documents and reads `predictions.jsonl.gz`.
-- **`save`** copies the model folder into `external/` of the Shelver folder; the output of every driver
+  `hmlc_driver.py train` in the method's environment. The driver trains, keeps the epoch with the best
+  dev hF1, saves the model and writes the dev scores, on which HMLC tunes the threshold. **`predict`**
+  runs `hmlc_driver.py predict` with the documents and reads `predictions.jsonl.gz`.
+- **`save`** copies the model folder into `external/` of the HMLC folder; the output of every driver
   run goes to `driver.log` there.
 - **Missing environment:** an `ExternalMethodError` names the setup command.
 - **Commits, licences and Python versions** are listed on the docs page of the four methods.
@@ -700,7 +700,7 @@ docs' "Choosing a method" page and the `shelver methods` table all read it.
 The tree as built (revised after the code review of 8 Dec 2026):
 
 ```
-src/shelver/
+src/hmlc/
   __init__.py              public API; method classes load on first use (module __getattr__)
   _version.py              __version__, set by the release workflow
   taxonomy/                tree.py (Node, Taxonomy), readers.py (TSV, edges, DataFrames, paths),
@@ -717,12 +717,12 @@ src/shelver/
   catalogue.py             MethodInfo and one entry per method, with the module of its class
   registry.py              MethodTable, methods, get_method, create, recommended
   recommended.py           RECOMMENDED: which method and preset are recommended (data only)
-  errors.py                ShelverError and its subclasses
-  cli.py                   shelver methods, train, predict, evaluate, external
+  errors.py                HMLCError and its subclasses
+  cli.py                   hmlc methods, train, predict, evaluate, external
   utils/
     device.py              the device, torch dtypes and autocast
     extras.py              require: MissingExtraError
-    logging.py             the "shelver" logger and progress bars
+    logging.py             the "hmlc" logger and progress bars
     workdir.py             temporary work folders removed with their model
   backbones/
     gliclass.py            the GLiClass scorer (cut texts, passes, batches)
@@ -780,7 +780,7 @@ Files follow `AGENTS.md`, which copies retexo's conventions:
 | `lexical` | `annif[omikuji]>=1.5,<2` | Python 3.11 or newer |
 | `docs` | `mkdocs`, `mkdocs-material`, `mkdocstrings[python]` | |
 | `dev` | `pytest`, `pytest-cov`, `poethepoet`, `ruff`, `mypy`, `pre-commit`, `python-semantic-release`, `build`, `twine`, and the docs packages | as in locisimiles |
-| `gui` | later | `shelver_gui` |
+| `gui` | later | `hmlc_gui` |
 
 The out-of-process methods have no extra (Section 8).
 
@@ -812,18 +812,9 @@ The out-of-process methods have no extra (Section 8).
 - **Other files:** `AGENTS.md`, `README.md`, `DEVELOPMENT.md`, `DOCUMENTATION.md`, `CHANGELOG.md` and `LICENSE`
   (MIT, author line as in locisimiles).
 
-**Settings Julian adds himself.** I never create or read tokens.
-
-1. A repository secret `GH_TOKEN`: a fine-grained token with contents write access to `julianschelb/shelver`,
-   for semantic-release.
-2. A pending trusted publisher on pypi.org. Project `shelver`, owner `julianschelb`, repository `shelver`,
-   workflow `release.yml`, environment `pypi`. A pending publisher does not reserve the name; the first upload
-   does.
-3. A GitHub environment `pypi`, with Julian as required reviewer.
-4. GitHub Pages from the `gh-pages` branch, after the first docs deploy has created it.
-5. Optionally, branch protection on `main` that requires the CI jobs.
-6. The repository variable `RELEASE_ENABLED` set to `true` when releases should start (added on
-   7 Dec 2026, so that a push of `feat:` commits releases nothing before Julian's go).
+**Publishing settings.** The current workflow in `DEVELOPMENT.md` supersedes the
+original plan for a personal token. The GitHub repository remains `julianschelb/shelver`.
+PyPI trusts `release.yml` in the protected `pypi` environment for the project `hmlc`.
 
 **Docs** use mkdocs-material with mkdocstrings, the theme and stylesheet of locisimiles. Their pages:
 
@@ -891,7 +882,7 @@ seed 1:
 
 - `HierarchicalGLiClass(preset="paper")`, tuned as both variants, and `Hydra`;
 - their dev hF1 is compared with the research runs' `dev_hf1`, with a target within about 0.5 points;
-- `shelver evaluate` on the research prediction files must reproduce their `metrics.json` exactly.
+- `hmlc evaluate` on the research prediction files must reproduce their `metrics.json` exactly.
 
 The comparison goes into the Phase 4 report.
 
@@ -925,11 +916,11 @@ Nothing is committed or pushed until Julian asks. Nothing is published to PyPI u
 
 ### Phase 2
 
-- **The registry is a catalogue, not class decorators.** `shelver/catalogue.py` holds one `MethodInfo`
-  per method with the module of its class, and `shelver/registry.py` imports a class only when it is asked
+- **The registry is a catalogue, not class decorators.** `hmlc/catalogue.py` holds one `MethodInfo`
+  per method with the module of its class, and `hmlc/registry.py` imports a class only when it is asked
   for. Decorators would need every method module imported, and so `torch` and `gliclass`, just to list the
-  methods. A test checks that `import shelver` loads none of `torch`, `scipy`, `pandas` and `gliclass`.
-- **The example dataset ships with the package** as `shelver.load_example()`: 15 nodes on 3 levels and 30
+  methods. A test checks that `import hmlc` loads none of `torch`, `scipy`, `pandas` and `gliclass`.
+- **The example dataset ships with the package** as `hmlc.load_example()`: 15 nodes on 3 levels and 30
   synthetic documents, two nodes without a training document. It is the test fixture and the data of the
   docs' examples, so that every example runs without downloads.
 - **The label prior is part of Phase 2.** It is the reference implementation of the `Classifier`
@@ -941,8 +932,8 @@ Nothing is committed or pushed until Julian asks. Nothing is published to PyPI u
   `scikit-learn` already.
 - **Label order in a prediction** is by level, then by score, best first.
 - **`taxonomy` and `corpus` are small packages** (the class, its readers, its validation), so that each
-  file stays near the 400 lines of `AGENTS.md`; `from shelver.taxonomy import Taxonomy` and
-  `from shelver.corpus import Corpus` work as before.
+  file stays near the 400 lines of `AGENTS.md`; `from hmlc.taxonomy import Taxonomy` and
+  `from hmlc.corpus import Corpus` work as before.
 
 ---
 
@@ -950,14 +941,14 @@ Nothing is committed or pushed until Julian asks. Nothing is published to PyPI u
 
 - **The four out-of-process methods followed at the end of Phase 3.** Their research drivers trained and
   predicted in one run and deleted their checkpoints, so each got a save mode (`--save_model`) and
-  `shelver_driver.py` a predict mode that rebuilds the saved model as the research timing scripts do.
+  `hmlc_driver.py` a predict mode that rebuilds the saved model as the research timing scripts do.
   They also got a CPU fallback for tests (the research drivers asserted a GPU). The epoch cap and the
   patience follow the research queue, which set them for these four as for the encoder baselines;
   MatchXML keeps patience -1. The MatchXML driver reads the dev documents in place of a test set through
   links in its own temporary folder, and keeps only the vectorizer and the label order of its converted
   data, so a saved model holds no training text.
-- **The registry function is `shelver.list_methods()`,** not `shelver.methods()`: the function shadowed
-  the subpackage `shelver.methods`, which broke `import shelver.methods.external...` and monkeypatching
+- **The registry function is `hmlc.list_methods()`,** not `hmlc.methods()`: the function shadowed
+  the subpackage `hmlc.methods`, which broke `import hmlc.methods.external...` and monkeypatching
   by module path.
 - **The seed ensemble K2 is a method of its own** (``hierarchical-gliclass-ensemble``), so that it
   saves and loads like every other method; the catalogue has 20 entries.
@@ -999,7 +990,7 @@ about 85 points. Every confirmed point was fixed; the parity checks were run aga
     config, the settings and the threshold. A failed second ``fit`` of an encoder method keeps
     the previous weights.
   - A callback that stopped training kept the later callbacks from running.
-  - Saved models depended on the locale's encoding; every file is UTF-8, ``shelver.json`` is
+  - Saved models depended on the locale's encoding; every file is UTF-8, ``hmlc.json`` is
     written last, a folder of other files is refused, and the hybrid's ``inf`` became ``None``,
     since strict JSON readers reject ``Infinity``.
   - Ties of equal scores came out in hash order, so a fusion differed between processes;
@@ -1011,7 +1002,7 @@ about 85 points. Every confirmed point was fixed; the parity checks were run aga
     transformers backend copied its cache twice per prompt.
   - ``epochs=0`` was read as "unset", and training changed the caller's random state.
 - **Structure.**
-  - ``import shelver`` no longer imports the method families (55 ms instead of 72 ms).
+  - ``import hmlc`` no longer imports the method families (55 ms instead of 72 ms).
   - The registry, the catalogue and the recommendation no longer import each other in circles;
     ``MethodInfo`` lives in the catalogue, ``recommended()`` in the registry, and the method owns
     its ``"recommended"`` preset.
@@ -1020,7 +1011,7 @@ about 85 points. Every confirmed point was fixed; the parity checks were run aga
   - The LLM methods share ``LLMMethod``; the agent takes the training index as a mixin
     (``RetrievalIndex``) instead of inheriting the RAG walk.
   - Saving moved to ``methods/persistence.py``, with ``_state`` hooks for small state in
-    ``shelver.json``; the member helpers, the epoch rules and the node embeddings
+    ``hmlc.json``; the member helpers, the epoch rules and the node embeddings
     (``NodeVectors``) each have one home.
   - The hooks of the encoder methods and the LLM helpers are private.
 - **Readability.**
@@ -1031,7 +1022,7 @@ about 85 points. Every confirmed point was fixed; the parity checks were run aga
     (``top_scores``, ``top_columns``, ``Corpus.gold``, ``Classifier._threshold_for``) replace
     a dozen copies each.
   - Protocols type the injected scorer, encoder and engine; mypy runs in strict mode.
-  - Every deliberate error is a subclass of ``ShelverError`` that names what to do.
+  - Every deliberate error is a subclass of ``HMLCError`` that names what to do.
 - **Speed** on 50,000 documents with 200 scores each: ``Predictions.to_frame`` 27 to 10 seconds,
   the evaluation with bands 21 to 12 seconds, the threshold tuning 8 to 6 seconds.
 - **Kept as they are, on purpose.**
@@ -1046,8 +1037,8 @@ about 85 points. Every confirmed point was fixed; the parity checks were run aga
 
 On the research server, CPU only, Python 3.11 with the package versions of the research GLiClass
 environment. For every run of the architecture pilot with stored development predictions, the research
-evaluator (`hmc/evaluate.py`) re-tuned the threshold, and Shelver did the same twice: with the port on plain
-dicts, and through the public API (`Predictions.read_jsonl`, `shelver.tune_threshold`, `shelver.evaluate`).
+evaluator (`hmc/evaluate.py`) re-tuned the threshold, and HMLC did the same twice: with the port on plain
+dicts, and through the public API (`Predictions.read_jsonl`, `hmlc.tune_threshold`, `hmlc.evaluate`).
 Only development files were read.
 
 | Taxonomy | Runs | Stored dev hF1 (range) | Same threshold | Same dev hF1 |
@@ -1061,7 +1052,7 @@ Only development files were read.
 | WOS | 31 | 77.0 to 82.1 hF1 | 31 | 31 |
 | zbMATH | 39 | 34.5 to 41.1 hF1 | 39 | 39 |
 
-- In all 197 runs, the threshold of Shelver equals the stored threshold, and Shelver's dev hF1 equals the
+- In all 197 runs, the threshold of HMLC equals the stored threshold, and HMLC's dev hF1 equals the
   stored dev hF1 exactly (for example, BGC `p_a2` seed 1: dev hF1 74.24 vs 74.24).
 - The port on plain dicts returns the research evaluator's metrics bit for bit in all 197 runs: hF1, hP,
   hR, macro F1 overall and per level, inconsistency, and tp, fp and fn per node.
@@ -1081,7 +1072,7 @@ Only development files were read.
 ### Check 1: Replay Parity of the Walk (7 Dec 2026)
 
 On the research server, CPU only. The architecture pilot stores, per run, the decisions of its
-loosest development walk and the tuned setting. Shelver's replay, bottom-up flow, decoders E and G,
+loosest development walk and the tuned setting. HMLC's replay, bottom-up flow, decoders E and G,
 seed ensemble K2 and tuning were run on these decisions, and the tuned dev hF1 and setting were
 compared with the stored ones.
 
@@ -1111,7 +1102,7 @@ normalisation per document, threshold 0.99), on the first 300 of its 1,000 devel
   only in the other, where a decision near the expand threshold opened another branch.
 - The scores differ by 0.0009 on average, 0.018 at the 99th percentile and 0.055 at most: the
   difference between bf16 on a GPU and fp32 on a CPU.
-- dev hF1 on these documents: 46.76 (Shelver) vs 46.75 (research).
+- dev hF1 on these documents: 46.76 (HMLC) vs 46.75 (research).
 
 ### Smoke Test of the Four Out-of-Process Methods on the CPU (7 Dec 2026)
 
@@ -1148,6 +1139,6 @@ Checks 1 to 3 were run again on the CPU after the changes of the review (Section
 Training the hierarchical GLiClass (variant A2) and HYDRA on 500 documents of BGC and WOS needs a GPU
 (about 15 minutes for BGC on an A40); both GPUs run the research queues. The check follows when a GPU
 is free; its target is the pilot's ``p_a2`` dev hF1 within about 0.5 points. The same GPU slot trains
-HiLL, RADAr, UniDEC and MatchXML on 500 BGC documents (seed 1) through Shelver; their target is the dev
+HiLL, RADAr, UniDEC and MatchXML on 500 BGC documents (seed 1) through HMLC; their target is the dev
 hF1 of the paper's runs of the same subset, within about 1 point, since bf16 kernels and data order may
 differ.

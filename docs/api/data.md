@@ -1,19 +1,19 @@
 # Taxonomy and Data
 
-::: shelver.taxonomy.Taxonomy
+::: hmlc.taxonomy.Taxonomy
 
-::: shelver.taxonomy.Node
+::: hmlc.taxonomy.Node
 
-::: shelver.documents.Document
+::: hmlc.documents.Document
 
-::: shelver.documents.LabelledDocument
+::: hmlc.documents.LabelledDocument
 
-::: shelver.corpus.Corpus
+::: hmlc.corpus.Corpus
 
-::: shelver.datasets.Dataset
+::: hmlc.datasets.Dataset
 
-::: shelver.datasets.load_dataset
+::: hmlc.datasets.load_dataset
 
-::: shelver.datasets.load_example
+::: hmlc.datasets.load_example
 
-::: shelver.inputs.as_corpus
+::: hmlc.inputs.as_corpus

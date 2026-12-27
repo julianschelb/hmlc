@@ -2,7 +2,7 @@
 
 import pytest
 
-from shelver import Document, LabelledDocument
+from hmlc import Document, LabelledDocument
 
 
 def test_ids_become_strings():

@@ -5,11 +5,11 @@ answer different questions. This policy accepts or abstains on candidate pairs.
 It does not estimate a calibrated probability for each pair.
 
 ```python
-import shelver
-from shelver.calibration import AcceptancePolicy
+import hmlc
+from hmlc.calibration import AcceptancePolicy
 
-data = shelver.load_example()
-model = shelver.NameMatch(data.taxonomy).fit(data.train, dev=data.dev[:4])
+data = hmlc.load_example()
+model = hmlc.NameMatch(data.taxonomy).fit(data.train, dev=data.dev[:4])
 design = data.dev[4:]
 policy = AcceptancePolicy.fit(
     model.predict(design), design, counts=data.train.label_counts(), policy="human"

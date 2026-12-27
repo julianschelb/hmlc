@@ -13,8 +13,8 @@ whether you have a GPU, and on whether nodes will be added later.
 
 ## Catalogue and local setup
 
-Use `shelver.list_methods()` to list the implemented entries.
-`shelver.get_method(name)` returns the class. `shelver.create(name, taxonomy)` constructs it.
+Use `hmlc.list_methods()` to list the implemented entries.
+`hmlc.get_method(name)` returns the class. `hmlc.create(name, taxonomy)` constructs it.
 The class name, its lowercase form and the registry name with underscores are also accepted.
 Aliases identify classes. Specify the preset, language, size and model revision separately.
 All entries support prediction, threshold tuning, evaluation, folder persistence and decision
@@ -22,9 +22,9 @@ summaries. The GLiClass rows marked **local** also support signed text effects o
 ordinary passes. Use [the family guides](methods/index.md) for variants.
 
 ```python
-import shelver
+import hmlc
 
-for method in shelver.list_methods():
+for method in hmlc.list_methods():
     print(method.name, method.explanations, method.setup_required())
 ```
 

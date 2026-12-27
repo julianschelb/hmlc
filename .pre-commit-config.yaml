@@ -21,7 +21,7 @@ repos:
           - numpy
           - pandas-stubs
         pass_filenames: false
-        entry: mypy src/shelver/
+        entry: mypy src/hmlc/
 
   # ── General file hygiene ──────────────────────────────────────────
   - repo: https://github.com/pre-commit/pre-commit-hooks

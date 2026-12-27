@@ -7,7 +7,7 @@ Usage:
 
 import argparse
 
-import shelver
+import hmlc
 
 
 def main() -> None:
@@ -17,10 +17,10 @@ def main() -> None:
     ap.add_argument("--device", default="auto")
     a = ap.parse_args()
 
-    data = shelver.load_dataset(a.folder) if a.folder else shelver.load_example()
-    model = shelver.ZeroShotGLiClass(data.taxonomy, preset=a.preset, device=a.device).tune(data.dev)
+    data = hmlc.load_dataset(a.folder) if a.folder else hmlc.load_example()
+    model = hmlc.ZeroShotGLiClass(data.taxonomy, preset=a.preset, device=a.device).tune(data.dev)
     print(model, model.settings)
-    print(shelver.evaluate(model, data.test, train=data.train))
+    print(hmlc.evaluate(model, data.test, train=data.train))
     print(model.predict(["Black holes bend the light of the stars behind them."])[0])
 
 
