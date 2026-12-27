@@ -169,6 +169,10 @@ class Taxonomy:
             node: The column of node ids.
             parent: The column of parent ids; an empty value or ``ROOT`` marks the top level.
             name: The column of names, or ``None`` if there is none.
+
+        Raises:
+            TaxonomyError: For a missing column, or a node that appears on several rows with
+                different parents. Rows that repeat a node with the same parent are accepted.
         """
         return cls(*parents_from_frame(frame, node, parent, name))
 

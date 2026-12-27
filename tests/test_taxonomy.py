@@ -44,6 +44,14 @@ class TestConstruction:
         t = Taxonomy.from_frame(frame)
         assert t.parent("S") == ROOT and t.path_text("SM") == "Science > Mathematics"
 
+    def test_from_frame_rejects_a_node_with_two_parents(self):
+        # A table may list a node on several rows; the rows must agree on its parent.
+        frame = pd.DataFrame({"node": ["A", "B", "A"], "parent": [None, None, "B"]})
+        with pytest.raises(TaxonomyError, match="rows 1 and 3.*two parents"):
+            Taxonomy.from_frame(frame, name=None)
+        repeated = pd.DataFrame({"node": ["A", "A"], "parent": [None, None]})
+        assert Taxonomy.from_frame(repeated, name=None).nodes == ("A",)
+
     def test_from_paths(self):
         t = Taxonomy.from_paths(["Science > Mathematics > Number theory", "Science > Physics"])
         assert len(t) == 4

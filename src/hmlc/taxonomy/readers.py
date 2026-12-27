@@ -109,11 +109,20 @@ def parents_from_frame(
             )
     parents: dict[str, str] = {}
     names: dict[str, str] = {}
+    first_row: dict[str, int] = {}
     name_column = frame[name].tolist() if name else [None] * len(frame)
-    for n, p, nm in zip(frame[node].tolist(), frame[parent].tolist(), name_column):
+    rows = zip(frame[node].tolist(), frame[parent].tolist(), name_column)
+    for row, (n, p, nm) in enumerate(rows, start=1):
         n = str(n)
         empty = p is None or p != p or str(p).strip() == ""  # p != p: a missing value (NaN)
-        parents[n] = ROOT if empty else str(p)
+        parent_of_row = ROOT if empty else str(p)
+        if parents.get(n, parent_of_row) != parent_of_row:
+            raise TaxonomyError(
+                f"rows {first_row[n]} and {row}: node {n!r} has two parents, {parents[n]!r} and "
+                f"{parent_of_row!r}. A taxonomy is a tree: keep one parent per node."
+            )
+        first_row.setdefault(n, row)
+        parents[n] = parent_of_row
         if name:
             names[n] = "" if nm is None or nm != nm else str(nm)
     return parents, names
