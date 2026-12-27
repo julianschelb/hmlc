@@ -813,7 +813,7 @@ The out-of-process methods have no extra (Section 8).
   (MIT, author line as in locisimiles).
 
 **Publishing settings.** The current workflow in `DEVELOPMENT.md` supersedes the
-original plan for a personal token. The GitHub repository remains `julianschelb/shelver`.
+original plan for a personal token. The GitHub repository is `julianschelb/hmlc`.
 PyPI trusts `release.yml` in the protected `pypi` environment for the project `hmlc`.
 
 **Docs** use mkdocs-material with mkdocstrings, the theme and stylesheet of locisimiles. Their pages:

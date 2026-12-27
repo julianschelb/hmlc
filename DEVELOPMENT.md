@@ -10,8 +10,8 @@ This guide covers the setup and the workflows for working on HMLC.
 ## Setup
 
 ```bash
-git clone https://github.com/julianschelb/shelver.git
-cd shelver
+git clone https://github.com/julianschelb/hmlc.git
+cd hmlc
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 pre-commit install && pre-commit install --hook-type commit-msg
@@ -90,7 +90,7 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 ### Publish HMLC
 
 Preview the next version locally with `semantic-release version --print`.
-In GitHub, open [Release](https://github.com/julianschelb/shelver/actions/workflows/release.yml),
+In GitHub, open [Release](https://github.com/julianschelb/hmlc/actions/workflows/release.yml),
 select **Run workflow** and choose `main`. This runs CI again without deploying the documentation.
 If the tests pass and the commits warrant a version change, semantic-release updates
 `pyproject.toml`, `src/hmlc/_version.py` and `CHANGELOG.md`, creates a tag and publishes
@@ -98,7 +98,7 @@ a GitHub release. Check the version and the two distributions before approving t
 `pypi` deployment in the same run. Declining the upload leaves the GitHub release in place.
 
 Only the upload job can request a PyPI identity. The trusted publisher for project `hmlc`
-uses repository `julianschelb/shelver`, workflow `release.yml` and environment `pypi`.
+uses repository `julianschelb/hmlc`, workflow `release.yml` and environment `pypi`.
 Restrict that environment to the `main` branch and require the repository owner's review.
 The first approved upload creates the PyPI project. A pending publisher does not reserve the name.
 GitHub supplies its own workflow token. No personal token or PyPI secret is needed.

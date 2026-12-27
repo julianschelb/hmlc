@@ -1,8 +1,8 @@
 site_name: HMLC
 site_description: Assign documents to the nodes of a taxonomy, with one API for training, prediction and evaluation.
-site_url: https://julianschelb.github.io/shelver/
-repo_url: https://github.com/julianschelb/shelver
-repo_name: julianschelb/shelver
+site_url: https://julianschelb.github.io/hmlc/
+repo_url: https://github.com/julianschelb/hmlc
+repo_name: julianschelb/hmlc
 
 theme:
   name: material
@@ -36,7 +36,7 @@ extra_css:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/julianschelb/shelver
+      link: https://github.com/julianschelb/hmlc
   generator: false
 
 copyright: MIT License

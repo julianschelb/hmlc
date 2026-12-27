@@ -1,8 +1,8 @@
 # HMLC
 
-[![CI](https://github.com/julianschelb/shelver/actions/workflows/ci.yml/badge.svg)](https://github.com/julianschelb/shelver/actions/workflows/ci.yml)
-[![Docs](https://img.shields.io/badge/docs-julianschelb.github.io%2Fshelver-blue)](https://julianschelb.github.io/shelver/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/julianschelb/shelver/blob/main/LICENSE)
+[![CI](https://github.com/julianschelb/hmlc/actions/workflows/ci.yml/badge.svg)](https://github.com/julianschelb/hmlc/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-julianschelb.github.io%2Fhmlc-blue)](https://julianschelb.github.io/hmlc/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/julianschelb/hmlc/blob/main/LICENSE)
 
 **Hierarchical multilabel text classification in Python.**
 
@@ -11,10 +11,10 @@ HMLC assigns labels from several branches of a taxonomy and includes their ances
 
 ## Quick start
 
-Install from GitHub with Python 3.11 to 3.14.
+Install from [PyPI](https://pypi.org/project/hmlc/) with Python 3.11 to 3.14.
 
 ```bash
-python -m pip install git+https://github.com/julianschelb/shelver.git
+python -m pip install hmlc
 ```
 
 Try the built-in name matcher on the example taxonomy. It runs offline.
@@ -52,7 +52,7 @@ model.fit(data.train, dev=data.dev)
 print(hmlc.evaluate(model, data.test))
 ```
 
-[Use your own data](https://github.com/julianschelb/shelver/blob/main/docs/data-format.md) ·
-[Choose a method](https://github.com/julianschelb/shelver/blob/main/docs/choosing-a-method.md) ·
-[Run the examples](https://github.com/julianschelb/shelver/tree/main/examples) ·
-[Command line](https://github.com/julianschelb/shelver/blob/main/docs/cli.md)
+[Use your own data](https://github.com/julianschelb/hmlc/blob/main/docs/data-format.md) ·
+[Choose a method](https://github.com/julianschelb/hmlc/blob/main/docs/choosing-a-method.md) ·
+[Run the examples](https://github.com/julianschelb/hmlc/tree/main/examples) ·
+[Command line](https://github.com/julianschelb/hmlc/blob/main/docs/cli.md)

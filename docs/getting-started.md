@@ -1,12 +1,13 @@
 # Getting started
 
-Install from a checkout using Python 3.11 to 3.14.
-For a wheel, replace `.` with the path to the wheel.
-Installation needs the dependencies, including Torch. A local wheelhouse can supply them offline.
+Install HMLC from [PyPI](https://pypi.org/project/hmlc/) with Python 3.11 to 3.14.
 
 ```bash
-python -m pip install .
+python -m pip install hmlc
 ```
+
+To install from a checkout, replace `hmlc` with `.` or use the path to a wheel.
+Installation needs the dependencies, including Torch. A local wheelhouse can supply them offline.
 
 HMLC assigns several labels to a document in a tree of categories.
 Try the bundled 15-node taxonomy with a simple name matcher.

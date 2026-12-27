@@ -44,11 +44,11 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://julianschelb.github.io/shelver/"
-Documentation = "https://julianschelb.github.io/shelver/"
-Repository = "https://github.com/julianschelb/shelver"
-Changelog = "https://github.com/julianschelb/shelver/blob/main/CHANGELOG.md"
-Issues = "https://github.com/julianschelb/shelver/issues"
+Homepage = "https://julianschelb.github.io/hmlc/"
+Documentation = "https://julianschelb.github.io/hmlc/"
+Repository = "https://github.com/julianschelb/hmlc"
+Changelog = "https://github.com/julianschelb/hmlc/blob/main/CHANGELOG.md"
+Issues = "https://github.com/julianschelb/hmlc/issues"
 
 [project.optional-dependencies]
 llm = [

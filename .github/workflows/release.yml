@@ -1,6 +1,6 @@
 name: Release
 
-# PyPI trusts this filename in julianschelb/shelver and the pypi environment.
+# PyPI trusts this filename in julianschelb/hmlc and the pypi environment.
 # Manual runs check main again. Automatic releases are opt-in for successful pushes.
 on:
   workflow_dispatch:
