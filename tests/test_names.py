@@ -152,6 +152,15 @@ def test_no_name_of_the_main_api_warns(data):
         hmlc.load_model("label-prior", data.taxonomy).finetune(data.train, dev=data.dev)
 
 
+def test_a_damaged_metadata_file_is_named(data, tmp_path):
+    hmlc.load_model("label-prior", data.taxonomy).finetune(data.train, dev=data.dev).save(
+        tmp_path / "prior"
+    )
+    (tmp_path / "prior" / "hmlc.json").write_text("{not json")
+    with pytest.raises(ModelFolderError, match="hmlc.json"):
+        hmlc.load_model(tmp_path / "prior")
+
+
 def test_an_unknown_family_is_refused_with_the_families():
     with pytest.raises(ConfigError, match="zero-shot"):
         hmlc.list_methods(family="nope")

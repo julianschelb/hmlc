@@ -117,3 +117,4 @@ These changes correct results that were wrong without any sign of it, or make an
 | Messages name the file | Errors about a restart point, a model folder or a trace name the path and say what differs |
 | `hmlc methods --family` and `list_methods(family=...)` refuse an unknown family | The message lists the families. Before, the table was empty |
 | `hmlc evaluate` reads the labelled documents from a file of any name | A file that did not end in `.jsonl` was read as one text |
+| A damaged `hmlc.json` raises a `ModelFolderError` | The message names the file. Before, the error came from the JSON reader |

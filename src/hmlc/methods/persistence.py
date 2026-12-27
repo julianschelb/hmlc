@@ -216,7 +216,12 @@ def _read_state(folder: Path) -> dict[str, Any]:
         raise ModelFolderError(
             f"{folder} holds no saved model (no {STATE_FILE}). Pass the folder given to model.save."
         )
-    state = read_json(state_file)
+    try:
+        state = read_json(state_file)
+    except ValueError as error:  # no JSON, or no UTF-8
+        raise ModelFolderError(
+            f"{state_file} cannot be read ({error}). Restore the complete saved folder."
+        ) from error
     if not isinstance(state, dict) or state.get("format") not in (LEGACY_FORMAT, FORMAT_VERSION):
         found = state.get("format") if isinstance(state, dict) else type(state).__name__
         raise ModelFolderError(
