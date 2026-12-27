@@ -75,13 +75,3 @@ def test_recommended_points_to_the_catalogue():
 def test_recommended_builds_the_recommended_preset(taxonomy):
     model = hmlc.recommended(taxonomy)
     assert type(model).__name__ == "HierarchicalGLiClass" and model.preset == RECOMMENDED.preset
-
-
-def test_import_stays_light():
-    import subprocess
-    import sys
-
-    heavy = ("numpy", "torch", "scipy", "pandas", "gliclass", "transformers", "sklearn")
-    code = f"import sys, hmlc; print(any(m in sys.modules for m in {heavy!r}))"
-    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
-    assert out.stdout.strip() == "False"

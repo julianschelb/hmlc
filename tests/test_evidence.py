@@ -15,7 +15,7 @@ def walker(data, scorer=None, **kwargs):
     return hmlc.HierarchicalGLiClass(data.taxonomy, scorer=scorer or FakeScorer(), **kwargs)
 
 
-def test_reuse(data):
+def test_a_traced_prediction_is_reused_and_refused_once_the_model_changes(data):
     model = walker(data, expand_thresholds=(0.9,))
     doc = "Unrelated."
     with pytest.warns(hmlc.HMLCWarning):
@@ -36,7 +36,7 @@ def test_reuse(data):
         e.why_not("S")
 
 
-def test_products(data):
+def test_the_product_of_the_last_edge_is_the_score(data):
     model = walker(data, expand_thresholds=(0.001,), bottom_up=(1.0,))
     with pytest.warns(hmlc.HMLCWarning):
         e = model.explain("quantum", node="SPQ")
@@ -46,7 +46,7 @@ def test_products(data):
     assert e.edges[-1].product == e.score
 
 
-def test_controls(data):
+def test_sentence_effects_agree_with_their_controls(data):
     model = walker(data, expand_thresholds=(0.001,))
     doc = "irrelevant. Quantum physics. unrelated. Quantum physics."
     with pytest.warns(hmlc.HMLCWarning):
@@ -65,7 +65,7 @@ def test_controls(data):
         assert b - a == d - c and a // 14 == c // 14
 
 
-def test_truncated(data):
+def test_evidence_stays_inside_the_visible_text(data):
     class Short(FakeScorer):
         def visible_end(self, text, labels):
             return min(8, len(text))
@@ -91,7 +91,7 @@ def test_offsets_and_diagnostics():
 
 
 @pytest.mark.parametrize("value", [math.nan, 1.1])
-def test_bad_row(data, value):
+def test_a_scorer_row_outside_zero_to_one_is_refused(data, value):
     class Broken(FakeScorer):
         def score(self, items):
             return [[value] * len(names) for _, _, names, _ in items]

@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from hmlc import Corpus, Document, EmptyCorpusError, LabelError
+from hmlc import Corpus, CorpusError, Document, EmptyCorpusError, LabelError, UnknownNodeError
 from hmlc.inputs import as_corpus
 
 
@@ -22,7 +22,7 @@ def test_path_as_string_and_path(example_dir, taxonomy):
 
 
 def test_missing_file(tmp_path):
-    with pytest.raises(Exception, match="does not exist"):
+    with pytest.raises(CorpusError, match="does not exist"):
         as_corpus(str(tmp_path / "nothing.jsonl"))
 
 
@@ -37,7 +37,7 @@ def test_records_frame_document(taxonomy):
 
 def test_corpus_is_checked_against_a_new_taxonomy(data):
     other = data.taxonomy.without(["SM"])
-    with pytest.raises(Exception, match="not in the taxonomy"):
+    with pytest.raises(UnknownNodeError, match="not in the taxonomy"):
         as_corpus(data.train, taxonomy=other)
 
 

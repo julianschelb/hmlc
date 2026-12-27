@@ -10,26 +10,31 @@ from hmlc.methods.hierarchical_gliclass import items, label_texts, training
 from hmlc.methods.hierarchical_gliclass.tree import ChunkTree
 
 
-def test_full_policy(data):
-    model = hmlc.recommended(data.taxonomy)
-    c = model.config
+def test_the_recommended_preset_is_the_full_recipe(data):
+    c = hmlc.recommended(data.taxonomy).config
     assert c == hmlc.HierarchicalGLiClass(data.taxonomy, preset="paper-full-v1").config
     assert c.mask_loss and c.mask_parents and c.max_items == 0
     assert c.bottom_up == (0.0,) and c.label_children == "static" and c.label_words == 20
+
+
+def test_the_masks_give_unsupported_nodes_no_target_and_no_wrong_branch(data):
     tree = ChunkTree(
         data.taxonomy, label_texts.LabelTexts(data.taxonomy, "static"), lambda _: 1, 100
     )
+    # One training document: every node outside its labels has no training document.
     gold = [frozenset({"S", "SP", "SPQ"})]
-    batches = items.build_items(gold, tree, 2, random.Random(1), mask_loss=True, mask_parents=True)
-    assert [row[1] for row in batches] == [["S", "A"], ["SM", "SP", "SB"], ["SPQ", "SPA"]]
-    assert batches[-1][-1] == [1, None]
-    _, mask, _ = training.batch_tensors([batches[-1]], 2, c, None, "cpu")
+    masked = items.build_items(gold, tree, 2, random.Random(1), mask_loss=True, mask_parents=True)
+    assert [chunk for _, chunk, _, _ in masked] == [["S", "A"], ["SM", "SP", "SB"], ["SPQ", "SPA"]]
+    assert masked[-1][-1] == [1, None]  # SPA is unsupported, so it has no target
+    config = hmlc.recommended(data.taxonomy).config
+    _, mask, _ = training.batch_tensors([masked[-1]], 2, config, None, "cpu")
     assert mask.tolist() == [[1, 0]]
+    # Without mask_parents, the unsupported inner nodes SM and SB are drawn as wrong branches.
     assert len(items.build_items(gold, tree, 2, random.Random(1), mask_loss=True)) == 5
 
 
 @pytest.mark.parametrize("count", [1, 4, 5, 8, 9, 13])
-def test_gradient_matches_actual_items(count):
+def test_a_group_gradient_is_the_mean_over_its_real_items(count):
     import torch
 
     from hmlc.training import batches
@@ -66,7 +71,7 @@ class TrainScorer(FakeScorer):
         return self.model(x).expand(len(texts), max(map(len, labels)))
 
 
-def test_resume(data, tmp_path):
+def test_a_resumed_run_ends_with_the_weights_of_an_uninterrupted_one(data, tmp_path):
     import torch
 
     path = tmp_path / "restart.pt"
@@ -98,7 +103,7 @@ def test_resume(data, tmp_path):
         assert row["batches"] == (row["items"] + 4) // 5
 
 
-def test_variable_items_and_cap(data):
+def test_epochs_of_different_length_are_planned_and_a_cap_keeps_every_document(data):
     def sampler(gold, tree, config, rng):
         rows = items.build_items(gold, tree, config.negatives, rng)
         return rows + rows[: rng.randint(1, 12)]
@@ -128,7 +133,7 @@ def test_variable_items_and_cap(data):
 
 
 @pytest.mark.parametrize("failure", ["oom", "nan"])
-def test_failed_update(data, failure, tmp_path):
+def test_a_failed_update_leaves_a_model_that_cannot_predict_or_be_saved(data, failure, tmp_path):
     import torch
 
     class Broken(TrainScorer):
@@ -151,7 +156,7 @@ def test_failed_update(data, failure, tmp_path):
         m.save(tmp_path / "broken")
 
 
-def test_unknown_loss():
+def test_a_fully_masked_batch_has_no_loss_and_no_gradient():
     import torch
 
     from hmlc.methods.hierarchical_gliclass.losses import bce
@@ -163,7 +168,7 @@ def test_unknown_loss():
     assert value.item() == 0 and not x.grad.count_nonzero()
 
 
-def test_training_stream_preserved(data, tmp_path):
+def test_training_leaves_the_random_stream_of_the_caller_untouched(data, tmp_path):
     state = random.getstate()
     path = tmp_path / "checkpoint"
     for resume in (False, True):

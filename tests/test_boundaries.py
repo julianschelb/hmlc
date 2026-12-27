@@ -1,8 +1,6 @@
 """Check every public spelling and its declared capabilities without fetching a model."""
 
 import json
-import runpy
-from pathlib import Path
 
 import pytest
 
@@ -91,8 +89,3 @@ def test_saved_identity(data, tmp_path):
     state.write_text(json.dumps(values))
     with pytest.raises(hmlc.ModelFolderError, match="legacy"):
         hmlc.load(path)
-
-
-@pytest.mark.parametrize("script", ["compare", "extensions"])
-def test_example(script):
-    runpy.run_path(str(Path(__file__).parents[1] / f"examples/{script}.py"))

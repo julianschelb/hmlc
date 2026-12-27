@@ -31,7 +31,7 @@ class TestLabelTexts:
         labels = label_texts.LabelTexts(taxonomy, "static", depth=2, words=4)
         assert labels.static["S"] == "Science (Biology; Mathematics; Physics; Genetics;)"
 
-    def test_none(self, taxonomy):
+    def test_without_children_the_label_text_is_the_path(self, taxonomy):
         assert label_texts.LabelTexts(taxonomy, "none").static["S"] == "Science"
 
     def test_relevance_orders_by_similarity(self, taxonomy):
@@ -67,7 +67,7 @@ class TestTreeItemsLosses:
         small = ChunkTree(taxonomy, labels, lambda t: 10, label_budget=15, chunk_size=32)
         assert all(len(p) == 1 for p in small.chunks["S"])
 
-    def test_items(self, data):
+    def test_a_document_gives_items_for_its_path_and_two_wrong_branches(self, data):
         labels = label_texts.LabelTexts(data.taxonomy, "static")
         tree = ChunkTree(data.taxonomy, labels, lambda t: 1, 1000)
         gold = [frozenset({"S", "SM", "SMN"})]
@@ -76,11 +76,11 @@ class TestTreeItemsLosses:
         assert nodes[:3] == [("S", "A"), ("SM", "SP", "SB"), ("SMN", "SMG")]
         assert out[0][3] == [1.0, 0.0] and len(out) == 5  # root, S, SM, and two wrong branches
 
-    def test_prior_logits(self, taxonomy):
+    def test_the_prior_favours_nodes_with_more_training_documents(self, taxonomy):
         prior = losses.prior_logits(taxonomy.parent_map(), [frozenset({"S", "SM"})] * 3)
         assert prior["S"] > prior["A"] and prior["SM"] > prior["SP"]
 
-    def test_losses(self):
+    def test_bce_skips_masked_children_and_the_rank_loss_adds_to_it(self):
         torch = pytest.importorskip("torch")
         logits = torch.tensor([[2.0, -1.0, 0.0]])
         targets = torch.tensor([[1.0, 0.0, 0.0]])
@@ -118,21 +118,34 @@ class TestWalkAndReplay:
         for lo, st in zip(loose, strict):
             assert walk.replay(tree, lo, 0.3, 3) == pytest.approx(walk.replay(tree, st, 0.3, 3))
 
-    def test_decoders(self, taxonomy):
-        tree = self.tree(taxonomy)
-        dec = {"S": 0.9, "A": 0.8, "SM": 0.5, "SP": 0.45, "SB": 0.1}
-        raised = decoding.relative(tree, dec, 0.05, 5, 0.0, rho=0.8)
+    DECISIONS = {"S": 0.9, "A": 0.8, "SM": 0.5, "SP": 0.45, "SB": 0.1}
+
+    def test_the_relative_decoder_raises_a_sibling_close_to_the_best(self, taxonomy):
+        # SP (0.45) reaches 0.8 times the best sibling SM (0.5), so it is raised to 0.5.
+        raised = decoding.relative(self.tree(taxonomy), self.DECISIONS, 0.05, 5, 0.0, rho=0.8)
         assert raised["SP"] == pytest.approx(0.9 * 0.5)
-        expected = decoding.expected_hf1(tree, dec, 0.05, 5, 0.0, alpha=1.0)
+
+    def test_the_expected_hf1_decoder_scores_chosen_nodes_between_a_half_and_one(self, taxonomy):
+        expected = decoding.expected_hf1(
+            self.tree(taxonomy), self.DECISIONS, 0.05, 5, 0.0, alpha=1.0
+        )
         assert (
             min(v for v in expected.values() if v >= 0.5) >= 0.5 and max(expected.values()) <= 1.0
         )
-        both = decoding.combine_direct(tree, walk.replay(tree, dec, 0.05, 5), {"SMN": 0.7}, 1.0)
+
+    def test_a_direct_score_lifts_the_node_and_its_ancestors(self, taxonomy):
+        tree = self.tree(taxonomy)
+        paths = walk.replay(tree, self.DECISIONS, 0.05, 5)
+        both = decoding.combine_direct(tree, paths, {"SMN": 0.7}, 1.0)
         assert both["SMN"] == 0.7 and both["SM"] >= 0.7 and both["S"] >= 0.7
+
+    def test_averaging_counts_a_missing_node_as_zero(self):
         assert decoding.average([{"a": 1.0}, {"a": 0.0, "b": 1.0}]) == {"a": 0.5, "b": 0.5}
+
+    def test_normalising_divides_by_the_best_score_of_the_document(self):
         assert decoding.per_doc_norm([("a", 0.5), ("b", 0.25)]) == [("a", 1.0), ("b", 0.5)]
 
-    def test_grid_orders(self):
+    def test_the_grid_keeps_the_order_of_the_research_scripts(self):
         plain = list(tuning.setting_grid((0.1, 0.05), (5, 3), (0.0, 1.0)))
         assert [(s["bottom_up"], s["expand_threshold"], s["max_children"]) for s in plain[:3]] == [
             (0.0, 0.05, 3),
@@ -160,7 +173,7 @@ class TestModel:
         preds = m.predict(["Black holes bend the light of distant stars, a question of physics."])
         assert preds[0].top(1)[0].node in {"S", "SP", "SPA"}
 
-    def test_report(self, data):
+    def test_a_tuned_walk_gives_consistent_predictions(self, data):
         m = model(data).fit(dev=data.dev)
         report = hmlc.evaluate(m, data.test, train=data.train)
         assert 0 < report.hf1 <= 1 and report.inconsistency == 0.0
@@ -176,13 +189,13 @@ class TestModel:
             "random-walks",
         ],
     )
-    def test_presets_tune(self, data, preset):
+    def test_every_preset_tunes_and_predicts(self, data, preset):
         m = model(data, preset=preset).fit(dev=data.dev)
         assert m.settings["dev_hf1"] > 0
         assert len(m.predict(data.test)) == 8
 
     @pytest.mark.parametrize("decoder", ["relative", "expected_hf1"])
-    def test_decoders_tune(self, data, decoder):
+    def test_a_decoder_adds_its_parameter_to_the_settings(self, data, decoder):
         m = model(data, decoder=decoder, bottom_up=(0.0, 0.6)).fit(dev=data.dev)
         assert ("rho" if decoder == "relative" else "alpha") in m.settings
 
