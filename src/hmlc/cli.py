@@ -1,5 +1,10 @@
 # cli.py
-"""The command-line tool: ``hmlc methods``, ``train``, ``predict``, ``explain``, ``evaluate`` and ``external``.
+"""The command-line tool of HMLC.
+
+The commands are ``hmlc methods``, ``train``, ``predict``, ``explain``, ``evaluate`` and
+``external``. Results go to standard output and errors to standard error. The exit code is 0 on
+success and 2 for a wrong command line, a file that is missing or cannot be written, and an
+error HMLC raises on purpose.
 
 Examples:
     ```bash
@@ -18,14 +23,26 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from hmlc._version import __version__
 from hmlc.errors import HMLCError
 from hmlc.methods.external.environments import SPECS
 from hmlc.predictions import TOP_NODES
+
+EXAMPLES = """examples:
+  hmlc methods
+  hmlc train label-prior --data my-data/ --out prior/
+  hmlc predict prior/ new.jsonl --out predictions.jsonl.gz
+  hmlc evaluate prior/ my-data/test.jsonl
+  hmlc explain prior/ "A text about jazz." --node AMJ
+
+Run "hmlc COMMAND --help" for the options of a command.
+"""
 
 
 class UsageError(HMLCError, ValueError):
@@ -47,9 +64,12 @@ def _methods(args: argparse.Namespace) -> int:
 def _train(args: argparse.Namespace) -> int:
     from hmlc.corpus import Corpus
     from hmlc.datasets import load_dataset
+    from hmlc.methods.persistence import check_target
     from hmlc.registry import get_method
     from hmlc.taxonomy import Taxonomy
 
+    # The output folder is checked first: a refused folder must not cost a training run.
+    check_target(args.out)
     taxonomy, train, dev = None, None, None
     if args.data:
         data = load_dataset(args.data)
@@ -76,9 +96,11 @@ def _predict(args: argparse.Namespace) -> int:
     from hmlc.corpus import Corpus
     from hmlc.methods.base import load
 
+    _check_writable(args.out)  # before the model runs, not after
     model = load(args.model, device=args.device)
     docs = Corpus.from_jsonl(args.input)
     predictions = model.predict(docs, threshold=args.threshold, top=args.top)
+    Path(args.out).resolve().parent.mkdir(parents=True, exist_ok=True)
     predictions.to_jsonl(args.out, top=args.top, labels=True)
     print(f"{predictions!r}, written to {args.out}")
     return 0
@@ -147,6 +169,26 @@ def _evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _external(args: argparse.Namespace) -> int:
+    from hmlc.methods.external import environments as environment
+
+    if args.action == "status":
+        for name, state in environment.status().items():
+            print(f"{name:10}{state}")
+        return 0
+    if not args.method:
+        raise UsageError(f"name the method: hmlc external {args.action} hill")
+    if args.action == "register":
+        if not (args.code_dir and args.python):
+            raise UsageError("register needs --code-dir and --python.")
+        env = environment.register(args.method, args.code_dir, args.python)
+    else:
+        print(f"setting up {args.method}: cloning, patching and installing (this takes a while)")
+        env = environment.setup(args.method, python=args.python_version)
+    print(f"{args.method}: {env.code_dir} with {env.python}")
+    return 0
+
+
 # =============================================================================
 # Parser
 # =============================================================================
@@ -157,8 +199,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="hmlc",
         description="Assign documents to the nodes of a taxonomy: train, predict, evaluate.",
+        epilog=EXAMPLES,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("-q", "--quiet", action="store_true", help="only print results")
+    parser.add_argument("--version", action="version", version=f"hmlc {__version__}")
+    parser.add_argument(
+        "-q", "--quiet", action="store_true", help="only print results (before the command)"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("methods", help="list the methods with their data and GPU needs")
@@ -185,7 +232,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("input", help="documents (JSONL with id and text)")
     p.add_argument("--out", required=True, help="the prediction file, such as predictions.jsonl.gz")
     p.add_argument("--threshold", type=float, help="a threshold instead of the model's")
-    p.add_argument("--top", type=int, default=TOP_NODES, help="nodes kept per document")
+    p.add_argument("--top", type=_positive, default=TOP_NODES, help="nodes kept per document")
     p.add_argument("--device", default="auto")
     p.set_defaults(func=_predict)
 
@@ -229,24 +276,25 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _external(args: argparse.Namespace) -> int:
-    from hmlc.methods.external import environments as environment
+def _check_writable(path: str) -> None:
+    """Refuse an output file whose folder cannot be created or written."""
+    target = Path(path).resolve()
+    if target.is_dir():
+        raise UsageError(f"{path} is a folder. Give --out the name of a file.")
+    parent = next(p for p in (target.parent, *target.parent.parents) if p.exists())
+    if not os.access(parent, os.W_OK | os.X_OK):
+        raise UsageError(f"{path} cannot be written: there is no permission to write in {parent}.")
 
-    if args.action == "status":
-        for name, state in environment.status().items():
-            print(f"{name:10}{state}")
-        return 0
-    if not args.method:
-        raise UsageError(f"name the method: hmlc external {args.action} hill")
-    if args.action == "register":
-        if not (args.code_dir and args.python):
-            raise UsageError("register needs --code-dir and --python.")
-        env = environment.register(args.method, args.code_dir, args.python)
-    else:
-        print(f"setting up {args.method}: cloning, patching and installing (this takes a while)")
-        env = environment.setup(args.method, python=args.python_version)
-    print(f"{args.method}: {env.code_dir} with {env.python}")
-    return 0
+
+def _positive(text: str) -> int:
+    """A whole number of at least 1, for argparse."""
+    try:
+        value = int(text)
+    except ValueError:
+        value = 0
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"expected a whole number of at least 1, not {text!r}")
+    return value
 
 
 def _setting(text: str) -> tuple[str, Any]:
@@ -266,7 +314,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     logging.basicConfig(level=logging.WARNING if args.quiet else logging.INFO, format="%(message)s")
     try:
         return int(args.func(args))
-    except HMLCError as error:
+    except (HMLCError, OSError) as error:
+        # A file that is missing or cannot be written is the user's to fix, like a wrong
+        # argument, so it gets a line and not a traceback.
         print(f"error: {error}", file=sys.stderr)
         return 2
 

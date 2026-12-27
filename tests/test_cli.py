@@ -1,9 +1,11 @@
 """Tests of the command-line tool."""
 
 import json
+from pathlib import Path
 
 import pytest
 
+import hmlc
 from hmlc.cli import main
 
 
@@ -86,3 +88,97 @@ def test_bad_setting(tmp_path, example_dir, capsys):
     ]
     assert main(args) == 2
     assert "Did you mean 'seed'" in capsys.readouterr().err
+
+
+def test_version(capsys):
+    import hmlc
+
+    with pytest.raises(SystemExit) as stop:
+        main(["--version"])
+    assert stop.value.code == 0
+    assert capsys.readouterr().out.strip() == f"hmlc {hmlc.__version__}"
+
+
+def test_help_shows_examples(capsys):
+    with pytest.raises(SystemExit):
+        main(["--help"])
+    assert "hmlc train label-prior --data my-data/ --out prior/" in capsys.readouterr().out
+
+
+def test_train_checks_the_output_folder_before_it_trains(tmp_path, monkeypatch, capsys):
+    from hmlc.methods.baselines.label_prior import LabelPrior
+
+    occupied = tmp_path / "notes"
+    occupied.mkdir()
+    (occupied / "todo.txt").write_text("keep me")
+
+    def no_fit(*args, **kwargs):
+        raise AssertionError("fit must not run when the output folder is refused")
+
+    monkeypatch.setattr(LabelPrior, "fit", no_fit)
+    example = Path(hmlc.datasets.__file__).parent / "data" / "example"
+    assert main(["-q", "train", "label-prior", "--data", str(example), "--out", str(occupied)]) == 2
+    assert "is not empty and holds no saved model" in capsys.readouterr().err
+    assert (occupied / "todo.txt").read_text() == "keep me"
+
+
+def test_predict_creates_the_folder_of_its_output(tmp_path, capsys):
+    example = Path(hmlc.datasets.__file__).parent / "data" / "example"
+    model = tmp_path / "prior"
+    assert main(["-q", "train", "label-prior", "--data", str(example), "--out", str(model)]) == 0
+    out = tmp_path / "new" / "folder" / "predictions.jsonl.gz"
+    assert main(["-q", "predict", str(model), str(example / "test.jsonl"), "--out", str(out)]) == 0
+    assert out.exists()
+
+
+def test_a_missing_file_gives_an_error_line_not_a_traceback(tmp_path, capsys):
+    example = Path(hmlc.datasets.__file__).parent / "data" / "example"
+    model = tmp_path / "prior"
+    assert main(["-q", "train", "label-prior", "--data", str(example), "--out", str(model)]) == 0
+    code = main(
+        [
+            "-q",
+            "predict",
+            str(model),
+            str(tmp_path / "nothing.jsonl"),
+            "--out",
+            str(tmp_path / "o.jsonl"),
+        ]
+    )
+    assert code == 2 and capsys.readouterr().err.startswith("error: ")
+
+
+@pytest.mark.parametrize("top", ["0", "-3", "many"])
+def test_predict_needs_a_positive_number_of_nodes(top, tmp_path, capsys):
+    with pytest.raises(SystemExit) as stop:
+        main(["predict", str(tmp_path), "x.jsonl", "--out", "o.jsonl", "--top", top])
+    assert stop.value.code == 2 and "--top" in capsys.readouterr().err
+
+
+def test_train_refuses_an_output_folder_it_cannot_write_before_it_trains(
+    tmp_path, monkeypatch, capsys
+):
+    from hmlc.methods.baselines.label_prior import LabelPrior
+
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    locked.chmod(0o500)
+    monkeypatch.setattr(LabelPrior, "fit", lambda *a, **k: pytest.fail("fit must not run"))
+    example = Path(hmlc.datasets.__file__).parent / "data" / "example"
+    try:
+        code = main(
+            ["-q", "train", "label-prior", "--data", str(example), "--out", str(locked / "m")]
+        )
+    finally:
+        locked.chmod(0o700)
+    assert code == 2 and "cannot be written" in capsys.readouterr().err
+
+
+def test_train_refuses_the_current_folder_as_output(tmp_path, monkeypatch, capsys):
+    from hmlc.methods.baselines.label_prior import LabelPrior
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(LabelPrior, "fit", lambda *a, **k: pytest.fail("fit must not run"))
+    example = Path(hmlc.datasets.__file__).parent / "data" / "example"
+    assert main(["-q", "train", "label-prior", "--data", str(example), "--out", "."]) == 2
+    assert "folder of its own" in capsys.readouterr().err
