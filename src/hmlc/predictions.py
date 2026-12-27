@@ -28,6 +28,7 @@ Example:
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -144,6 +145,14 @@ class Prediction:
 
     def __post_init__(self) -> None:
         ordered = sorted(((str(n), float(s)) for n, s in self.scores.items()), key=_by_score)
+        if not math.isfinite(sum(score for _, score in ordered)):
+            # A sum that is no finite number hides a score that is none (or an overflow).
+            for node, score in ordered:
+                if not math.isfinite(score):
+                    raise CorpusError(
+                        f"document {self.id!r}: node {node!r} has the score {score!r}. Scores "
+                        "must be finite numbers; check what the model returns for this document."
+                    )
         object.__setattr__(self, "scores", MappingProxyType(dict(ordered)))
 
         raw = self.scores if self.raw_scores is None else MappingProxyType(dict(self.raw_scores))
@@ -272,6 +281,12 @@ class Predictions(Sequence[Prediction]):
         scores: One mapping of node to score per document.
         taxonomy: The taxonomy of the nodes; the predictions keep a copy of it.
         threshold: The decision threshold, if known.
+        traces: One trace per document, or ``None`` without traces.
+        raw: The scores of every document before a per-document normalisation, or ``None``.
+
+    Raises:
+        CorpusError: If ids and score rows differ in number, a score is no finite number, or
+            two documents share an id.
     """
 
     def __init__(
@@ -297,6 +312,8 @@ class Predictions(Sequence[Prediction]):
                 )
                 for j, (i, s) in enumerate(zip(ids, scores, strict=True))
             ]
+        except CorpusError:
+            raise
         except (ValueError, IndexError) as error:
             raise CorpusError("Check that each document has one valid score row.") from error
         self._items: tuple[Prediction, ...] = tuple(items)
@@ -470,7 +487,8 @@ class Predictions(Sequence[Prediction]):
         thresholded sets as ``hmc/evaluate.py``.
 
         Raises:
-            CorpusError: For a record without ``id`` or ``scores``; the message names the line.
+            CorpusError: For a record without ``id`` or ``scores``, or with a score that is no
+                finite number; the message names the line.
         """
         ids, scores = [], []
         for number, record in read_jsonl(path):
@@ -480,8 +498,17 @@ class Predictions(Sequence[Prediction]):
                     '{"id": "1", "scores": [["A", 0.9], ["A1", 0.7]]}.'
                 )
             best: dict[str, float] = {}
-            for node, score in record["scores"]:
-                node, score = str(node), float(score)
+            for node, value in record["scores"]:
+                node = str(node)
+                try:
+                    score = float(value)
+                except (TypeError, ValueError):
+                    score = math.nan
+                if not math.isfinite(score):
+                    raise CorpusError(
+                        f"{path}, line {number}: document {str(record['id'])!r} has the score "
+                        f"{value!r} for node {node!r}. Scores must be finite numbers."
+                    )
                 if score > best.get(node, float("-inf")):
                     best[node] = score
             ids.append(str(record["id"]))

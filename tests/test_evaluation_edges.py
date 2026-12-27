@@ -6,10 +6,12 @@ comparison, scores that are no numbers, a significant difference on one document
 threshold tuned on a development set without a single correct prediction.
 """
 
+import math
+
 import pytest
 
 import hmlc
-from hmlc.errors import HMLCWarning, InputError
+from hmlc.errors import ConfigError, CorpusError, HMLCWarning, InputError
 
 
 @pytest.fixture
@@ -68,9 +70,58 @@ def test_counts_on_one_side_define_the_bands_in_both_directions(data, model):
     assert set(with_counts.compare(without).rows) == set(without.compare(with_counts).rows)
 
 
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), -float("inf")])
+def test_a_score_that_is_no_finite_number_is_refused(taxonomy, bad):
+    with pytest.raises(CorpusError, match="document 'd1'.*'SP'"):
+        hmlc.Predictions(["d1"], [{"S": 0.5, "SP": bad}], taxonomy=taxonomy)
+
+
+def test_a_difference_on_one_document_is_not_significant(data, model):
+    prior = hmlc.LabelPrior(data.taxonomy).fit(data.train, dev=data.dev)
+    one = data.test[6:7]
+    comparison = hmlc.evaluate(model, one).compare(hmlc.evaluate(prior, one))
+    difference, low, high = comparison.rows["hf1"]
+    assert difference != 0 and low == high
+    assert not comparison.significant("hf1")
+    table = hmlc.compare({"match": model, "prior": prior}, one, baseline="prior")
+    assert "↑" not in str(table) and "↓" not in str(table)
+
+
+def test_tuning_without_a_correct_prediction_warns(data):
+    model = hmlc.NameMatch(data.taxonomy)
+    nothing_matches = hmlc.Corpus.from_records(
+        [{"id": "x", "text": "No node name occurs here.", "labels": ["S"]}], taxonomy=data.taxonomy
+    )
+    with pytest.warns(HMLCWarning, match="no correct prediction on the 1 development document "):
+        model.tune(nothing_matches)
+    predictions = hmlc.Predictions(["other"], [{"S": 0.9}], taxonomy=data.taxonomy)
+    with pytest.warns(HMLCWarning, match="no correct prediction on the 1 development document "):
+        assert hmlc.tune_threshold(predictions, nothing_matches)[1] == 0.0
+
+
+def test_wrong_arguments_raise_errors_of_hmlc(data, model):
+    report = hmlc.evaluate(model, data.test)
+    with pytest.raises(ConfigError, match="resamples"):
+        report.compare(report, resamples=0)
+    with pytest.raises(ConfigError, match="confidence"):
+        report.compare(report, confidence=1.5)
+    with pytest.raises(InputError, match="a model or Predictions"):
+        hmlc.evaluate(42, data.test)
+    with pytest.raises(InputError, match="Report"):
+        report.compare("not a report")
+
+
 def test_compare_reads_a_one_time_iterable_of_test_documents_once(data, model):
     table = hmlc.compare([model, model.predict(data.test)], iter(data.test))
     assert [report.n_docs for report in table.reports] == [len(data.test)] * 2
+
+
+def test_the_printed_report_states_its_unit(data, model):
+    report = hmlc.evaluate(model, data.test)
+    assert "%" in str(report).splitlines()[0]
+    assert math.isclose(report.hf1, 0.4375) and " 43.8" in str(report)
+    one = hmlc.evaluate(model, data.test[:1])
+    assert "on 1 document," in str(one)
 
 
 def test_counts_may_be_numpy_integers(data, model):
@@ -88,3 +139,25 @@ def test_compare_reads_training_documents_from_a_file_once(data, model, tmp_path
     assert all(bands(report) == {"0": 2, "1-9": 17, "10-99": 6} for report in table.reports)
     with pytest.raises(InputError, match="a model or Predictions"):
         hmlc.compare([42], data.test)
+
+
+def test_a_constant_difference_on_many_documents_is_marked(taxonomy):
+    # Every document is right for one method and wrong for the other: each resample gives the
+    # same difference, so the interval has no width and still excludes 0.
+    gold = hmlc.Corpus.from_records(
+        [{"id": str(i), "text": "x", "labels": ["S"]} for i in range(20)], taxonomy=taxonomy
+    )
+    right = hmlc.Predictions(gold.ids, [{"S": 1.0}] * 20, taxonomy=taxonomy, threshold=0.5)
+    wrong = hmlc.Predictions(gold.ids, [{"A": 1.0}] * 20, taxonomy=taxonomy, threshold=0.5)
+    comparison = hmlc.evaluate(right, gold).compare(hmlc.evaluate(wrong, gold))
+    assert comparison.rows["hf1"] == (1.0, 1.0, 1.0) and comparison.significant("hf1")
+
+
+@pytest.mark.parametrize("score", ["NaN", "-Infinity", "null", '"high"'])
+def test_a_prediction_file_with_a_score_that_is_no_number_is_refused(taxonomy, tmp_path, score):
+    path = tmp_path / "p.jsonl"
+    first = '{"id": "d1", "scores": [["S", 0.5]]}'
+    second = '{"id": "d2", "scores": [["SP", ' + score + "]]}"
+    path.write_text(first + "\n" + second + "\n")
+    with pytest.raises(CorpusError, match="line 2.*'SP'"):
+        hmlc.Predictions.read_jsonl(path, taxonomy)

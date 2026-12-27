@@ -10,10 +10,12 @@ the research script, so the intervals of hF1 and the bands match it for the same
 
 from __future__ import annotations
 
+import numbers
 import warnings
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING
 
+from hmlc.errors import ConfigError
 from hmlc.evaluation.bands import BANDS, band_of
 
 if TYPE_CHECKING:
@@ -141,10 +143,19 @@ def paired_bootstrap(
 
     Returns:
         Metric name (``"hf1"``, ``"macro_f1"`` and the band names) to (difference, lower, upper),
-        as fractions.
+        as fractions. The limits are the percentiles of the resampled differences. A resample
+        in which a method has neither a predicted nor a gold pair in a band is left out of that
+        band's interval, as in the research script.
+
+    Raises:
+        ConfigError: For ``resamples`` below 1 or ``confidence`` outside (0, 1).
     """
     import numpy as np
 
+    if not isinstance(resamples, numbers.Integral) or isinstance(resamples, bool) or resamples < 1:
+        raise ConfigError(f"resamples must be a whole number of at least 1, not {resamples!r}.")
+    if not 0 < confidence < 1:
+        raise ConfigError(f"confidence must lie between 0 and 1, such as 0.95, not {confidence!r}.")
     n = len(a)
     ca, cb = band_counts(a, counts), band_counts(b, counts)
     nodes = sorted({x for docs in (a, b) for pred, gold in docs for x in pred | gold})

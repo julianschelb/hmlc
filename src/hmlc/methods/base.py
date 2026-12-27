@@ -327,6 +327,15 @@ class Classifier(ABC):
         self.threshold = float(settings["threshold"])
         self.threshold_tuned = True
         self.tuned_on = len(dev_corpus)
+        if settings.get("dev_hf1") == 0:
+            warnings.warn(
+                f"{type(self).__name__}: no correct prediction on the "
+                f"{_documents(len(dev_corpus), 'development ')} (dev hF1 0), so the threshold "
+                f"{self.threshold:.3g} is "
+                "arbitrary. Check that the documents and labels fit this taxonomy and model.",
+                HMLCWarning,
+                stacklevel=2,
+            )
         logger.info(
             "%s: dev hF1 %.1f at threshold %.3g on %d documents",
             type(self).__name__,

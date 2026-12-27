@@ -237,14 +237,14 @@ class Report:
 
     def __repr__(self) -> str:
         return (
-            f"Report({self.name} on {self.n_docs:,} documents: hF1 {_pct(self.hf1)}, "
-            f"macro F1 {_pct(self.macro_f1)})"
+            f"Report({self.name} on {_documents(self.n_docs)}: hF1 {_pct(self.hf1)}%, "
+            f"macro F1 {_pct(self.macro_f1)}%)"
         )
 
     def __str__(self) -> str:
         lines = [
-            f"Report: {self.name} on {self.n_docs:,} documents, threshold {self.threshold:.3g} "
-            f"({self.threshold_source})",
+            f"Report: {self.name} on {_documents(self.n_docs)}, threshold {self.threshold:.3g} "
+            f"({self.threshold_source}), scores in %",
             "",
             f"{'':10}{'hP':>7}{'hR':>7}{'hF1':>7}{'macro F1':>11}",
             f"{'overall':10}{_pct(self.h_precision):>7}{_pct(self.h_recall):>7}"
@@ -293,6 +293,7 @@ class Comparison:
         resamples: The number of bootstrap resamples.
         confidence: The coverage of the intervals.
         rows: Metric to (difference, lower bound, upper bound), as fractions.
+        seed: The seed of the resampling.
     """
 
     first: str
@@ -308,9 +309,14 @@ class Comparison:
         return self.rows[metric]
 
     def significant(self, metric: str = "hf1") -> bool:
-        """Whether the interval of a metric excludes 0."""
+        """Whether the interval of a metric excludes 0.
+
+        This is no p-value, and it is not corrected for several comparisons. A single
+        document never counts, since every resample of it is the document itself. With a
+        handful of documents the interval has few possible values and means little.
+        """
         _, lo, hi = self.rows[metric]
-        return lo > 0 or hi < 0
+        return self.n_docs > 1 and (lo > 0 or hi < 0)
 
     def __repr__(self) -> str:
         diff, lo, hi = self.rows["hf1"]
@@ -321,7 +327,7 @@ class Comparison:
 
     def __str__(self) -> str:
         lines = [
-            f"{self.first} minus {self.second} on {self.n_docs:,} documents",
+            f"{self.first} minus {self.second} on {_documents(self.n_docs)}",
             f"paired bootstrap over documents, {self.resamples:,} resamples, "
             f"{round(100 * self.confidence)}% intervals, in points",
             "",
@@ -389,17 +395,18 @@ class ComparisonTable:
         width = max([len(x) for x in self.names] + [6]) + 2
         confidence = next(iter(self.comparisons.values())).confidence if self.comparisons else 0.95
         lines = [
-            f"{n:,} documents; arrows: the {100 * confidence:.0f}% interval of the paired bootstrap "
-            f"against {base} excludes 0 (no correction for multiple comparisons)",
+            f"{_documents(n)}, scores in %; arrows: the {100 * confidence:.0f}% interval of the "
+            f"paired bootstrap against {base} excludes 0 (no correction for multiple comparisons)",
             "",
             f"{'method':<{width}}{'hP':>7}{'hR':>7}{'hF1':>9}{'macro F1':>11}",
         ]
         for name, r in zip(self.names, self.reports):
             c = self.comparisons.get(name)
-            lines.append(
+            row = (
                 f"{name:<{width}}{_pct(r.h_precision):>7}{_pct(r.h_recall):>7}"
                 f"{_pct(r.hf1) + _arrow(c, 'hf1'):>9}{_pct(r.macro_f1) + _arrow(c, 'macro_f1'):>11}"
             )
+            lines.append(row.rstrip())  # a row without an arrow would end in spaces
         return "\n".join(lines)
 
 
@@ -419,9 +426,10 @@ def _signed(x: float) -> str:
 def _arrow(comparison: Comparison | None, metric: str) -> str:
     if comparison is None or metric not in comparison.rows:
         return "  "
-    diff, lo, hi = comparison.rows[metric]
-    if lo > 0:
-        return " ↑"
-    if hi < 0:
-        return " ↓"
-    return "  "
+    if not comparison.significant(metric):
+        return "  "
+    return " ↑" if comparison.rows[metric][1] > 0 else " ↓"
+
+
+def _documents(n: int) -> str:
+    return f"{n:,} document" + ("" if n == 1 else "s")

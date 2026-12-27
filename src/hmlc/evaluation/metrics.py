@@ -129,8 +129,11 @@ def evaluate(
         node_tp.update(c & g)
         if any(parent[n] != ROOT and parent[n] not in raw[i] for n in raw[i]):
             inconsistent += 1
+    # In id order, so that the output and the last digit of macro F1 do not depend on the
+    # order in which Python happens to iterate the label sets.
     per_node = {
-        n: [node_tp[n], node_pred[n] - node_tp[n], node_gold[n] - node_tp[n]] for n in node_gold
+        n: [node_tp[n], node_pred[n] - node_tp[n], node_gold[n] - node_tp[n]]
+        for n in sorted(node_gold)
     }
     node_f1 = {n: f1(tp_, tp_ + fp, tp_ + fn)[0] for n, (tp_, fp, fn) in per_node.items()}
     by_level: dict[int, list[float]] = {}

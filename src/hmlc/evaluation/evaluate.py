@@ -20,6 +20,7 @@ import numbers
 import platform
 import sys
 import time
+import warnings
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
@@ -27,7 +28,7 @@ from typing import Any
 
 from hmlc._version import __version__
 from hmlc.corpus import Corpus
-from hmlc.errors import ConfigError, InputError, NotFittedError, did_you_mean
+from hmlc.errors import ConfigError, HMLCWarning, InputError, NotFittedError, did_you_mean
 from hmlc.evaluation import metrics
 from hmlc.evaluation.bands import band_scores
 from hmlc.evaluation.report import ComparisonTable, Report
@@ -206,13 +207,34 @@ def tune_threshold(predictions: Predictions, dev: Any) -> tuple[float, float]:
         report = hmlc.evaluate(test_predictions.with_threshold(threshold), test)
         ```
 
+    A node is predicted if its score is at least the threshold. If no threshold gives a correct
+    prediction, the lowest threshold of the grid is returned with an hF1 of 0 and a warning,
+    since that usually means that the ids of the predictions and the documents do not match.
+
+    Args:
+        predictions: The predictions of the development documents.
+        dev: The labelled development documents, in any accepted form.
+
     Returns:
         The threshold and the hF1 it reaches.
+
+    Raises:
+        CorpusError: For documents that ``load_dataset`` read as a test split.
     """
     taxonomy = predictions.taxonomy
     dev_corpus = as_corpus(dev, taxonomy=taxonomy, labelled=True, what="development set")
     preds = {p.id: p.scores.items() for p in predictions}
-    return best_threshold(preds, dev_corpus.gold(), taxonomy.parent_map())
+    threshold, dev_hf1 = best_threshold(preds, dev_corpus.gold(), taxonomy.parent_map())
+    if dev_hf1 == 0:
+        warnings.warn(
+            f"no correct prediction on the {len(dev_corpus):,} development "
+            f"document{'' if len(dev_corpus) == 1 else 's'} (dev hF1 0), so the threshold "
+            f"{threshold:.3g} is arbitrary. Check that the ids of the "
+            "predictions match the documents.",
+            HMLCWarning,
+            stacklevel=2,
+        )
+    return threshold, dev_hf1
 
 
 # =============================================================================
