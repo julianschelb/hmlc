@@ -10,6 +10,7 @@ environments may use any Python and library versions.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import shutil
 import subprocess
@@ -79,6 +80,7 @@ class ExternalMethod(Classifier):
         """The trained model and the driver's training log: a temporary folder after ``fit``,
         the model folder's ``external/`` after ``load``."""
         self._dev: dict[str, dict[str, float]] = {}
+        self._dev_texts: dict[str, str] = {}
 
     # ---------- Driver ----------
 
@@ -149,10 +151,16 @@ class ExternalMethod(Classifier):
             )
         self.model_dir = model_dir
         self._dev = self._read(model_dir / "model" / "predictions_dev.jsonl.gz")
+        self._dev_texts = {d.id: _digest(d.text) for d in dev}
 
     def _tune(self, dev: Corpus) -> dict[str, Any]:
-        if set(self._dev) >= set(dev.ids):
-            scores = [self._dev[i] for i in dev.ids]  # the driver scored dev after training
+        # The driver scored the development documents of the fit after training. Those scores
+        # serve again only for the same documents: other files may reuse the same ids.
+        scored = all(
+            d.id in self._dev and self._dev_texts.get(d.id) == _digest(d.text) for d in dev
+        )
+        if scored:
+            scores = [self._dev[i] for i in dev.ids]
         else:
             scores = self._score(dev, top=TOP_NODES)
         return self._threshold_for(dev, scores)
@@ -187,3 +195,8 @@ class ExternalMethod(Classifier):
     def _load_state(self, folder: Path) -> None:
         if (folder / "external").exists():
             self.model_dir = folder / "external"
+
+
+def _digest(text: str) -> str:
+    """A short digest of a text, to recognise a document that was scored before."""
+    return hashlib.sha256(text.encode()).hexdigest()

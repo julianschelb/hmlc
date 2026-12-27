@@ -27,9 +27,12 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
+      # The patches of the out-of-process methods must apply byte for byte to the original code.
       - id: trailing-whitespace
         args: [--markdown-linebreak-ext=md]
+        exclude: ^src/hmlc/methods/external/drivers/patches/
       - id: end-of-file-fixer
+        exclude: ^src/hmlc/methods/external/drivers/patches/
       - id: check-yaml
       - id: check-toml
       - id: check-added-large-files

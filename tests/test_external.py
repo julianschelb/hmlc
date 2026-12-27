@@ -129,3 +129,35 @@ def test_cli_status(capsys, tmp_path, monkeypatch):
 
     assert main(["external", "status"]) == 0
     assert "hill      not set up" in capsys.readouterr().out
+
+
+def test_tune_scores_documents_that_only_share_their_ids_with_the_fit(fake_env, data, tmp_path):
+    # Files often number their documents per split, so other documents can carry the same ids.
+    model = HiLL(data.taxonomy, epochs=1, progress=False).fit(data.train, dev=data.dev)
+    model.save(tmp_path / "saved")
+    other = hmlc.Corpus(
+        [
+            hmlc.LabelledDocument(dev.id, test.text, test.labels)
+            for dev, test in zip(data.dev, data.test)
+        ],
+        taxonomy=data.taxonomy,
+    )
+    fitted = model.tune(other).settings
+    reloaded = hmlc.load(tmp_path / "saved", progress=False).tune(other).settings
+    assert fitted == reloaded
+
+
+def test_a_saved_radar_model_finds_its_label_files_in_its_own_folder():
+    # The driver stores the paths of the training run, which is a temporary folder. A saved
+    # model must read the copies beside its weights instead.
+    import importlib.util
+    import inspect
+
+    path = environment.DRIVERS / "hmlc_driver.py"
+    spec = importlib.util.spec_from_file_location("hmlc_driver_under_test", path)
+    driver = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(driver)
+    stored = "/tmp/hmlc-radar-gone/model/topics.json"
+    assert driver.beside_model("/saved/model", stored) == "/saved/model/topics.json"
+    source = inspect.getsource(driver.radar_predict)
+    assert 'ck["label_file"], ck["hiera_file"]' not in source and "beside_model" in source

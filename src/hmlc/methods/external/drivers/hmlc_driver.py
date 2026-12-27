@@ -160,6 +160,11 @@ def radar_train(a):
     torch.save(ck, model)
 
 
+def beside_model(model_dir, stored_path):
+    # hmlc: a file that training copied into the model folder, found by its name
+    return os.path.join(model_dir, os.path.basename(stored_path))
+
+
 def radar_predict(a):
     sys.path[:0] = [a.code_dir, os.path.join(HERE, "radar"), HERE]
     import torch
@@ -176,7 +181,10 @@ def radar_predict(a):
     model.load_state_dict(ck["state"])
     model.to(cfg.device).eval()
     enc_tok = AutoTokenizer.from_pretrained(args.encoder)
-    dec_tok = LabelTokenizer(ck["label_file"], ck["hiera_file"], max_length=cfg.tgt_max_length)
+    # hmlc: the label files travel with the model folder; the stored paths are those of the
+    # training run, a temporary folder that is gone when a saved model predicts.
+    label_file, hiera_file = (beside_model(a.model_dir, ck[key]) for key in ("label_file", "hiera_file"))
+    dec_tok = LabelTokenizer(label_file, hiera_file, max_length=cfg.tgt_max_length)
     nodes, _, _ = tp.read_taxonomy(os.path.join(a.model_dir, "taxonomy.tsv"))
     ids, texts = read_docs(a.input)
     amp = cfg.device == "cuda" and args.amp == "bf16"

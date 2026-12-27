@@ -32,7 +32,15 @@ DRIVERS = Path(str(files("hmlc") / "methods" / "external" / "drivers"))
 
 @dataclass(frozen=True)
 class Spec:
-    """The original code of a method and the environment of the paper's runs."""
+    """The original code of a method and the environment of the paper's runs.
+
+    Attributes:
+        name: The registry name of the method.
+        repository: The address of the original repository.
+        commit: The commit of the paper's runs, which ``setup`` checks out.
+        python: The Python version of the environment.
+        licence: The licence of the original code, as its repository states it.
+    """
 
     name: str
     repository: str
@@ -79,7 +87,16 @@ SPECS = {
 
 @dataclass(frozen=True)
 class Environment:
-    """Where the code of a method lives and which Python runs it."""
+    """Where the code of a method lives and which Python runs it.
+
+    Attributes:
+        method: The registry name of the method.
+        code_dir: The checkout of the original code, with the patches applied.
+        python: The interpreter of the environment.
+        repository: The repository the checkout came from, if known.
+        commit: The commit of the checkout, if known.
+        licence: The licence of the original code, if known.
+    """
 
     method: str
     code_dir: str
