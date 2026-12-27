@@ -115,3 +115,5 @@ These changes correct results that were wrong without any sign of it, or make an
 | A model cannot be saved while it trains | `model.save()` inside a callback raises a `NotFittedError`. Before, it wrote a folder without the trained weights. Use `checkpoint=` for restart points |
 | `explain` accepts a text of a batch with its prediction | `model.explain(texts[3], predictions[3])` works for a prediction with a trace. Before, only the first text of a list passed the check |
 | Messages name the file | Errors about a restart point, a model folder or a trace name the path and say what differs |
+| `hmlc methods --family` and `list_methods(family=...)` refuse an unknown family | The message lists the families. Before, the table was empty |
+| `hmlc evaluate` reads the labelled documents from a file of any name | A file that did not end in `.jsonl` was read as one text |

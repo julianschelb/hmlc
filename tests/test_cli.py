@@ -182,3 +182,21 @@ def test_train_refuses_the_current_folder_as_output(tmp_path, monkeypatch, capsy
     example = Path(hmlc.datasets.__file__).parent / "data" / "example"
     assert main(["-q", "train", "label-prior", "--data", str(example), "--out", "."]) == 2
     assert "folder of its own" in capsys.readouterr().err
+
+
+def test_methods_refuses_an_unknown_family(capsys):
+    assert main(["methods", "--family", "nope"]) == 2
+    assert "zero-shot" in capsys.readouterr().err
+
+
+def test_evaluate_reads_the_gold_file_whatever_its_name(tmp_path, example_dir, capsys):
+    model = tmp_path / "prior"
+    assert (
+        main(["-q", "finetune", "label-prior", "--data", str(example_dir), "--out", str(model)])
+        == 0
+    )
+    gold = tmp_path / "gold.json"
+    gold.write_bytes((example_dir / "test.jsonl").read_bytes())
+    capsys.readouterr()
+    assert main(["-q", "evaluate", str(model), str(gold), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["test_docs"] == 8

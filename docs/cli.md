@@ -24,6 +24,8 @@ hmlc methods --available
 hmlc methods --family zero-shot
 ```
 
+An unknown family is an error, and the message lists the families.
+
 ## `hmlc finetune`
 
 Fine-tunes a method on labelled documents, or tunes the threshold of a method that needs no
@@ -74,7 +76,8 @@ hmlc evaluate predictions.jsonl.gz test.jsonl --taxonomy taxonomy.tsv \
 hmlc evaluate prior/ my-data/test.jsonl --json
 ```
 
-A prediction file needs a threshold: `--threshold`, or development predictions and labels to tune
+The file with the labelled documents is read as JSON lines whatever its name. A prediction file
+needs a threshold: `--threshold`, or development predictions and labels to tune
 one, which is the protocol of the paper. `--train` adds the scores per training-frequency band, and
 `--json` prints the metrics under the keys of the research `metrics.json`.
 

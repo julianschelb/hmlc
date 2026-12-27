@@ -150,3 +150,9 @@ def test_no_name_of_the_main_api_warns(data):
         model = hmlc.create("label-prior", data.taxonomy).fit(data.train, dev=data.dev)
         model.tune(data.dev)
         hmlc.load_model("label-prior", data.taxonomy).finetune(data.train, dev=data.dev)
+
+
+def test_an_unknown_family_is_refused_with_the_families():
+    with pytest.raises(ConfigError, match="zero-shot"):
+        hmlc.list_methods(family="nope")
+    assert len(hmlc.list_methods(family="zero-shot")) > 0

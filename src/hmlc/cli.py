@@ -134,7 +134,8 @@ def _evaluate(args: argparse.Namespace) -> int:
         model = load(source, device=args.device)
         if args.train:
             train = Corpus.from_jsonl(args.train, taxonomy=model.taxonomy)
-        report = evaluate(model, args.gold, train=train, threshold=args.threshold)
+        gold = Corpus.from_jsonl(args.gold, taxonomy=model.taxonomy)
+        report = evaluate(model, gold, train=train, threshold=args.threshold)
     else:
         taxonomy_file = (
             Path(args.taxonomy) if args.taxonomy else Path(args.gold).parent / "taxonomy.tsv"
@@ -156,7 +157,8 @@ def _evaluate(args: argparse.Namespace) -> int:
             extra = {"dev_hf1": dev_hf1, "dev_docs": len(dev)}
         if args.train:
             train = Corpus.from_jsonl(args.train, taxonomy=taxonomy)
-        report = evaluate(predictions, args.gold, train=train, threshold=threshold)
+        gold = Corpus.from_jsonl(args.gold, taxonomy=taxonomy)
+        report = evaluate(predictions, gold, train=train, threshold=threshold)
     if args.json:
         print(json.dumps({**report.to_dict(), **extra}))
     else:

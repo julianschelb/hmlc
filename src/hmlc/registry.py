@@ -152,7 +152,16 @@ def methods(*, available_only: bool = False, family: str | None = None) -> Metho
     Args:
         available_only: Leave out planned methods.
         family: Keep one family, such as ``"zero-shot"``.
+
+    Raises:
+        ConfigError: For a family that no method belongs to.
     """
+    families = sorted({m.family for m in CATALOGUE})
+    if family is not None and family not in families:
+        raise ConfigError(
+            f"unknown family {family!r}.{did_you_mean(family, families)} "
+            f"The families are {', '.join(families)}."
+        )
     rows = [
         m
         for m in CATALOGUE
