@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Assign documents to the nodes of a taxonomy, with one API for training, prediction and evaluation.">
+        <meta name="description" content="Hierarchical multilabel text classification in Python: inference, fine-tuning and explanation with one API.">
       
       
       
@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -292,6 +292,60 @@
   
   
   
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../../getting-started/" class="md-nav__link">
         
@@ -300,7 +354,7 @@
   <span class="md-ellipsis">
     
   
-    Getting Started
+    Start Offline
   
 
     
@@ -312,9 +366,66 @@
     </li>
   
 
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../data-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
     
-      
-      
+  
+    Use Your Own Data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../growing-taxonomies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Growing Taxonomies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
   
   
   
@@ -327,7 +438,7 @@
   <span class="md-ellipsis">
     
   
-    Choosing a Method
+    Choose and Train a Model
   
 
     
@@ -336,6 +447,154 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Read the Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Decision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acceptance Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and Extensions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -362,10 +621,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -383,8 +642,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -539,10 +798,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#comparison-scope" class="md-nav__link">
+  <a href="#before-tuning" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Comparison scope
+        Before tuning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comparing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparing
       
     </span>
   </a>
@@ -712,195 +982,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../growing-taxonomies/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Growing Taxonomies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../data-format/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Data Format
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../evaluation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Evaluation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../decisions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Inspect a Decision
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../calibration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Acceptance Policies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../extensions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Training and Extensions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../migration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Migration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../examples/" class="md-nav__link">
         
   
@@ -970,10 +1051,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -991,8 +1072,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_14">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1149,34 +1230,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Research Components
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../api/registry/" class="md-nav__link">
         
   
@@ -1198,9 +1251,92 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1281,10 +1417,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#comparison-scope" class="md-nav__link">
+  <a href="#before-tuning" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Comparison scope
+        Before tuning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comparing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparing
       
     </span>
   </a>
@@ -1311,24 +1458,32 @@
   
 
 
-<h1 id="zero-shot-methods">Zero-Shot Methods<a class="headerlink" href="#zero-shot-methods" title="Permanent link">&para;</a></h1>
+<h1 id="zero-shot-methods">Zero-shot methods<a class="headerlink" href="#zero-shot-methods" title="Permanent link">&para;</a></h1>
 <p>Zero-shot methods read the names of the nodes and need no training documents. Labelled documents
 still help: about 200 of them tune the threshold.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc</span><span class="w"> </span><span class="kn">import</span> <span class="n">EmbeddingSimilarity</span><span class="p">,</span> <span class="n">ZeroShotGLiClass</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">ZeroShotGLiClass</span><span class="p">(</span><span class="n">taxonomy</span><span class="p">)</span><span class="o">.</span><span class="n">tune</span><span class="p">(</span><span class="n">dev</span><span class="p">)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">model</span> <span class="o">=</span> <span class="n">EmbeddingSimilarity</span><span class="p">(</span><span class="n">taxonomy</span><span class="p">)</span><span class="o">.</span><span class="n">tune</span><span class="p">(</span><span class="n">dev</span><span class="p">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">model</span> <span class="o">=</span> <span class="n">ZeroShotGLiClass</span><span class="p">(</span><span class="n">taxonomy</span><span class="p">)</span><span class="o">.</span><span class="n">tune_threshold</span><span class="p">(</span><span class="n">dev</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">model</span> <span class="o">=</span> <span class="n">EmbeddingSimilarity</span><span class="p">(</span><span class="n">taxonomy</span><span class="p">)</span><span class="o">.</span><span class="n">tune_threshold</span><span class="p">(</span><span class="n">dev</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="zeroshotgliclass">ZeroShotGLiClass<a class="headerlink" href="#zeroshotgliclass" title="Permanent link">&para;</a></h2>
 <p>GLiClass walks down the taxonomy and decides at every node which children apply, with the path of
 each child as its label text. A node scores the product of the decisions along its path. It is the
-hierarchical GLiClass without training.</p>
+walk of the hierarchical GLiClass without training, with the paths alone as label texts.</p>
 <h2 id="embeddingsimilarity">EmbeddingSimilarity<a class="headerlink" href="#embeddingsimilarity" title="Permanent link">&para;</a></h2>
 <p>Documents and the paths of the nodes are encoded with bge-m3. A node scores its cosine similarity to
 the document, passed up the taxonomy, so that a parent scores at least as high as its best
 descendant.</p>
-<h2 id="comparison-scope">Comparison scope<a class="headerlink" href="#comparison-scope" title="Permanent link">&para;</a></h2>
-<p>For a matched starting point, predict with <code>HierarchicalGLiClass</code> before training. It uses the same descriptions as the trained model. The path-only variant changes the label text.</p>
+<h2 id="before-tuning">Before tuning<a class="headerlink" href="#before-tuning" title="Permanent link">&para;</a></h2>
+<p>Tune a zero-shot method before you use its labels. The threshold a method starts with is a
+placeholder, and for <code>EmbeddingSimilarity</code> it accepts almost every node: untuned, a node scores
+<code>(cosine + 1) / 2</code>, which is above 0.5 for every node with a positive cosine.</p>
+<p>A model other than bge-m3 needs its own revision:
+<code>EmbeddingSimilarity(taxonomy, model="intfloat/multilingual-e5-small", revision=None)</code>.</p>
+<h2 id="comparing">Comparing <a id="comparison-scope"></a><a class="headerlink" href="#comparing" title="Permanent link">&para;</a></h2>
+<p>To see what training adds, predict with <code>HierarchicalGLiClass</code> before <code>finetune</code>: it uses the label
+texts of the trained model. <code>ZeroShotGLiClass</code> uses the paths alone, so it also changes the
+label text.</p>
 
 
 

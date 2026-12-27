@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Assign documents to the nodes of a taxonomy, with one API for training, prediction and evaluation.">
+        <meta name="description" content="Hierarchical multilabel text classification in Python: inference, fine-tuning and explanation with one API.">
       
       
       
@@ -16,18 +16,18 @@
         <link rel="prev" href="..">
       
       
-        <link rel="next" href="../choosing-a-method/">
+        <link rel="next" href="../data-format/">
       
       
         
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
-        <title>Getting Started - HMLC</title>
+        <title>Start Offline - HMLC</title>
       
     
     
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#getting-started" class="md-skip">
+        <a href="#start-offline" class="md-skip">
           Skip to content
         </a>
       
@@ -118,7 +118,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Getting Started
+              Start Offline
             
           </span>
         </div>
@@ -294,6 +294,60 @@
   
   
   
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
     <li class="md-nav__item md-nav__item--active">
       
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
@@ -309,7 +363,7 @@
   <span class="md-ellipsis">
     
   
-    Getting Started
+    Start Offline
   
 
     
@@ -327,7 +381,7 @@
   <span class="md-ellipsis">
     
   
-    Getting Started
+    Start Offline
   
 
     
@@ -353,10 +407,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#a-real-saved-model" class="md-nav__link">
+  <a href="#install" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A real saved model
+        Install
       
     </span>
   </a>
@@ -364,10 +418,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#standard-training-and-a-reference" class="md-nav__link">
+  <a href="#the-example-taxonomy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Standard training and a reference
+        The example taxonomy
       
     </span>
   </a>
@@ -375,10 +429,76 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#bring-your-own-documents" class="md-nav__link">
+  <a href="#classify-a-document" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bring your own documents
+        Classify a document
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#candidates-decisions-and-labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Candidates, decisions and labels
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-score-of-1-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a score of 1 means
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-match-and-an-untuned-threshold" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No match, and an untuned threshold
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#input-that-cannot-be-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Input that cannot be read
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-second-check-overlapping-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A second check: overlapping names
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next steps
       
     </span>
   </a>
@@ -392,9 +512,66 @@
     </li>
   
 
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
     
-      
-      
+  
+    Use Your Own Data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../growing-taxonomies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Growing Taxonomies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
   
   
   
@@ -407,7 +584,7 @@
   <span class="md-ellipsis">
     
   
-    Choosing a Method
+    Choose and Train a Model
   
 
     
@@ -416,6 +593,154 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Read the Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Decision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acceptance Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and Extensions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -442,10 +767,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -463,8 +788,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -712,195 +1037,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../growing-taxonomies/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Growing Taxonomies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../data-format/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Data Format
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../evaluation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Evaluation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../decisions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Inspect a Decision
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../calibration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Acceptance Policies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../extensions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Training and Extensions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../migration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Migration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../examples/" class="md-nav__link">
         
   
@@ -970,10 +1106,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -991,8 +1127,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_14">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1149,34 +1285,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Research Components
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../api/registry/" class="md-nav__link">
         
   
@@ -1198,9 +1306,92 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1259,10 +1450,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#a-real-saved-model" class="md-nav__link">
+  <a href="#install" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A real saved model
+        Install
       
     </span>
   </a>
@@ -1270,10 +1461,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#standard-training-and-a-reference" class="md-nav__link">
+  <a href="#the-example-taxonomy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Standard training and a reference
+        The example taxonomy
       
     </span>
   </a>
@@ -1281,10 +1472,76 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#bring-your-own-documents" class="md-nav__link">
+  <a href="#classify-a-document" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bring your own documents
+        Classify a document
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#candidates-decisions-and-labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Candidates, decisions and labels
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-score-of-1-means" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a score of 1 means
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#no-match-and-an-untuned-threshold" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No match, and an untuned threshold
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#input-that-cannot-be-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Input that cannot be read
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-second-check-overlapping-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A second check: overlapping names
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next steps
       
     </span>
   </a>
@@ -1311,99 +1568,165 @@
   
 
 
-<h1 id="getting-started">Getting started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h1>
-<p>Install HMLC from <a href="https://pypi.org/project/hmlc/">PyPI</a> with Python 3.11 to 3.14.</p>
+<h1 id="start-offline">Start offline <a id="getting-started"></a><a class="headerlink" href="#start-offline" title="Permanent link">&para;</a></h1>
+<p>This page classifies one sentence with the name matcher and reads every part of the result.
+Nothing is downloaded: the name matcher needs no model weights, and the example taxonomy ships
+with HMLC. The same steps work for every other method.</p>
+<h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>hmlc
 </code></pre></div>
-<p>To install from a checkout, replace <code>hmlc</code> with <code>.</code> or use the path to a wheel.
-Installation needs the dependencies, including Torch. A local wheelhouse can supply them offline.</p>
-<p>HMLC assigns several labels to a document in a tree of categories.
-Try the bundled 15-node taxonomy with a simple name matcher.
-Once installed, this example runs offline without weights, tokens or a GPU.</p>
+<p>HMLC needs Python 3.11 to 3.14. The installation brings PyTorch along, which the trained methods
+use. To install from a checkout, replace <code>hmlc</code> with <code>.</code>.</p>
+<h2 id="the-example-taxonomy">The example taxonomy<a class="headerlink" href="#the-example-taxonomy" title="Permanent link">&para;</a></h2>
+<p>A taxonomy is a tree of nodes. Each node has an id and a name.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hmlc</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">data</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_example</span><span class="p">()</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">"name-match"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">)</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">text</span> <span class="o">=</span> <span class="s2">"Quantum physics describes how light interacts with matter."</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">result</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([</span><span class="n">text</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">top</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">explain</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="s2">"SPQ"</span><span class="p">))</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">taxonomy</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">taxonomy</span><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="n">node</span><span class="o">=</span><span class="s2">"ROOT"</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">taxonomy</span><span class="o">.</span><span class="n">children</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"  "</span> <span class="o">*</span> <span class="n">depth</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">child</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">taxonomy</span><span class="o">.</span><span class="n">name</span><span class="p">(</span><span class="n">child</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="n">show</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
-<p>The two candidates are <code>SP</code> (Physics) and <code>SPQ</code> (Quantum physics).
-Both names occur in the text, so both score 1.
-The matcher adds <code>S</code> (Science) as an ancestor.
-The explanation prints the matched characters in the original text.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>SPQ (Science &gt; Physics &gt; Quantum physics) assigned, score 1, threshold 0.5.
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Each name match scores 1 before training.
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Predicted labels S, SP, SPQ.
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>[0, 15) 'Quantum physics'
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Taxonomy(15 nodes, 3 levels: 2 / 5 / 8)
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>S  Science
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  SM  Mathematics
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    SMN  Number theory
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    SMG  Geometry
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  SP  Physics
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    SPQ  Quantum physics
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    SPA  Astrophysics
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  SB  Biology
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    SBG  Genetics
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>A  Arts
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>  AM  Music
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    AMJ  Jazz
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  AL  Literature
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    ALP  Poetry
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    ALN  Novels
 </code></pre></div>
-<p>The warning means the initial threshold of 0.5 has never been tuned.
-A score of 1 here records a name match. It does not measure certainty.
-Tune the threshold on development documents and allow an empty candidate list.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">model</span><span class="o">.</span><span class="n">tune</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">assert</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"No match here."</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">top</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="p">[]</span>
+<p>The example also holds 14 training documents, 8 development documents and 8 test documents.
+They are short and synthetic. They show how the package works and say nothing about the quality
+of a method.</p>
+<h2 id="classify-a-document">Classify a document<a class="headerlink" href="#classify-a-document" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="s2">"name-match"</span><span class="p">,</span> <span class="n">taxonomy</span><span class="p">)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">model</span><span class="o">.</span><span class="n">tune_threshold</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">text</span> <span class="o">=</span> <span class="s2">"How jazz shaped American poetry"</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">prediction</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">text</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">prediction</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="a-real-saved-model">A real saved model<a class="headerlink" href="#a-real-saved-model" title="Permanent link">&para;</a></h2>
-<p>Use a fresh destination. Saving to an existing HMLC model folder replaces that model.
-This CPU tutorial overrides the size and number of epochs to keep the run short.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hmlc</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">data</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_example</span><span class="p">()</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">HierarchicalGLiClass</span><span class="p">(</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">preset</span><span class="o">=</span><span class="s2">"paper-full-v1"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"edge"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">device</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p">)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">doc</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">doc</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">top</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>  <span class="c1"># pretrained weights</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="n">dev</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">hmlc</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">))</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">model</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"my-model/"</span><span class="p">)</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="n">restored</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"my-model/"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="n">result</span> <span class="o">=</span> <span class="n">restored</span><span class="o">.</span><span class="n">predict</span><span class="p">([</span><span class="n">doc</span><span class="p">],</span> <span class="n">trace</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">top</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="nb">print</span><span class="p">(</span><span class="n">restored</span><span class="o">.</span><span class="n">explain</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="s2">"SPA"</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"sentence"</span><span class="p">,</span> <span class="n">prediction</span><span class="o">=</span><span class="n">result</span><span class="p">))</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Prediction('1', 5 labels at threshold 0.0001)
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  + 1.00  ALP  Arts &gt; Literature &gt; Poetry
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  + 1.00  AMJ  Arts &gt; Music &gt; Jazz
 </code></pre></div>
-<p>The constructor is lazy. The first prediction loads Edge from the Hugging Face cache or
-downloads the pinned revision. Calling <code>fit</code> first would load the same starting weights.
-The saved folder contains the trained weights, tokenizer, taxonomy, resolved config and threshold.
-Keep it intact. <code>load</code> reads metadata first and loads the weights locally on first use.
-For offline runs, cache any separate encoders first and set <code>HF_HUB_OFFLINE=1</code> before starting Python.
-An unfitted model folder can still require the original backbone.</p>
-<p>The Edge run in <code>examples/real_model.py</code> took about 11 seconds on one CPU setup
-with cached weights, two threads, fp32 and one epoch, including import, evaluation and reload.
-Runtime depends on hardware and input length. The 14 training documents and two splits of eight
-documents are synthetic and establish no model quality.
-<code>SPA</code> (Astrophysics) has no training documents.
-A low score is different from an unvisited branch.
-The latter gets a blocking decision and a clearly marked counterfactual for sentence evidence.</p>
-<h2 id="standard-training-and-a-reference">Standard training and a reference<a class="headerlink" href="#standard-training-and-a-reference" title="Permanent link">&para;</a></h2>
-<p>Use the versioned recipe for reproducibility. It defaults to Large.
-The matched zero-shot start is the same constructor used before calling <code>fit</code>.
-For path-only labels, use <code>hmlc.create("zero-shot-gliclass", data.taxonomy)</code>.
-For a trained reference, change the registry name to <code>"label-prior"</code> and call <code>fit</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">HierarchicalGLiClass</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">preset</span><span class="o">=</span><span class="s2">"paper-full-v1"</span><span class="p">)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="n">dev</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">hmlc</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">))</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">model</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"full-model/"</span><span class="p">)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">restored</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"full-model/"</span><span class="p">)</span>
+<p><code>hmlc.load_model</code> loads a method by its name, for the taxonomy you give it. <code>tune_threshold</code>
+chooses the decision threshold on the development documents. <code>predict</code> accepts one text or many
+and always returns one prediction per document, so <code>[0]</code> takes the first.</p>
+<h2 id="candidates-decisions-and-labels">Candidates, decisions and labels<a class="headerlink" href="#candidates-decisions-and-labels" title="Permanent link">&para;</a></h2>
+<p>A prediction answers three different questions.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">for</span> <span class="n">candidate</span> <span class="ow">in</span> <span class="n">prediction</span><span class="o">.</span><span class="n">top</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">candidate</span><span class="o">.</span><span class="n">node</span><span class="p">,</span> <span class="n">candidate</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">candidate</span><span class="o">.</span><span class="n">score</span><span class="p">,</span> <span class="n">candidate</span><span class="o">.</span><span class="n">status</span><span class="p">)</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"reached the threshold:"</span><span class="p">,</span> <span class="n">prediction</span><span class="o">.</span><span class="n">assigned_labels</span><span class="p">)</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"labels:"</span><span class="p">,</span> <span class="n">prediction</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="bring-your-own-documents">Bring your own documents<a class="headerlink" href="#bring-your-own-documents" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">data</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s2">"my-data/"</span><span class="p">)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">"label-prior"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="n">dev</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">batch</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"article"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Energy levels in atoms."</span><span class="p">}])</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">batch</span><span class="p">[</span><span class="s2">"article"</span><span class="p">]</span><span class="o">.</span><span class="n">top</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ALP Arts &gt; Literature &gt; Poetry 1.0 assigned
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>AMJ Arts &gt; Music &gt; Jazz 1.0 assigned
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>reached the threshold: ('ALP', 'AMJ')
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>labels: ('A', 'AL', 'AM', 'ALP', 'AMJ')
 </code></pre></div>
-<p>Use a <a href="../data-format/">dataset folder</a> or pass a corpus, one document, a mapping,
-a pandas frame or a homogeneous sequence to the same API.
-Single-line strings ending in <code>.jsonl</code> or <code>.jsonl.gz</code> and path objects name files.
-Other strings represent one document. Use <code>Document("id", text)</code> to force literal text.
-IDs are strings. Text lists and records without IDs count from <code>"1"</code>.
-Frames without the ID column use the index. Supply explicit stable IDs for comparisons.
-Empty batches and duplicate IDs raise errors. Empty text can have no candidates.
-<code>predict</code> always returns <code>Predictions</code> in input order. Integer or ID lookup returns
-one <code>Prediction</code> and slicing returns another batch.</p>
+<ul>
+<li><strong>Candidates</strong> are the nodes the method kept, best first: those with a positive score, up to
+  the cap on retained nodes. <code>top(2)</code> returns the two best.
+  A candidate can lie below the threshold. Its status is then <code>candidate</code>.</li>
+<li><strong>Decisions</strong> compare each score with the threshold. <code>assigned_labels</code> holds the nodes whose own
+  score reaches it. Their status is <code>assigned</code>.</li>
+<li><strong>Labels</strong> add every ancestor of those nodes. Labels in a taxonomy are <em>ancestor-closed</em>:
+  a document about jazz is also about music and about the arts.</li>
+</ul>
+<p>The two candidates give five labels. <em>Poetry</em> brings <em>Literature</em> and <em>Arts</em>. <em>Jazz</em> brings
+<em>Music</em> and <em>Arts</em>. Both paths share <em>Arts</em>, so three plus three minus one is five.</p>
+<h2 id="what-a-score-of-1-means">What a score of 1 means<a class="headerlink" href="#what-a-score-of-1-means" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">explain</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="s2">"AMJ"</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>AMJ (Arts &gt; Music &gt; Jazz) assigned, score 1, threshold 0.0001.
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>Each name match scores 1 before training.
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Predicted labels A, AL, AM, ALP, AMJ.
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>[4, 8) 'jazz'
+</code></pre></div>
+<p>The last line gives the matched characters: <code>text[4:8]</code> is <code>'jazz'</code>. The name matcher looks for
+the names of the nodes in the text, and before training every match scores 1. The score records
+that a name occurred. It does not measure certainty: a text about parking near a jazz club would
+score 1 as well. After <code>finetune</code> on labelled documents, a match scores the smoothed share of
+training documents with that name that carry the node. A score is a method's own measure, and only the
+tuned threshold turns it into a decision.</p>
+<h2 id="no-match-and-an-untuned-threshold">No match, and an untuned threshold<a class="headerlink" href="#no-match-and-an-untuned-threshold" title="Permanent link">&para;</a></h2>
+<p>A document without any node name gets no candidates and no labels.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">empty</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"No match here."</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">empty</span><span class="o">.</span><span class="n">top</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">empty</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>[] ()
+</code></pre></div>
+<p>A model that was never tuned uses the default threshold of its method and says so once.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="n">untuned</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="s2">"name-match"</span><span class="p">,</span> <span class="n">taxonomy</span><span class="p">)</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">(</span><span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">caught</span><span class="p">:</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>    <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"always"</span><span class="p">)</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>    <span class="n">untuned</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">caught</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>NameMatch uses its default threshold 0.5, which is not tuned. Tune it with model.tune_threshold(dev) on about 200 labelled documents.
+</code></pre></div>
+<h2 id="input-that-cannot-be-read">Input that cannot be read<a class="headerlink" href="#input-that-cannot-be-read" title="Permanent link">&para;</a></h2>
+<p>HMLC checks the input before any model runs, and the error says what to change.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>    <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([{</span><span class="s2">"text"</span><span class="p">:</span> <span class="mi">5</span><span class="p">}])</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="k">except</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">CorpusError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"doc-1"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Jazz."</span><span class="p">}])[</span><span class="s2">"doc-1"</span><span class="p">]</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>record 1: the 'text' field is not a string.
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>('A', 'AM', 'AMJ')
+</code></pre></div>
+<p>Every error that HMLC raises on purpose is an <code>HMLCError</code> and also the built-in error that fits,
+here a <code>ValueError</code>. A list of records needs a <code>text</code> string per record. An <code>id</code> is optional, and
+a prediction can then be looked up by it.</p>
+<h2 id="a-second-check-overlapping-names">A second check: overlapping names<a class="headerlink" href="#a-second-check-overlapping-names" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">text</span> <span class="o">=</span> <span class="s2">"Quantum physics describes how light interacts with matter."</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="n">prediction</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">text</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">prediction</span><span class="p">)</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">prediction</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">explain</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="s2">"SP"</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Prediction('1', 3 labels at threshold 0.0001)
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>  + 1.00  SP   Science &gt; Physics
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>  + 1.00  SPQ  Science &gt; Physics &gt; Quantum physics
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>('S', 'SP', 'SPQ')
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>SP (Science &gt; Physics) assigned, score 1, threshold 0.0001.
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>Each name match scores 1 before training.
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>Predicted labels S, SP, SPQ.
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>[8, 15) 'physics'
+</code></pre></div>
+<p>Two names match here, and one lies inside the other: <em>Quantum physics</em> covers <code>text[0:15]</code> and
+<em>Physics</em> covers <code>text[8:15]</code>. Both nodes are candidates. Ancestor closure adds <em>Science</em>, which
+the text never names.</p>
+<h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a id="bring-your-own-documents"></a><a href="../data-format/">Use your own data</a>: the smallest
+  taxonomy and document files.</li>
+<li><a id="standard-training-and-a-reference"></a><a href="../choosing-a-method/">Choose and train a model</a>:
+  from the name matcher to the hierarchical GLiClass.</li>
+<li><a id="a-real-saved-model"></a><a href="../results/">Read the results</a>: export, save and reload
+  predictions and models.</li>
+<li><a href="../decisions/">Inspect a decision</a>: why a node was assigned or missed.</li>
+</ul>
 
 
 

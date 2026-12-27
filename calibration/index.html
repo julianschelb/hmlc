@@ -6,14 +6,14 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Assign documents to the nodes of a taxonomy, with one API for training, prediction and evaluation.">
+        <meta name="description" content="Hierarchical multilabel text classification in Python: inference, fine-tuning and explanation with one API.">
       
       
       
         <link rel="canonical" href="https://julianschelb.github.io/hmlc/calibration/">
       
       
-        <link rel="prev" href="../decisions/">
+        <link rel="prev" href="../evaluation/">
       
       
         <link rel="next" href="../extensions/">
@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#accept-or-abstain" class="md-skip">
+        <a href="#acceptance-policies" class="md-skip">
           Skip to content
         </a>
       
@@ -290,6 +290,60 @@
       
   
   
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
   
   
     <li class="md-nav__item">
@@ -300,7 +354,7 @@
   <span class="md-ellipsis">
     
   
-    Getting Started
+    Start Offline
   
 
     
@@ -312,9 +366,66 @@
     </li>
   
 
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
     
-      
-      
+  
+    Use Your Own Data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../growing-taxonomies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Growing Taxonomies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
   
   
   
@@ -327,7 +438,7 @@
   <span class="md-ellipsis">
     
   
-    Choosing a Method
+    Choose and Train a Model
   
 
     
@@ -336,6 +447,245 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Read the Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Decision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acceptance Policies
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acceptance Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#a-worked-audit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A worked audit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-a-policy-decides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a policy decides
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-bounds-assume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the bounds assume
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-walk-of-the-hierarchical-gliclass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The walk of the hierarchical GLiClass
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and Extensions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -362,10 +712,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -383,8 +733,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -632,253 +982,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../growing-taxonomies/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Growing Taxonomies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../data-format/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Data Format
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../evaluation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Evaluation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../decisions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Inspect a Decision
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Acceptance Policies
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Acceptance Policies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#sampling-assumptions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Sampling assumptions
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../extensions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Training and Extensions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../migration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Migration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../examples/" class="md-nav__link">
         
   
@@ -948,10 +1051,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -969,8 +1072,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_14">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1127,34 +1230,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Research Components
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../api/registry/" class="md-nav__link">
         
   
@@ -1176,9 +1251,92 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1237,10 +1395,43 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#sampling-assumptions" class="md-nav__link">
+  <a href="#a-worked-audit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sampling assumptions
+        A worked audit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-a-policy-decides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a policy decides
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-bounds-assume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the bounds assume
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-walk-of-the-hierarchical-gliclass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The walk of the hierarchical GLiClass
       
     </span>
   </a>
@@ -1267,53 +1458,139 @@
   
 
 
-<h1 id="accept-or-abstain">Accept or abstain<a class="headerlink" href="#accept-or-abstain" title="Permanent link">&para;</a></h1>
-<p>The classifier's threshold, a normalised score, a probability estimate and a release decision
-answer different questions. This policy accepts or abstains on candidate pairs.
-It does not estimate a calibrated probability for each pair.</p>
+<h1 id="acceptance-policies">Acceptance policies <a id="accept-or-abstain"></a><a class="headerlink" href="#acceptance-policies" title="Permanent link">&para;</a></h1>
+<p>A threshold answers "which labels does the classifier predict?". An acceptance policy answers
+a different question: "which predictions may be released without a person looking at them?".
+It works on pairs of a document and a candidate node. It releases a group of pairs only if a
+judged sample of the group supports it, and it abstains on the rest.</p>
+<p>A policy gives a statement about a group of pairs. It gives no probability for a single pair
+and no guarantee for a single document.</p>
+<h2 id="a-worked-audit">A worked audit<a class="headerlink" href="#a-worked-audit" title="Permanent link">&para;</a></h2>
+<p>The example below makes up 20 calibration documents and a pool of 100 documents. In both, the
+classifier proposes <em>Science</em> with a score of 0.95, and the proposal is always right.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hmlc</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.calibration</span><span class="w"> </span><span class="kn">import</span> <span class="n">AcceptancePolicy</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">data</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_example</span><span class="p">()</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">NameMatch</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="n">dev</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">[:</span><span class="mi">4</span><span class="p">])</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">design</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">[</span><span class="mi">4</span><span class="p">:]</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">policy</span> <span class="o">=</span> <span class="n">AcceptancePolicy</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">design</span><span class="p">),</span> <span class="n">design</span><span class="p">,</span> <span class="n">counts</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="o">.</span><span class="n">label_counts</span><span class="p">(),</span> <span class="n">policy</span><span class="o">=</span><span class="s2">"human"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">audit</span> <span class="o">=</span> <span class="n">policy</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">))</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">audit</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">))</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">taxonomy</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_example</span><span class="p">()</span><span class="o">.</span><span class="n">taxonomy</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">make</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">prefix</span><span class="p">):</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">documents</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">Corpus</span><span class="p">(</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="p">[</span><span class="n">hmlc</span><span class="o">.</span><span class="n">LabelledDocument</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"text </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"S"</span><span class="p">,</span> <span class="s2">"SP"</span><span class="p">})</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">count</span><span class="p">)],</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="n">taxonomy</span><span class="o">=</span><span class="n">taxonomy</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="p">)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">scores</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"S"</span><span class="p">:</span> <span class="mf">0.95</span><span class="p">}</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">documents</span><span class="p">]</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="k">return</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">Predictions</span><span class="p">(</span><span class="n">documents</span><span class="o">.</span><span class="n">ids</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">taxonomy</span><span class="o">=</span><span class="n">taxonomy</span><span class="p">),</span> <span class="n">documents</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="n">design</span><span class="p">,</span> <span class="n">design_gold</span> <span class="o">=</span> <span class="n">make</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="s2">"design-"</span><span class="p">)</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">pool</span><span class="p">,</span> <span class="n">pool_gold</span> <span class="o">=</span> <span class="n">make</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="s2">"pool-"</span><span class="p">)</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">policy</span> <span class="o">=</span> <span class="n">AcceptancePolicy</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">design</span><span class="p">,</span> <span class="n">design_gold</span><span class="p">,</span> <span class="n">counts</span><span class="o">=</span><span class="p">{},</span> <span class="n">policy</span><span class="o">=</span><span class="s2">"audit80"</span><span class="p">,</span> <span class="n">inspect</span><span class="o">=</span><span class="mi">40</span><span class="p">)</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="nb">print</span><span class="p">(</span><span class="n">policy</span><span class="o">.</span><span class="n">cuts</span><span class="p">)</span>
 </code></pre></div>
-<p>The small synthetic example deliberately abstains.
-For the main walk use <code>WalkCalibration.fit(model, design, policy="audit80", seed=13)</code>.
-It chooses the bottom-up weight by cumulative ranking errors on calibration labels
-and retains all visited raw path scores. Use <code>calibration.apply(pool, judge=review)</code>
-with a callable <code>review(document_id, node)</code> returning a Boolean judgement.
-Keep training, tuning, calibration, review and evaluation records separate.
-Changing the model requires fitting a new policy. The generic policy expects the same frozen
-scorer and candidate construction in both calls. A sparse prediction file can omit candidates.</p>
-<h2 id="sampling-assumptions">Sampling assumptions<a class="headerlink" href="#sampling-assumptions" title="Permanent link">&para;</a></h2>
-<p>The three sparse bands contain nodes with zero, 1 to 9, or 10 to 99 training documents.
-A design cutoff needs at least ten pairs and includes whole ties.
-<code>human</code> withholds the sparse groups. <code>audit80</code> seeks 90% design precision and checks an 80%
-lower bound on the remaining pool. <code>probation</code> uses 85% on design and checks ten pairs per
-eligible node, retaining nodes with at most one error for a subsequent 90% pool check.</p>
-<p>Within each resulting fixed band, draw up to 200 pairs uniformly without replacement.
-Invert the hypergeometric lower tail for total errors and subtract observed errors before
-dividing by the uninspected count. Inspected pairs are excluded from release.
-Complete inspection leaves no pairs to accept.
-The one-sided tail probability defaults to 0.025 per band. The bounds depend on uniform
-sampling, fixed eligibility, reliable judgements and a single planned audit.
-They give no per-document guarantee.</p>
-<p>For 100 or more training documents per node the separate rule uses a fixed sequence of
-140 cutoffs. A document-level betting test checks excess errors above the 10% allowance,
-starting at the expected design volume of 150 pairs and stopping at the first failure.
-It assumes representative independent calibration documents and a stable deployment distribution.
-Its 90% target is a tested criterion, distinct from a measured finite-pool fraction.</p>
-<p><code>audit.lower</code> reports the band bounds or tested target, with <code>None</code> for an unavailable check.
-<code>audit.evaluate(gold)</code> measures pooled precision among released pairs, recall against <strong>all</strong>
-gold pairs, retention among all submitted candidates, inspected sample size, accepted count
-and abstentions. Fractions use the unit scale. Precision is undefined when nothing is released.
-No extra ancestors are silently released.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>(0.95, None, None)
+</code></pre></div>
+<p><code>fit</code> reads the calibration documents with their gold labels and looks for a score cut per
+group of nodes. <code>counts</code> holds the training documents per node. Here it is empty, so <em>Science</em>
+falls into the group of nodes without training documents, and that group gets the cut 0.95.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">truth</span> <span class="o">=</span> <span class="n">pool_gold</span><span class="o">.</span><span class="n">gold</span><span class="p">()</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">judged</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">judge</span><span class="p">(</span><span class="n">document_id</span><span class="p">,</span> <span class="n">node</span><span class="p">):</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">judged</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">document_id</span><span class="p">,</span> <span class="n">node</span><span class="p">))</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="k">return</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">truth</span><span class="p">[</span><span class="n">document_id</span><span class="p">]</span>  <span class="c1"># in real use, a person answers</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">audit</span> <span class="o">=</span> <span class="n">policy</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">pool</span><span class="p">,</span> <span class="n">judge</span><span class="o">=</span><span class="n">judge</span><span class="p">)</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">audit</span><span class="o">.</span><span class="n">inspected</span><span class="p">),</span> <span class="s2">"judged,"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">audit</span><span class="o">.</span><span class="n">accepted</span><span class="p">),</span> <span class="s2">"released,"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">audit</span><span class="o">.</span><span class="n">abstained</span><span class="p">),</span> <span class="s2">"left"</span><span class="p">)</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"lower bound on the precision of the released pairs:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">audit</span><span class="o">.</span><span class="n">lower</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">3</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>40 judged, 60 released, 0 left
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>lower bound on the precision of the released pairs: 0.9
+</code></pre></div>
+<p><code>apply</code> draws 40 of the 100 candidate pairs at random and asks <code>judge</code> about each. All 40 are
+right. From this sample, an exact bound says how many of the other 60 pairs can be wrong at
+most, at the stated confidence. The bound on their precision is above the target of 80%, so the
+60 pairs are released. The 40 judged pairs are not released by the policy: a person has already
+decided them.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">audit</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">pool_gold</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>AuditReport(precision=1.0, recall=0.3, retention=0.6, accepted=60, inspected=40, abstained=0, gold=200)
+</code></pre></div>
+<p><code>evaluate</code> measures a finished audit against gold labels: the precision of the released pairs,
+their recall against all gold pairs of the pool, and the share of candidates that were
+released. All three are proportions between 0 and 1. The pool has 200 gold pairs (<em>Science</em> and
+<em>Physics</em> for each document) and 60 were released, so the recall is 0.3.</p>
+<h2 id="how-a-policy-decides">How a policy decides<a class="headerlink" href="#how-a-policy-decides" title="Permanent link">&para;</a></h2>
+<p>Pairs are grouped by the training documents of their node, with the bands of the
+<a href="../evaluation/">evaluation</a>: none, 1 to 9, 10 to 99, and 100 or more.</p>
+<p><strong>The three sparse groups.</strong></p>
+<ol>
+<li>On the calibration documents, <code>fit</code> looks for the lowest score at which the pairs above it
+   reach a target precision. A cut needs at least ten pairs above it and never splits pairs with
+   equal scores. Without such a score the group has no cut and stays with people.</li>
+<li>In the pool, <code>apply</code> judges a uniform sample of the pairs above the cut, at most <code>inspect</code>
+   pairs (200 by default).</li>
+<li>From the errors in the sample it computes an upper bound on the errors among the pairs that
+   were not judged. The bound is exact for a sample drawn without replacement from a fixed
+   pool. If the bound meets the target, those pairs are released.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Target on the calibration pairs</th>
+<th>What releases the rest of the pool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>human</code></td>
+<td>none</td>
+<td>Nothing. Every sparse pair stays with people.</td>
+</tr>
+<tr>
+<td><code>audit80</code></td>
+<td>90% precision</td>
+<td>A lower bound of 80% on the precision of the pairs not judged</td>
+</tr>
+<tr>
+<td><code>probation</code></td>
+<td>85% precision</td>
+<td>First, ten pairs per node, drawn at random, are judged. A node with ten or fewer candidates, or with more than one error, drops out. Then a lower bound of 90%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The frequent group</strong> (100 or more training documents) is tested on the calibration documents
+alone, with a fixed sequence of 140 cuts and a target precision of 90%. Nothing is judged in
+the pool.</p>
+<p><code>audit.lower</code> holds the bound of each sparse group and the tested target of the frequent group,
+and <code>None</code> where no check was possible. <code>audit.confidence</code> is 1 minus <code>delta</code>, the one-sided
+error probability of each group (0.025 by default).</p>
+<h2 id="what-the-bounds-assume">What the bounds assume <a id="sampling-assumptions"></a><a class="headerlink" href="#what-the-bounds-assume" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The sample is drawn uniformly from the pairs above the cut, and the judgements are right.</li>
+<li>The model, its settings and the way candidates are built are the same for the calibration
+  documents and the pool. A changed model needs a new policy.</li>
+<li>The calibration documents, the pool, and the documents used for training and tuning are
+  disjoint. <code>apply</code> refuses a pool that shares documents with the calibration set.</li>
+<li>One audit is planned and run once. Repeating it until it passes voids the bound.</li>
+<li>For the frequent group: the calibration documents are independent and represent the pool.</li>
+</ul>
+<p>A bound holds for a group as a whole. It never says that a particular document is right.</p>
+<h2 id="the-walk-of-the-hierarchical-gliclass">The walk of the hierarchical GLiClass<a class="headerlink" href="#the-walk-of-the-hierarchical-gliclass" title="Permanent link">&para;</a></h2>
+<p>For the hierarchical GLiClass, <code>WalkCalibration</code> builds the candidates from every node the walk
+scored and chooses the bottom-up weight on the calibration documents.</p>
+<!-- not run: needs a trained GLiClass model -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.calibration</span><span class="w"> </span><span class="kn">import</span> <span class="n">WalkCalibration</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">calibration</span> <span class="o">=</span> <span class="n">WalkCalibration</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">calibration_documents</span><span class="p">,</span> <span class="n">policy</span><span class="o">=</span><span class="s2">"audit80"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">audit</span> <span class="o">=</span> <span class="n">calibration</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">pool_documents</span><span class="p">,</span> <span class="n">judge</span><span class="o">=</span><span class="n">review</span><span class="p">)</span>
+</code></pre></div>
+<p><code>review(document_id, node)</code> returns <code>True</code> or <code>False</code>. Keep the documents for training, tuning,
+calibration, review and evaluation apart.</p>
 
 
 

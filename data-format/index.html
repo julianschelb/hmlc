@@ -6,28 +6,28 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Assign documents to the nodes of a taxonomy, with one API for training, prediction and evaluation.">
+        <meta name="description" content="Hierarchical multilabel text classification in Python: inference, fine-tuning and explanation with one API.">
       
       
       
         <link rel="canonical" href="https://julianschelb.github.io/hmlc/data-format/">
       
       
-        <link rel="prev" href="../growing-taxonomies/">
+        <link rel="prev" href="../getting-started/">
       
       
-        <link rel="next" href="../evaluation/">
+        <link rel="next" href="../growing-taxonomies/">
       
       
         
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
-        <title>Data Format - HMLC</title>
+        <title>Use Your Own Data - HMLC</title>
       
     
     
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#data-format" class="md-skip">
+        <a href="#use-your-own-data" class="md-skip">
           Skip to content
         </a>
       
@@ -118,7 +118,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Data Format
+              Use Your Own Data
             
           </span>
         </div>
@@ -290,6 +290,60 @@
       
   
   
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
   
   
     <li class="md-nav__item">
@@ -300,7 +354,7 @@
   <span class="md-ellipsis">
     
   
-    Getting Started
+    Start Offline
   
 
     
@@ -312,9 +366,212 @@
     </li>
   
 
+              
+            
+              
+                
+  
+  
     
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
       
       
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use Your Own Data
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use Your Own Data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-smallest-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The smallest dataset
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-taxonomy-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The taxonomy file
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-document-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The document files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-text-or-a-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A text or a path?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#splits-are-kept-apart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Splits are kept apart
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors-you-may-meet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors you may meet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prediction-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prediction files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-saved-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A saved model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next step
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../growing-taxonomies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Growing Taxonomies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
   
   
   
@@ -327,7 +584,7 @@
   <span class="md-ellipsis">
     
   
-    Choosing a Method
+    Choose and Train a Model
   
 
     
@@ -336,6 +593,154 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Read the Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Decision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acceptance Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and Extensions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -362,10 +767,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -383,8 +788,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -632,286 +1037,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../growing-taxonomies/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Growing Taxonomies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Data Format
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Data Format
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#taxonomy-taxonomytsv" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Taxonomy: taxonomy.tsv
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#documents-trainjsonl-devjsonl-testjsonl" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Documents: train.jsonl, dev.jsonl, test.jsonl
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#predictions-predictionsjsonlgz" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Predictions: predictions.jsonl.gz
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#a-saved-model" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        A Saved Model
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../evaluation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Evaluation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../decisions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Inspect a Decision
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../calibration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Acceptance Policies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../extensions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Training and Extensions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../migration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Migration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../examples/" class="md-nav__link">
         
   
@@ -981,10 +1106,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -1002,8 +1127,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_14">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1160,34 +1285,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Research Components
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../api/registry/" class="md-nav__link">
         
   
@@ -1209,9 +1306,92 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1270,10 +1450,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#taxonomy-taxonomytsv" class="md-nav__link">
+  <a href="#the-smallest-dataset" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Taxonomy: taxonomy.tsv
+        The smallest dataset
       
     </span>
   </a>
@@ -1281,10 +1461,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#documents-trainjsonl-devjsonl-testjsonl" class="md-nav__link">
+  <a href="#the-taxonomy-file" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Documents: train.jsonl, dev.jsonl, test.jsonl
+        The taxonomy file
       
     </span>
   </a>
@@ -1292,10 +1472,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#predictions-predictionsjsonlgz" class="md-nav__link">
+  <a href="#the-document-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Predictions: predictions.jsonl.gz
+        The document files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-text-or-a-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A text or a path?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#splits-are-kept-apart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Splits are kept apart
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors-you-may-meet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors you may meet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#prediction-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prediction files
       
     </span>
   </a>
@@ -1306,7 +1530,18 @@
   <a href="#a-saved-model" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A Saved Model
+        A saved model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next step
       
     </span>
   </a>
@@ -1333,48 +1568,193 @@
   
 
 
-<h1 id="data-format">Data Format<a class="headerlink" href="#data-format" title="Permanent link">&para;</a></h1>
-<p>HMLC reads and writes the files of the research repository of the paper. Plain Python lists and
-pandas DataFrames work as well.</p>
-<h2 id="taxonomy-taxonomytsv">Taxonomy: <code>taxonomy.tsv</code><a class="headerlink" href="#taxonomy-taxonomytsv" title="Permanent link">&para;</a></h2>
-<p>A tab-separated file with the header <code>node, parent, level, name</code> and one row per node. <code>parent</code> is
-<code>ROOT</code> for the top level, and <code>level</code> starts at 1.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>node    parent  level   name
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>S   ROOT    1   Science
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>SM  S   2   Mathematics
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>SMN SM  3   Number theory
+<h1 id="use-your-own-data">Use your own data <a id="data-format"></a><a class="headerlink" href="#use-your-own-data" title="Permanent link">&para;</a></h1>
+<p>HMLC needs two things from you: a taxonomy and documents. This page builds the smallest valid
+files, loads them, and shows the errors you are most likely to meet. The files are those of the
+research code of the paper, so its datasets load unchanged. Python lists and pandas DataFrames
+work as well.</p>
+<h2 id="the-smallest-dataset">The smallest dataset<a class="headerlink" href="#the-smallest-dataset" title="Permanent link">&para;</a></h2>
+<p>A dataset is a folder with <code>taxonomy.tsv</code> and any of <code>train.jsonl</code>, <code>dev.jsonl</code> and <code>test.jsonl</code>.
+The block below writes one, so that you can run this page as it is.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"my-data"</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">folder</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="s2">"taxonomy.tsv"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="s2">"node</span><span class="se">\t</span><span class="s2">parent</span><span class="se">\t</span><span class="s2">name</span><span class="se">\n</span><span class="s2">"</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="s2">"S</span><span class="se">\t</span><span class="s2">ROOT</span><span class="se">\t</span><span class="s2">Science</span><span class="se">\n</span><span class="s2">"</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="s2">"SP</span><span class="se">\t</span><span class="s2">S</span><span class="se">\t</span><span class="s2">Physics</span><span class="se">\n</span><span class="s2">"</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="s2">"A</span><span class="se">\t</span><span class="s2">ROOT</span><span class="se">\t</span><span class="s2">Arts</span><span class="se">\n</span><span class="s2">"</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="s2">"train.jsonl"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="s1">'{"id": "t1", "text": "Light and matter.", "labels": ["S", "SP"]}</span><span class="se">\n</span><span class="s1">'</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="s1">'{"id": "t2", "text": "A history of painting.", "labels": ["A"]}</span><span class="se">\n</span><span class="s1">'</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="p">)</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="s2">"dev.jsonl"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="s1">'{"id": "d1", "text": "The physics of sound.", "labels": ["S", "SP"]}</span><span class="se">\n</span><span class="s1">'</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="p">)</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="s2">"test.jsonl"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="s1">'{"id": "e1", "text": "Physics and painting.", "labels": ["S", "SP", "A"]}</span><span class="se">\n</span><span class="s1">'</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="p">)</span>
 </code></pre></div>
-<p>The taxonomy is a tree: every node has one parent. The <code>level</code> and <code>name</code> columns may be left out;
-a level that is given must match the tree. A node without a name uses its id.</p>
-<p>Other sources:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">Taxonomy</span><span class="o">.</span><span class="n">from_edges</span><span class="p">([(</span><span class="s2">"S"</span><span class="p">,</span> <span class="s2">"SM"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"SM"</span><span class="p">,</span> <span class="s2">"SMN"</span><span class="p">)],</span> <span class="n">names</span><span class="o">=</span><span class="p">{</span><span class="s2">"S"</span><span class="p">:</span> <span class="s2">"Science"</span><span class="p">})</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">Taxonomy</span><span class="o">.</span><span class="n">from_frame</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="s2">"node"</span><span class="p">,</span> <span class="n">parent</span><span class="o">=</span><span class="s2">"parent"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"name"</span><span class="p">)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">Taxonomy</span><span class="o">.</span><span class="n">from_paths</span><span class="p">([</span><span class="s2">"Science &gt; Mathematics &gt; Number theory"</span><span class="p">])</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hmlc</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">data</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s2">"my-data"</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">[</span><span class="s2">"t1"</span><span class="p">])</span>
 </code></pre></div>
-<h2 id="documents-trainjsonl-devjsonl-testjsonl">Documents: <code>train.jsonl</code>, <code>dev.jsonl</code>, <code>test.jsonl</code><a class="headerlink" href="#documents-trainjsonl-devjsonl-testjsonl" title="Permanent link">&para;</a></h2>
-<p>One JSON object per line, with an <code>id</code>, a <code>text</code> and, for labelled documents, <code>labels</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"t01"</span><span class="p">,</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Prime numbers and the gaps between them ..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"labels"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"S"</span><span class="p">,</span><span class="w"> </span><span class="s2">"SM"</span><span class="p">,</span><span class="w"> </span><span class="s2">"SMN"</span><span class="p">]}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Taxonomy(3 nodes, 2 levels: 2 / 1)
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Corpus(2 labelled documents, 1.5 labels per document, 3 of 3 nodes seen)
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>LabelledDocument(id='t1', text='Light and matter.', labels={'S', 'SP'})
 </code></pre></div>
-<p>Labels are ancestor-closed: they contain every ancestor of every node, without the root. If your
-labels hold only the most specific nodes, pass <code>add_ancestors=True</code> to add the rest. A document
-may end at an inner node, and it may have several paths.</p>
-<p>Other sources:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">Corpus</span><span class="o">.</span><span class="n">from_records</span><span class="p">([{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"d1"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"..."</span><span class="p">,</span> <span class="s2">"labels"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"S"</span><span class="p">,</span> <span class="s2">"SM"</span><span class="p">]}],</span> <span class="n">taxonomy</span><span class="o">=</span><span class="n">taxonomy</span><span class="p">)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">Corpus</span><span class="o">.</span><span class="n">from_frame</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="s2">"abstract"</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="s2">"subjects"</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="s2">"doi"</span><span class="p">,</span> <span class="n">taxonomy</span><span class="o">=</span><span class="n">taxonomy</span><span class="p">)</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">Corpus</span><span class="o">.</span><span class="n">from_texts</span><span class="p">([</span><span class="s2">"..."</span><span class="p">,</span> <span class="s2">"..."</span><span class="p">])</span>
+<p><code>load_dataset</code> checks every split against the taxonomy while it reads. A split that is missing
+is <code>None</code>. Files may be gzip-compressed (<code>train.jsonl.gz</code>).</p>
+<h2 id="the-taxonomy-file">The taxonomy file <a id="taxonomy-taxonomytsv"></a><a class="headerlink" href="#the-taxonomy-file" title="Permanent link">&para;</a></h2>
+<p><code>taxonomy.tsv</code> is tab-separated, with a header and one row per node.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node</code></td>
+<td>The id of the node. It must be unique. <code>ROOT</code> is reserved.</td>
+</tr>
+<tr>
+<td><code>parent</code></td>
+<td>The id of the parent, or <code>ROOT</code> for a node of the top level.</td>
+</tr>
+<tr>
+<td><code>level</code></td>
+<td>Optional. 1 for the top level. A given level must match the tree.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>Optional. The name a method reads. A node without a name uses its id.</td>
+</tr>
+</tbody>
+</table>
+<p><code>hmlc.load_taxonomy("taxonomy.tsv")</code> reads the file on its own, and <code>hmlc.load_dataset</code> reads
+it together with the documents of a folder.</p>
+<p>A taxonomy is a tree: every node has exactly one parent, and the order of the rows is the order
+in which a walk scores the children of a node. Give nodes readable names. The methods that work
+without training documents know a node only by its name and its path.</p>
+<p>Taxonomies can also come from code.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Taxonomy</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">Taxonomy</span><span class="o">.</span><span class="n">from_edges</span><span class="p">([(</span><span class="s2">"S"</span><span class="p">,</span> <span class="s2">"SP"</span><span class="p">)],</span> <span class="n">names</span><span class="o">=</span><span class="p">{</span><span class="s2">"S"</span><span class="p">:</span> <span class="s2">"Science"</span><span class="p">,</span> <span class="s2">"SP"</span><span class="p">:</span> <span class="s2">"Physics"</span><span class="p">}))</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">Taxonomy</span><span class="o">.</span><span class="n">from_paths</span><span class="p">([</span><span class="s2">"Science &gt; Physics"</span><span class="p">,</span> <span class="s2">"Arts"</span><span class="p">])</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="predictions-predictionsjsonlgz">Predictions: <code>predictions.jsonl.gz</code><a class="headerlink" href="#predictions-predictionsjsonlgz" title="Permanent link">&para;</a></h2>
-<p>One JSON object per document with the scores of the best nodes, highest first:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e01"</span><span class="p">,</span><span class="w"> </span><span class="nt">"scores"</span><span class="p">:</span><span class="w"> </span><span class="p">[[</span><span class="s2">"SPA"</span><span class="p">,</span><span class="w"> </span><span class="mf">0.91</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="s2">"SP"</span><span class="p">,</span><span class="w"> </span><span class="mf">0.88</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="s2">"S"</span><span class="p">,</span><span class="w"> </span><span class="mf">0.88</span><span class="p">]]}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Taxonomy(2 nodes, 2 levels: 1 / 1)
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>('Science', 'Science &gt; Physics', 'Arts')
 </code></pre></div>
-<p>Scores lie between 0 and 1. Lists may be cut to the best 200 nodes. <code>hmlc predict</code> also writes
-the predicted <code>labels</code>; readers of the research format ignore the extra key.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">predictions</span><span class="o">.</span><span class="n">to_jsonl</span><span class="p">(</span><span class="s2">"predictions.jsonl.gz"</span><span class="p">)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">Predictions</span><span class="o">.</span><span class="n">read_jsonl</span><span class="p">(</span><span class="s2">"predictions.jsonl.gz"</span><span class="p">,</span> <span class="n">taxonomy</span><span class="p">)</span>
+<p><code>Taxonomy.from_frame(frame, node="node", parent="parent", name="name")</code> reads a DataFrame.</p>
+<h2 id="the-document-files">The document files <a id="documents-trainjsonl-devjsonl-testjsonl"></a><a class="headerlink" href="#the-document-files" title="Permanent link">&para;</a></h2>
+<p>Each line is one JSON object with a <code>text</code>, an <code>id</code> and, for labelled documents, <code>labels</code>.</p>
+<ul>
+<li><strong>Stable ids.</strong> Give every document an id of your own. Without one, a document gets its line
+  number, and a paired comparison of two methods then depends on the order of a file.</li>
+<li><strong>Ancestor-closed labels.</strong> <code>labels</code> lists every node of the document with all its ancestors,
+  without <code>ROOT</code>. A document may end at an inner node, and it may lie on several paths.</li>
+<li><strong>Splits.</strong> Train on <code>train</code>. Tune the threshold and other settings on <code>dev</code>. Evaluate once
+  on <code>test</code>.</li>
+</ul>
+<p>If your labels hold only the most specific nodes, let HMLC add the ancestors.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Corpus</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">Corpus</span><span class="o">.</span><span class="n">from_records</span><span class="p">([{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"x"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Optics."</span><span class="p">,</span> <span class="s2">"labels"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"SP"</span><span class="p">]}],</span> <span class="n">taxonomy</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="k">except</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">LabelError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">records</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"x"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"Optics."</span><span class="p">,</span> <span class="s2">"labels"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"SP"</span><span class="p">]}]</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">Corpus</span><span class="o">.</span><span class="n">from_records</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">taxonomy</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">add_ancestors</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">"x"</span><span class="p">])</span>
 </code></pre></div>
-<h2 id="a-saved-model">A Saved Model<a class="headerlink" href="#a-saved-model" title="Permanent link">&para;</a></h2>
-<p><code>model.save("my-model/")</code> writes <code>hmlc.json</code> (the method, its settings, the threshold and the
-training documents per node), <code>taxonomy.tsv</code>, and the weights of the method.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>document 'x' has the label 'SP' without its parent 'S'. Labels must include every ancestor of a node. Pass add_ancestors=True to add them.
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>LabelledDocument(id='x', text='Optics.', labels={'S', 'SP'})
+</code></pre></div>
+<p><code>load_dataset(folder, add_ancestors=True)</code> and <code>Corpus.from_jsonl(path, add_ancestors=True)</code> do
+the same for files. A DataFrame loads with
+<code>Corpus.from_frame(frame, text="abstract", labels="subjects", id="doi", taxonomy=taxonomy)</code>.</p>
+<p>Some collections are labelled only down to a certain level. Mark such a training document with
+<code>"observed_depth": 1</code>: its labels are complete down to that level and unknown below it. Only the
+hierarchical GLiClass trains on such documents, and it then needs a separate, fully labelled
+development set.</p>
+<h2 id="a-text-or-a-path">A text or a path?<a class="headerlink" href="#a-text-or-a-path" title="Permanent link">&para;</a></h2>
+<p>Every method accepts the same inputs: one text, a list of texts, a list of records, a DataFrame,
+a <code>Document</code>, a <code>Corpus</code> or the path of a JSONL file.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="s2">"name-match"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">)</span><span class="o">.</span><span class="n">finetune</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="n">dev</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"A lecture on physics."</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"my-data/test.jsonl"</span><span class="p">)</span><span class="o">.</span><span class="n">ids</span><span class="p">)</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">hmlc</span><span class="o">.</span><span class="n">Document</span><span class="p">(</span><span class="s2">"q1"</span><span class="p">,</span> <span class="s2">"physics.jsonl"</span><span class="p">))</span><span class="o">.</span><span class="n">ids</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>('S', 'SP')
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>('e1',)
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>('q1',)
+</code></pre></div>
+<p>A string that ends in <code>.jsonl</code> or <code>.jsonl.gz</code> names a file. Any other string is one text. To
+classify a text that happens to end that way, wrap it in a <code>Document</code>.</p>
+<p>An empty text is a text like any other. No method warns about it, and a model that reads label
+texts can still assign it a node, from the label texts alone. Remove empty documents before you
+predict.</p>
+<h2 id="splits-are-kept-apart">Splits are kept apart<a class="headerlink" href="#splits-are-kept-apart" title="Permanent link">&para;</a></h2>
+<p>A corpus that <code>load_dataset</code> read remembers its split. HMLC refuses to tune on test documents
+and to train on development documents.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="n">model</span><span class="o">.</span><span class="n">tune_threshold</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">)</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="k">except</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">CorpusError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Keep evaluation data separate from the development set.
+</code></pre></div>
+<p>A corpus that you build yourself has no known split, so this check cannot protect it. Keep your
+own splits disjoint.</p>
+<h2 id="errors-you-may-meet">Errors you may meet<a class="headerlink" href="#errors-you-may-meet" title="Permanent link">&para;</a></h2>
+<p>Messages name the file, the line and the document, and say what to do.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="n">problems</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    <span class="s2">"unknown.jsonl"</span><span class="p">:</span> <span class="s1">'{"id": "u1", "text": "x", "labels": ["SPX"]}</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    <span class="s2">"twice.jsonl"</span><span class="p">:</span> <span class="s1">'{"id": "u1", "text": "x"}</span><span class="se">\n</span><span class="s1">{"id": "u1", "text": "y"}</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>    <span class="s2">"broken.jsonl"</span><span class="p">:</span> <span class="s1">'{"id": "u1", "text": "x"}</span><span class="se">\n</span><span class="s1">not json</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="p">}</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">content</span> <span class="ow">in</span> <span class="n">problems</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>    <span class="n">Path</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">content</span><span class="p">)</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>    <span class="k">try</span><span class="p">:</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>        <span class="n">Corpus</span><span class="o">.</span><span class="n">from_jsonl</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">taxonomy</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">)</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    <span class="k">except</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">HMLCError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>UnknownNodeError: document 'u1' (unknown.jsonl, line 1) has the label 'SPX', which is not in the taxonomy. Did you mean 'SP'?
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>CorpusError: document 'u1' (twice.jsonl, line 2): the id is used twice (also by document number 1). Every document needs a unique id.
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>CorpusError: broken.jsonl, line 2: not valid JSON (Expecting value). Write one JSON object per line.
+</code></pre></div>
+<h2 id="prediction-files">Prediction files <a id="predictions-predictionsjsonlgz"></a><a class="headerlink" href="#prediction-files" title="Permanent link">&para;</a></h2>
+<p><code>predictions.jsonl.gz</code> holds one line per document with the scores of its best nodes, highest
+first. Scores lie between 0 and 1, and a list is cut to the best 200 nodes.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="n">predictions</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">)</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">predictions</span><span class="o">.</span><span class="n">to_jsonl</span><span class="p">(</span><span class="s2">"predictions.jsonl.gz"</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">predictions</span><span class="o">.</span><span class="n">to_records</span><span class="p">(</span><span class="n">labels</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="n">restored</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">Predictions</span><span class="o">.</span><span class="n">read_jsonl</span><span class="p">(</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>    <span class="s2">"predictions.jsonl.gz"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">threshold</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="p">)</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">restored</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">labels</span> <span class="o">==</span> <span class="n">predictions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>[{'id': 'e1', 'scores': [['SP', 1.0]], 'labels': ['S', 'SP']}]
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>True
+</code></pre></div>
+<p>The file holds scores and, with <code>labels=True</code>, the labels. It holds no text and no threshold,
+so pass the threshold when you read it back. <a href="../results/">Read the results</a> covers the other
+exports.</p>
+<h2 id="a-saved-model">A saved model<a class="headerlink" href="#a-saved-model" title="Permanent link">&para;</a></h2>
+<p><code>model.save("my-model/")</code> writes a folder with <code>hmlc.json</code> (the method, its settings, the
+threshold and the training documents per node), <code>taxonomy.tsv</code>, and the weights of a method that
+has any. <code>hmlc.load_model("my-model/")</code> reads it back. Folders written under the old name Shelver still
+load.</p>
+<h2 id="next-step">Next step<a class="headerlink" href="#next-step" title="Permanent link">&para;</a></h2>
+<p>A taxonomy rarely stays as it is. <a href="../growing-taxonomies/">Growing taxonomies</a> adds a node to a
+trained model and scores it without retraining.</p>
 
 
 

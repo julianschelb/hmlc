@@ -6,28 +6,28 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Assign documents to the nodes of a taxonomy, with one API for training, prediction and evaluation.">
+        <meta name="description" content="Hierarchical multilabel text classification in Python: inference, fine-tuning and explanation with one API.">
       
       
       
         <link rel="canonical" href="https://julianschelb.github.io/hmlc/choosing-a-method/">
       
       
-        <link rel="prev" href="../getting-started/">
+        <link rel="prev" href="../growing-taxonomies/">
       
       
-        <link rel="next" href="../methods/">
+        <link rel="next" href="../results/">
       
       
         
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
-        <title>Choosing a Method - HMLC</title>
+        <title>Choose and Train a Model - HMLC</title>
       
     
     
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#choosing-a-method" class="md-skip">
+        <a href="#choose-and-train-a-model" class="md-skip">
           Skip to content
         </a>
       
@@ -118,7 +118,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Choosing a Method
+              Choose and Train a Model
             
           </span>
         </div>
@@ -290,6 +290,60 @@
       
   
   
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
   
   
     <li class="md-nav__item">
@@ -300,7 +354,7 @@
   <span class="md-ellipsis">
     
   
-    Getting Started
+    Start Offline
   
 
     
@@ -312,9 +366,66 @@
     </li>
   
 
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
     
-      
-      
+  
+    Use Your Own Data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../growing-taxonomies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Growing Taxonomies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
   
   
     
@@ -336,7 +447,7 @@
   <span class="md-ellipsis">
     
   
-    Choosing a Method
+    Choose and Train a Model
   
 
     
@@ -354,7 +465,7 @@
   <span class="md-ellipsis">
     
   
-    Choosing a Method
+    Choose and Train a Model
   
 
     
@@ -380,10 +491,82 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#catalogue-and-local-setup" class="md-nav__link">
+  <a href="#five-routes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Catalogue and local setup
+        Five routes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Five routes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-name-matcher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The name matcher
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pretrained-gliclass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pretrained GLiClass
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fine-tuned-gliclass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fine-tuned GLiClass
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-reference-preset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The reference preset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-matched-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A matched comparison
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-method-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a method needs
       
     </span>
   </a>
@@ -391,10 +574,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rules-and-comparisons" class="md-nav__link">
+  <a href="#all-methods" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Rules and comparisons
+        All methods
       
     </span>
   </a>
@@ -402,10 +585,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#research-options" class="md-nav__link">
+  <a href="#which-method-for-which-situation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Research options
+        Which method for which situation
       
     </span>
   </a>
@@ -415,6 +598,154 @@
     </ul>
   
 </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Read the Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Decision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acceptance Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and Extensions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
       
     </li>
   
@@ -442,10 +773,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -463,8 +794,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -712,195 +1043,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../growing-taxonomies/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Growing Taxonomies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../data-format/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Data Format
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../evaluation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Evaluation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../decisions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Inspect a Decision
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../calibration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Acceptance Policies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../extensions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Training and Extensions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../migration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Migration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../examples/" class="md-nav__link">
         
   
@@ -970,10 +1112,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -991,8 +1133,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_14">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1149,34 +1291,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Research Components
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../api/registry/" class="md-nav__link">
         
   
@@ -1198,9 +1312,92 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1259,10 +1456,82 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#catalogue-and-local-setup" class="md-nav__link">
+  <a href="#five-routes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Catalogue and local setup
+        Five routes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Five routes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-name-matcher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The name matcher
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pretrained-gliclass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pretrained GLiClass
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fine-tuned-gliclass" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fine-tuned GLiClass
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-reference-preset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The reference preset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-matched-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A matched comparison
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-method-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a method needs
       
     </span>
   </a>
@@ -1270,10 +1539,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#rules-and-comparisons" class="md-nav__link">
+  <a href="#all-methods" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Rules and comparisons
+        All methods
       
     </span>
   </a>
@@ -1281,10 +1550,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#research-options" class="md-nav__link">
+  <a href="#which-method-for-which-situation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Research options
+        Which method for which situation
       
     </span>
   </a>
@@ -1311,9 +1580,241 @@
   
 
 
-<h1 id="choosing-a-method">Choosing a Method<a class="headerlink" href="#choosing-a-method" title="Permanent link">&para;</a></h1>
-<p>The right method depends on how many labelled documents you have, on the size of your taxonomy, on
-whether you have a GPU, and on whether nodes will be added later.</p>
+<h1 id="choose-and-train-a-model">Choose and train a model <a id="choosing-a-method"></a><a class="headerlink" href="#choose-and-train-a-model" title="Permanent link">&para;</a></h1>
+<p>Start with the hierarchical GLiClass. One model covers nodes with many, few and no training
+documents, and it keeps working when the taxonomy grows. The other methods are there for
+comparison and for special situations. This page gives the routes from a first offline try to
+a trained model, and then the full list of methods.</p>
+<h2 id="five-routes">Five routes<a class="headerlink" href="#five-routes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>When</th>
+<th>What it needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The name matcher</td>
+<td>A first try, a baseline, or a transparent rule</td>
+<td>Nothing: no weights, no GPU, no training</td>
+</tr>
+<tr>
+<td>Pretrained GLiClass</td>
+<td>No labelled documents for training</td>
+<td>The model weights; about 200 labelled documents to tune the threshold</td>
+</tr>
+<tr>
+<td>Fine-tuned GLiClass</td>
+<td>A few hundred labelled documents or more</td>
+<td>The weights; a GPU for real data</td>
+</tr>
+<tr>
+<td>The reference preset</td>
+<td>Results that must stay comparable over time</td>
+<td>The same, with a named preset</td>
+</tr>
+<tr>
+<td>A matched comparison</td>
+<td>You want to know what a part of the method adds</td>
+<td>A second model trained on the same documents</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-name-matcher">The name matcher<a class="headerlink" href="#the-name-matcher" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hmlc</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">data</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_example</span><span class="p">()</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="s2">"name-match"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">model</span><span class="o">.</span><span class="n">tune_threshold</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"How jazz shaped American poetry"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>('A', 'AL', 'AM', 'ALP', 'AMJ')
+</code></pre></div>
+<p><a href="../getting-started/">Start offline</a> explains this result.</p>
+<h3 id="pretrained-gliclass">Pretrained GLiClass<a class="headerlink" href="#pretrained-gliclass" title="Permanent link">&para;</a></h3>
+<p>Without training documents, the hierarchical GLiClass uses the pretrained weights and recognises
+nodes by their names. <code>tune_threshold</code> chooses the settings of the walk and the threshold on
+development documents. It does not change the weights.</p>
+<!-- not run: downloads the Edge weights -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="s2">"hierarchical-gliclass"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"edge"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">model</span><span class="o">.</span><span class="n">tune_threshold</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"How jazz shaped American poetry"</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+</code></pre></div>
+<h3 id="fine-tuned-gliclass">Fine-tuned GLiClass<a class="headerlink" href="#fine-tuned-gliclass" title="Permanent link">&para;</a></h3>
+<p><code>finetune</code> trains on the training documents and then tunes the threshold on the development
+documents.</p>
+<!-- not run: downloads the Edge weights -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="s2">"hierarchical-gliclass"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"edge"</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">1</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="p">)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">model</span><span class="o">.</span><span class="n">finetune</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="n">dev</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">))</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">model</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"my-model/"</span><span class="p">)</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="s2">"my-model/"</span><span class="p">)</span>
+</code></pre></div>
+<p>On the example dataset this runs on a CPU in well under a minute once the weights are cached.
+For real data, use <code>model="large"</code> on a GPU and leave <code>epochs</code> unset.
+<a href="../methods/hierarchical-gliclass/">The hierarchical GLiClass</a> follows a document and a training
+step through the method.</p>
+<h3 id="the-reference-preset">The reference preset<a class="headerlink" href="#the-reference-preset" title="Permanent link">&para;</a></h3>
+<p><code>hmlc.load_model("hierarchical-gliclass", taxonomy)</code> and <code>hmlc.recommended(taxonomy)</code> use the
+preset <code>recommended</code>, which may point to other settings in a later version. Name a versioned
+preset to keep a study fixed.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="s2">"hierarchical-gliclass"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">preset</span><span class="o">=</span><span class="s2">"paper-full-v1"</span><span class="p">)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">max_items</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">mask_loss</span><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">config</span> <span class="o">==</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">recommended</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">)</span><span class="o">.</span><span class="n">config</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>large 0 True
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>True
+</code></pre></div>
+<p><code>load_model</code> with a method name downloads nothing. The weights are loaded at the first
+<code>finetune</code>, <code>tune_threshold</code> or <code>predict</code>.</p>
+<h3 id="a-matched-comparison">A matched comparison <a id="research-options"></a><a class="headerlink" href="#a-matched-comparison" title="Permanent link">&para;</a></h3>
+<p>To learn what a part of the method adds, change that part alone and keep the documents, the
+seed and the budget.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Compare the hierarchical GLiClass with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What does the walk add?</td>
+<td><code>FlatGLiClass</code>, the same model trained with the same number of passes and scored without a walk</td>
+</tr>
+<tr>
+<td>What does training add?</td>
+<td>The same constructor before <code>finetune</code>, tuned on the same development documents</td>
+</tr>
+<tr>
+<td>What do the children in the label texts add?</td>
+<td>The preset <code>matched-names</code></td>
+</tr>
+<tr>
+<td>Does it beat a simple reference?</td>
+<td><code>label-prior</code> and <code>name-match</code></td>
+</tr>
+</tbody>
+</table>
+<p>Evaluate both on the same test documents and pair the reports, as
+<a href="../evaluation/">Evaluation</a> shows.</p>
+<h2 id="what-a-method-needs">What a method needs <a id="catalogue-and-local-setup"></a><a class="headerlink" href="#what-a-method-needs" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Downloads.</strong> The GLiClass methods, the BERT baselines, the embedding method and the LLM
+  methods load weights from the Hugging Face Hub at first use and keep them in its cache. Set
+  <code>HF_HUB_OFFLINE=1</code> to forbid downloads once the cache is filled. The name matcher and the
+  label prior download nothing. Annif needs the NLTK tokenizer data <code>punkt_tab</code> and fetches it
+  at first use, whatever <code>HF_HUB_OFFLINE</code> says. Install it beforehand for offline work:
+  <code>python -m nltk.downloader punkt_tab</code>.</li>
+<li><strong>Extras.</strong> <code>pip install "hmlc[lexical]"</code> adds Annif. <code>pip install "hmlc[llm]"</code> adds the
+  engines of the LLM methods; vLLM installs on Linux only.</li>
+<li><strong>Hardware.</strong> <code>device="auto"</code> uses a GPU if there is one. The LLM methods and the four
+  out-of-process methods need a GPU in practice. The others run on a CPU, slowly for large data.</li>
+<li><strong>Own environments.</strong> MatchXML, UniDEC, HiLL and RADAr run original research code in an
+  environment of their own. <code>hmlc external setup NAME</code> builds it.</li>
+</ul>
+<p><code>setup_required()</code> reports what is missing on this machine, without loading any weights. It
+returns <code>None</code> when nothing is missing, and otherwise the extra to install or the command to
+run, such as <code>hmlc external setup hill</code>. For a combination it asks you to check the members.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">for</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">list_methods</span><span class="p">()[:</span><span class="mi">2</span><span class="p">]:</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">method</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"-&gt;"</span><span class="p">,</span> <span class="n">method</span><span class="o">.</span><span class="n">setup_required</span><span class="p">())</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>hierarchical-gliclass -&gt; None
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>flat-gliclass -&gt; None
+</code></pre></div>
+<h2 id="all-methods">All methods <a id="rules-and-comparisons"></a><a class="headerlink" href="#all-methods" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">hmlc</span><span class="o">.</span><span class="n">list_methods</span><span class="p">())</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>method                          family       kind                  GPU          new nodes  extra            status
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>------------------------------  -----------  --------------------  -----------  ---------  ---------------  ---------
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>hierarchical-gliclass *         ours         trained or zero-shot  recommended  yes        -                available
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>flat-gliclass                   flat         trained or zero-shot  recommended  yes        -                available
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>hierarchical-gliclass-ensemble  ours         combination           recommended  yes        -                available
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>zero-shot-gliclass              zero-shot    zero-shot             recommended  yes        -                available
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>embedding-similarity            zero-shot    zero-shot             recommended  yes        -                available
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>llm-traversal                   llm          zero-shot             required     yes        llm              available
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>llm-rag                         llm          few-shot              required     yes        llm              available
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>llm-agent                       llm          few-shot              required     yes        llm              available
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>flat                            flat         trained               recommended  no         -                available
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>conditional                     flat         trained               recommended  no         -                available
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>hydra                           level-wise   trained               recommended  no         -                available
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>label-prior                     baseline     trained               no           no         -                available
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>name-match                      lexical      trained or zero-shot  no           yes        -                available
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>annif                           lexical      trained               no           no         lexical          available
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>hybrid                          combination  combination           recommended  yes        -                available
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>fusion                          combination  combination           recommended  yes        -                available
+<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>matchxml                        xmc          trained               required     no         own environment  available
+<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>unidec                          xmc          trained               required     no         own environment  available
+<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>hill                            structure    trained               required     no         own environment  available
+<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>radar                           generative   trained               required     no         own environment  available
+<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>
+<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>* recommended, settings may change
+</code></pre></div>
+<ul>
+<li><strong>family</strong> groups related methods; <code>ours</code> is the family of the paper's own method.</li>
+<li><strong>kind</strong> says whether a method trains (<code>trained</code>), works without training documents
+  (<code>zero-shot</code>), uses training documents as examples without training (<code>few-shot</code>), or combines
+  other methods.</li>
+<li><strong>new nodes</strong> says whether the method scores a node that was added after training.</li>
+<li><strong>extra</strong> names the extra to install, or <code>own environment</code>.</li>
+</ul>
+<p>A method is loaded by its registry name, <code>hmlc.load_model("hydra", taxonomy)</code>, or built from
+its class, <code>hmlc.Hydra(taxonomy)</code>. The class name and the research names of the paper's code,
+such as <code>hgli</code> or <code>qwen_rag</code>, work as registry names too. A research name that stands for a
+variant, such as <code>hgli_edge</code> or <code>mistral</code>, selects the method with its default settings and
+warns. Pass the settings of the variant as keywords.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Methods</th>
+<th>Page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GLiClass</td>
+<td><code>hierarchical-gliclass</code>, <code>flat-gliclass</code>, <code>hierarchical-gliclass-ensemble</code></td>
+<td><a href="../methods/hierarchical-gliclass/">The hierarchical GLiClass</a></td>
+</tr>
+<tr>
+<td>Zero-shot</td>
+<td><code>zero-shot-gliclass</code>, <code>embedding-similarity</code></td>
+<td><a href="../methods/zero-shot/">Zero-shot methods</a></td>
+</tr>
+<tr>
+<td>LLM</td>
+<td><code>llm-traversal</code>, <code>llm-rag</code>, <code>llm-agent</code></td>
+<td><a href="../methods/llm/">LLM methods</a></td>
+</tr>
+<tr>
+<td>Trained baselines</td>
+<td><code>flat</code>, <code>conditional</code>, <code>hydra</code>, <code>label-prior</code></td>
+<td><a href="../methods/trained/">Trained baselines</a></td>
+</tr>
+<tr>
+<td>Lexical</td>
+<td><code>name-match</code>, <code>annif</code></td>
+<td><a href="../methods/lexical/">Lexical methods</a></td>
+</tr>
+<tr>
+<td>Combinations</td>
+<td><code>hybrid</code>, <code>fusion</code></td>
+<td><a href="../methods/combinations/">Combinations</a></td>
+</tr>
+<tr>
+<td>Out of process</td>
+<td><code>matchxml</code>, <code>unidec</code>, <code>hill</code>, <code>radar</code></td>
+<td><a href="../methods/external/">Own environments</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="which-method-for-which-situation">Which method for which situation<a class="headerlink" href="#which-method-for-which-situation" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1325,446 +1826,40 @@ whether you have a GPU, and on whether nodes will be added later.</p>
 <tbody>
 <tr>
 <td>No labelled documents</td>
-<td><code>HierarchicalGLiClass</code> without training, or <code>ZeroShotGLiClass</code></td>
-<td>They recognise nodes by their names. Label about 200 documents to tune the threshold.</td>
+<td><code>hierarchical-gliclass</code> without training</td>
+<td>It recognises nodes by their names. Label about 200 documents to tune the threshold.</td>
 </tr>
 <tr>
 <td>A few hundred labelled documents</td>
-<td><code>HierarchicalGLiClass</code></td>
+<td><code>hierarchical-gliclass</code></td>
 <td>One model covers nodes with many, few and no training documents.</td>
 </tr>
 <tr>
 <td>Tens of thousands of labelled documents</td>
-<td><code>HierarchicalGLiClass</code> or <code>Hydra</code></td>
-<td>Compare a shared scorer with fixed level heads.</td>
+<td><code>hierarchical-gliclass</code>, compared with <code>hydra</code></td>
+<td>A trained baseline with one output per node becomes competitive on frequent nodes.</td>
 </tr>
 <tr>
 <td>No GPU</td>
-<td><code>Annif</code> or <code>EmbeddingSimilarity</code></td>
-<td>Annif trains on a CPU; the embedding method needs no training.</td>
+<td><code>name-match</code>, <code>annif</code> or <code>embedding-similarity</code></td>
+<td>The first two run on a CPU. The embedding method needs no training.</td>
 </tr>
 <tr>
 <td>Nodes are added after training</td>
-<td><code>HierarchicalGLiClass</code> or a zero-shot method</td>
-<td>Trained classifiers with one output per node cannot score a new node.</td>
-</tr>
-</tbody>
-</table>
-<h2 id="catalogue-and-local-setup">Catalogue and local setup<a class="headerlink" href="#catalogue-and-local-setup" title="Permanent link">&para;</a></h2>
-<p>Use <code>hmlc.list_methods()</code> to list the implemented entries.
-<code>hmlc.get_method(name)</code> returns the class. <code>hmlc.create(name, taxonomy)</code> constructs it.
-The class name, its lowercase form and the registry name with underscores are also accepted.
-Aliases identify classes. Specify the preset, language, size and model revision separately.
-All entries support prediction, threshold tuning, evaluation, folder persistence and decision
-summaries. The GLiClass rows marked <strong>local</strong> also support signed text effects on single
-ordinary passes. Use <a href="../methods/">the family guides</a> for variants.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hmlc</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">for</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">list_methods</span><span class="p">():</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">method</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">method</span><span class="o">.</span><span class="n">explanations</span><span class="p">,</span> <span class="n">method</span><span class="o">.</span><span class="n">setup_required</span><span class="p">())</span>
-</code></pre></div>
-<p><code>available</code> means implemented. <code>setup_required()</code> checks local imports or registered
-driver paths. A missing dependency names an extra or setup command.
-A clear check cannot guarantee weight availability, accelerator memory, or compatibility
-with an external installation. Combinations depend on their members.
-GPU requirements refer to the normal backbones. A tiny local test model can need less memory.</p>
-<table>
-<thead>
-<tr>
-<th>Registry name</th>
-<th>Other aliases</th>
-<th>Training</th>
-<th>New nodes</th>
-<th>GPU</th>
-<th>Extra or environment</th>
-<th>Explanation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>hierarchical-gliclass</code></td>
-<td><code>hgli</code>, <code>hgli_bu</code>, <code>hgli_new</code>, <code>hgli_base</code>, <code>hgli_edge</code></td>
-<td>trained or zero-shot</td>
-<td>yes</td>
-<td>recommended</td>
-<td>core</td>
-<td>decision + local</td>
+<td><code>hierarchical-gliclass</code> or a zero-shot method</td>
+<td>A method with one output per node cannot score a new node.</td>
 </tr>
 <tr>
-<td><code>flat-gliclass</code></td>
-<td>none</td>
-<td>trained or zero-shot</td>
-<td>yes</td>
-<td>recommended</td>
-<td>core</td>
-<td>decision + local</td>
-</tr>
-<tr>
-<td><code>hierarchical-gliclass-ensemble</code></td>
-<td>none</td>
-<td>members</td>
-<td>yes</td>
-<td>recommended</td>
-<td>core</td>
-<td>decision</td>
-</tr>
-<tr>
-<td><code>zero-shot-gliclass</code></td>
-<td><code>gliclass</code>, <code>gliclass_base</code>, <code>gliclass_edge</code></td>
-<td>zero-shot</td>
-<td>yes</td>
-<td>recommended</td>
-<td>core</td>
-<td>decision + local</td>
-</tr>
-<tr>
-<td><code>embedding-similarity</code></td>
-<td><code>emb</code></td>
-<td>zero-shot</td>
-<td>yes</td>
-<td>recommended</td>
-<td>core</td>
-<td>decision</td>
-</tr>
-<tr>
-<td><code>llm-traversal</code></td>
-<td><code>qwen</code>, <code>mistral</code></td>
-<td>zero-shot</td>
-<td>yes</td>
-<td>required</td>
-<td>llm</td>
-<td>decision</td>
-</tr>
-<tr>
-<td><code>llm-rag</code></td>
-<td><code>qwen_rag</code></td>
-<td>few-shot</td>
-<td>yes</td>
-<td>required</td>
-<td>llm</td>
-<td>decision</td>
-</tr>
-<tr>
-<td><code>llm-agent</code></td>
-<td><code>qwen_agent</code></td>
-<td>few-shot</td>
-<td>yes</td>
-<td>required</td>
-<td>llm</td>
-<td>decision</td>
-</tr>
-<tr>
-<td><code>flat</code></td>
-<td>none</td>
-<td>trained</td>
-<td>no</td>
-<td>recommended</td>
-<td>core</td>
-<td>decision</td>
-</tr>
-<tr>
-<td><code>conditional</code></td>
-<td><code>cond</code></td>
-<td>trained</td>
-<td>no</td>
-<td>recommended</td>
-<td>core</td>
-<td>decision</td>
-</tr>
-<tr>
-<td><code>hydra</code></td>
-<td><code>hydra_base</code>, <code>hydra_large</code></td>
-<td>trained</td>
-<td>no</td>
-<td>recommended</td>
-<td>core</td>
-<td>decision</td>
-</tr>
-<tr>
-<td><code>label-prior</code></td>
-<td><code>prior</code></td>
-<td>trained</td>
-<td>no</td>
-<td>no</td>
-<td>core</td>
-<td>decision</td>
-</tr>
-<tr>
+<td>You must be able to explain every label</td>
 <td><code>name-match</code></td>
-<td>none</td>
-<td>trained or zero-shot</td>
-<td>yes</td>
-<td>no</td>
-<td>core</td>
-<td>decision</td>
-</tr>
-<tr>
-<td><code>annif</code></td>
-<td>none</td>
-<td>trained</td>
-<td>no</td>
-<td>no</td>
-<td>lexical</td>
-<td>decision</td>
-</tr>
-<tr>
-<td><code>hybrid</code></td>
-<td>none</td>
-<td>members</td>
-<td>members</td>
-<td>recommended</td>
-<td>core</td>
-<td>decision</td>
-</tr>
-<tr>
-<td><code>fusion</code></td>
-<td>none</td>
-<td>members</td>
-<td>members</td>
-<td>recommended</td>
-<td>core</td>
-<td>decision</td>
-</tr>
-<tr>
-<td><code>matchxml</code></td>
-<td><code>matchxml_learned</code></td>
-<td>trained</td>
-<td>no</td>
-<td>required</td>
-<td>own environment</td>
-<td>decision</td>
-</tr>
-<tr>
-<td><code>unidec</code></td>
-<td>none</td>
-<td>trained</td>
-<td>no</td>
-<td>required</td>
-<td>own environment</td>
-<td>decision</td>
-</tr>
-<tr>
-<td><code>hill</code></td>
-<td>none</td>
-<td>trained</td>
-<td>no</td>
-<td>required</td>
-<td>own environment</td>
-<td>decision</td>
-</tr>
-<tr>
-<td><code>radar</code></td>
-<td>none</td>
-<td>trained</td>
-<td>no</td>
-<td>required</td>
-<td>own environment</td>
-<td>decision</td>
+<td>Every label goes back to characters in the text.</td>
 </tr>
 </tbody>
 </table>
-<h2 id="rules-and-comparisons">Rules and comparisons<a class="headerlink" href="#rules-and-comparisons" title="Permanent link">&para;</a></h2>
-<p>The comparison column suggests a control for the same split. It gives no ranking.
-The final column lists test modules without the <code>test_</code> prefix.
-<code>test_boundaries</code> checks all canonical names and aliases. The external tests use a synthetic driver.</p>
-<table>
-<thead>
-<tr>
-<th>Class</th>
-<th>Intended rule</th>
-<th>Compare with</th>
-<th>Saved state</th>
-<th>Tests</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>HierarchicalGLiClass</code></td>
-<td>GLiClass fine-tuned on the decisions of a top-down walk through the taxonomy.</td>
-<td>Flat GLiClass</td>
-<td>Encoder when fitted</td>
-<td>hierarchical_gliclass, full_recipe, evidence, slow_gliclass</td>
-</tr>
-<tr>
-<td><code>FlatGLiClass</code></td>
-<td>Independent GLiClass scores across all label chunks with matched training exposure.</td>
-<td>Hierarchical GLiClass</td>
-<td>Encoder when fitted</td>
-<td>flat_control, adapters</td>
-</tr>
-<tr>
-<td><code>HierarchicalGLiClassEnsemble</code></td>
-<td>Several hierarchical GLiClass models whose path scores are averaged.</td>
-<td>Single fit</td>
-<td>Members</td>
-<td>hierarchical_gliclass</td>
-</tr>
-<tr>
-<td><code>ZeroShotGLiClass</code></td>
-<td>GLiClass walks down the taxonomy and decides which children of a node apply.</td>
-<td>Matched zero-shot</td>
-<td>Backbone reference</td>
-<td>hierarchical_gliclass, slow_gliclass</td>
-</tr>
-<tr>
-<td><code>EmbeddingSimilarity</code></td>
-<td>Path cosine similarity raised to the strongest descendant and mapped to [0, 1].</td>
-<td>Zero-shot GLiClass</td>
-<td>Node vectors</td>
-<td>hierarchical_gliclass, slow_gliclass</td>
-</tr>
-<tr>
-<td><code>LLMTraversal</code></td>
-<td>An open LLM chooses children and combines their scores by path products.</td>
-<td>Name match</td>
-<td>Engine settings</td>
-<td>llm, slow_llm</td>
-</tr>
-<tr>
-<td><code>LLMRetrievalTraversal</code></td>
-<td>LLM path products with retrieved training documents and node descriptions.</td>
-<td>LLM traversal</td>
-<td>Retrieval index</td>
-<td>llm, slow_llm</td>
-</tr>
-<tr>
-<td><code>LLMAgent</code></td>
-<td>An LLM agent scores submitted nodes and their ancestors at one.</td>
-<td>LLM retrieval</td>
-<td>Retrieval index</td>
-<td>llm, slow_llm</td>
-</tr>
-<tr>
-<td><code>FlatBert</code></td>
-<td>A BERT encoder with one sigmoid output per node.</td>
-<td>Flat GLiClass</td>
-<td>Encoder and head</td>
-<td>encoder_methods</td>
-</tr>
-<tr>
-<td><code>ConditionalBert</code></td>
-<td>A BERT encoder multiplies conditional probabilities along each node’s path.</td>
-<td>Flat BERT</td>
-<td>Encoder and head</td>
-<td>encoder_methods</td>
-</tr>
-<tr>
-<td><code>Hydra</code></td>
-<td>One shared encoder with an independent sigmoid head per taxonomy level.</td>
-<td>Flat BERT</td>
-<td>Encoder and heads</td>
-<td>encoder_methods</td>
-</tr>
-<tr>
-<td><code>LabelPrior</code></td>
-<td>Every document gets the same score per node: its share of the training documents.</td>
-<td>Name match</td>
-<td>Counts</td>
-<td>label_prior</td>
-</tr>
-<tr>
-<td><code>NameMatch</code></td>
-<td>Finds the names of the nodes in the text.</td>
-<td>Prior</td>
-<td>Match statistics</td>
-<td>explanations, lexical_combination</td>
-</tr>
-<tr>
-<td><code>Annif</code></td>
-<td>Annif's tree-based linear Omikuji, alone or averaged with its lexical MLLM.</td>
-<td>Name match</td>
-<td>Index</td>
-<td>lexical_combination</td>
-</tr>
-<tr>
-<td><code>Hybrid</code></td>
-<td>A trained method for nodes with enough examples, a zero-shot one for the rest.</td>
-<td>Both members</td>
-<td>Members</td>
-<td>lexical_combination</td>
-</tr>
-<tr>
-<td><code>Fusion</code></td>
-<td>A monotone boosted-tree model over the scores of several methods, fitted on dev.</td>
-<td>Best single member</td>
-<td>Members and gate</td>
-<td>lexical_combination</td>
-</tr>
-<tr>
-<td><code>MatchXML</code></td>
-<td>A transformer trained along a label tree, with the taxonomy (or a learned tree).</td>
-<td>Flat BERT</td>
-<td>Driver files</td>
-<td>external</td>
-</tr>
-<tr>
-<td><code>UniDEC</code></td>
-<td>A dual encoder and a classifier trained jointly; the taxonomy enters by name.</td>
-<td>Flat BERT</td>
-<td>Driver files</td>
-<td>external</td>
-</tr>
-<tr>
-<td><code>HiLL</code></td>
-<td>A structure encoder of the taxonomy, aligned with the text contrastively.</td>
-<td>HYDRA</td>
-<td>Driver files</td>
-<td>external</td>
-</tr>
-<tr>
-<td><code>Radar</code></td>
-<td>A light transformer decoder that writes the label set level by level.</td>
-<td>HYDRA</td>
-<td>Driver files</td>
-<td>external</td>
-</tr>
-</tbody>
-</table>
-<h2 id="research-options">Research options<a class="headerlink" href="#research-options" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Question</th>
-<th>Option or boundary</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>What changes when the walk is removed?</td>
-<td>Compare matched names and rich labels with <code>flat-gliclass</code>. Score all chunks before the output cap</td>
-</tr>
-<tr>
-<td>Does scoring children help?</td>
-<td>Compare static paths, static children, random order and relevance. An advantage over random order alone cannot settle the static comparison</td>
-</tr>
-<tr>
-<td>Does a parent state add information?</td>
-<td>Compare the experimental parent and local adapters on the same fit budget. Keep HYDRA as a separate level-wise baseline</td>
-</tr>
-<tr>
-<td>Does an explicit structure help?</td>
-<td>A structural approximation failed its shuffled control. A separate graph comparison is unverified. Revisit only with a matched candidate set and trained control</td>
-</tr>
-<tr>
-<td>Does a change need retraining?</td>
-<td>Ranking, adjustment, masks, different starting weights and added supervision do. Flow, relative decoding and expected hF1 can reuse weights</td>
-</tr>
-<tr>
-<td>Can new examples help?</td>
-<td>Compare top-level or approved offline additions with equal-volume duplication. Privileged true-label generation is a diagnostic only</td>
-</tr>
-<tr>
-<td>What about additional routing or correction?</td>
-<td>Learned correction, graph routing, pseudo-label completion and verifier cascades need independent matched evidence. No automatic release or hidden generation</td>
-</tr>
-<tr>
-<td>Can I audit a release?</td>
-<td>Use <a href="../calibration/">finite-pool acceptance</a> on a separate calibration design and review pool. A class threshold alone is insufficient</td>
-</tr>
-</tbody>
-</table>
-<p>See <a href="../migration/">migration</a> for the versioned recipe, <a href="../extensions/">extensions</a> for training
-and <a href="../evaluation/">evaluation</a> for matched reports.</p>
+<p>Every method supports <code>finetune</code> or <code>tune_threshold</code>, <code>predict</code>, <code>explain</code> with
+<code>method="decision"</code>, <code>evaluate</code> and <code>save</code>, and <code>hmlc.load_model</code> loads it again. The estimated effects of sentences
+(<a href="../decisions/">Inspect a decision</a>) exist for <code>hierarchical-gliclass</code>, <code>zero-shot-gliclass</code>
+and <code>flat-gliclass</code> with a single walk.</p>
 
 
 

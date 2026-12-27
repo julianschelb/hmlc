@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Assign documents to the nodes of a taxonomy, with one API for training, prediction and evaluation.">
+        <meta name="description" content="Hierarchical multilabel text classification in Python: inference, fine-tuning and explanation with one API.">
       
       
       
@@ -16,14 +16,14 @@
         <link rel="prev" href="../calibration/">
       
       
-        <link rel="next" href="../migration/">
+        <link rel="next" href="../methods/">
       
       
         
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -290,6 +290,60 @@
       
   
   
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
   
   
     <li class="md-nav__item">
@@ -300,7 +354,7 @@
   <span class="md-ellipsis">
     
   
-    Getting Started
+    Start Offline
   
 
     
@@ -312,9 +366,66 @@
     </li>
   
 
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
     
-      
-      
+  
+    Use Your Own Data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../growing-taxonomies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Growing Taxonomies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
   
   
   
@@ -327,7 +438,7 @@
   <span class="md-ellipsis">
     
   
-    Choosing a Method
+    Choose and Train a Model
   
 
     
@@ -336,6 +447,306 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Read the Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Decision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acceptance Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and Extensions
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and Extensions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#a-path-through-the-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A path through the implementation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#replace-one-part" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replace one part
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Replace one part">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-scorer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A scorer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-decoder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A decoder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#an-explainer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An explainer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-sampler-and-a-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A sampler and a loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#an-augmentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An augmentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restart-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restart points
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#experimental-parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Experimental parts
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -362,10 +773,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -383,8 +794,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -632,286 +1043,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../growing-taxonomies/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Growing Taxonomies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../data-format/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Data Format
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../evaluation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Evaluation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../decisions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Inspect a Decision
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../calibration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Acceptance Policies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Training and Extensions
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Training and Extensions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#augment-a-training-split" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Augment a training split
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#training-state" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Training state
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#replace-one-component" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Replace one component
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#experimental-contextual-messages" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Experimental contextual messages
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../migration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Migration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../examples/" class="md-nav__link">
         
   
@@ -981,10 +1112,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -1002,8 +1133,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_14">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1160,34 +1291,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Research Components
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../api/registry/" class="md-nav__link">
         
   
@@ -1209,9 +1312,92 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1270,10 +1456,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#augment-a-training-split" class="md-nav__link">
+  <a href="#a-path-through-the-implementation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Augment a training split
+        A path through the implementation
       
     </span>
   </a>
@@ -1281,10 +1467,82 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#training-state" class="md-nav__link">
+  <a href="#replace-one-part" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Training state
+        Replace one part
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Replace one part">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-scorer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A scorer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-decoder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A decoder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#an-explainer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An explainer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-sampler-and-a-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A sampler and a loss
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#an-augmentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An augmentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#restart-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restart points
       
     </span>
   </a>
@@ -1292,21 +1550,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#replace-one-component" class="md-nav__link">
+  <a href="#experimental-parts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Replace one component
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#experimental-contextual-messages" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Experimental contextual messages
+        Experimental parts
       
     </span>
   </a>
@@ -1334,145 +1581,321 @@
 
 
 <h1 id="training-and-extensions">Training and extensions<a class="headerlink" href="#training-and-extensions" title="Permanent link">&para;</a></h1>
-<h2 id="augment-a-training-split">Augment a training split<a class="headerlink" href="#augment-a-training-split" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hmlc</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.augmentation</span><span class="w"> </span><span class="kn">import</span> <span class="n">Addition</span><span class="p">,</span> <span class="n">augment</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">data</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_example</span><span class="p">()</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">item</span> <span class="o">=</span> <span class="n">Addition</span><span class="p">(</span><span class="n">hmlc</span><span class="o">.</span><span class="n">LabelledDocument</span><span class="p">(</span><span class="s2">"u"</span><span class="p">,</span> <span class="s2">"A new theory of light."</span><span class="p">,</span> <span class="p">{</span><span class="s2">"S"</span><span class="p">}),</span> <span class="n">origin</span><span class="o">=</span><span class="s2">"top"</span><span class="p">)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">held</span> <span class="o">=</span> <span class="p">[</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">]</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">preview</span> <span class="o">=</span> <span class="n">augment</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="p">[</span><span class="n">item</span><span class="p">],</span> <span class="n">held_out</span><span class="o">=</span><span class="n">held</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">preview</span><span class="o">.</span><span class="n">before</span><span class="p">,</span> <span class="n">preview</span><span class="o">.</span><span class="n">after</span><span class="p">,</span> <span class="n">preview</span><span class="o">.</span><span class="n">rejected</span><span class="p">)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">view</span> <span class="o">=</span> <span class="n">augment</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="p">[</span><span class="n">item</span><span class="p">],</span> <span class="n">held_out</span><span class="o">=</span><span class="n">held</span><span class="p">)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">control</span> <span class="o">=</span> <span class="n">augment</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="n">duplicate</span><span class="o">=</span><span class="n">view</span><span class="o">.</span><span class="n">added</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">records</span><span class="p">)</span>
+<p>The hierarchical GLiClass is built from parts with small interfaces. You can replace one part
+and keep the rest: the walk, the tuning, the traces, saving and evaluation stay the same, and
+the classifier is not copied. This page first shows where each step lives, then replaces the
+parts one by one. Everything on this page runs offline.</p>
+<h2 id="a-path-through-the-implementation">A path through the implementation<a class="headerlink" href="#a-path-through-the-implementation" title="Permanent link">&para;</a></h2>
+<p>All modules are under <code>hmlc.methods.hierarchical_gliclass</code> unless a full name is given.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Where</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Label texts</td>
+<td><code>label_texts.LabelTexts</code></td>
+<td>The text the model reads for a node: its path and the names of its children</td>
+</tr>
+<tr>
+<td>Chunks</td>
+<td><code>tree.ChunkTree</code></td>
+<td>Which children of a node are scored together in one pass</td>
+</tr>
+<tr>
+<td>Training items</td>
+<td><code>items.build_items</code></td>
+<td>The decisions a training document teaches</td>
+</tr>
+<tr>
+<td>Loss</td>
+<td><code>losses.bce</code></td>
+<td>Binary cross-entropy over the children of an item</td>
+</tr>
+<tr>
+<td>Training loop</td>
+<td><code>training.train</code></td>
+<td>Epochs, batches, optimiser steps and restart points</td>
+</tr>
+<tr>
+<td>Walk</td>
+<td><code>walk.walk</code></td>
+<td>Scores children level by level and records every decision</td>
+</tr>
+<tr>
+<td>Replay</td>
+<td><code>walk.replay</code></td>
+<td>Path scores for one setting from recorded decisions</td>
+</tr>
+<tr>
+<td>Decoders</td>
+<td><code>decoding</code></td>
+<td>Other rules from decisions to scores, and the normalisation</td>
+</tr>
+<tr>
+<td>Tuning</td>
+<td><code>tuning.tune</code></td>
+<td>The best setting and threshold on development documents</td>
+</tr>
+<tr>
+<td>Trace</td>
+<td><code>inspection.record</code></td>
+<td>The edges of a walk, for explanations</td>
+</tr>
+<tr>
+<td>The method</td>
+<td><code>model.HierarchicalGLiClass</code></td>
+<td>Puts the parts together behind <code>finetune</code>, <code>tune_threshold</code> and <code>predict</code></td>
+</tr>
+<tr>
+<td>Shared interface</td>
+<td><code>hmlc.methods.base.Classifier</code></td>
+<td>Inputs, hold-out, thresholds, saving and loading for every method</td>
+</tr>
+</tbody>
+</table>
+<p>A prediction runs <code>Classifier.predict</code>, then the walk, the replay with the tuned setting, and
+the threshold. A fine-tuning run goes through <code>Classifier.finetune</code>, then <code>training.train</code>, then
+<code>tune_threshold</code>.</p>
+<h2 id="replace-one-part">Replace one part <a id="replace-one-component"></a><a class="headerlink" href="#replace-one-part" title="Permanent link">&para;</a></h2>
+<p>The parts below are passed to the constructor of <code>HierarchicalGLiClass</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Replaces</th>
+<th>Interface</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scorer=</code></td>
+<td>The decision model</td>
+<td>An object with <code>score(passes)</code>, <code>cut_texts(texts)</code>, <code>label_tokens(text)</code>, <code>max_length</code>, <code>label_budget</code> and <code>model</code></td>
+</tr>
+<tr>
+<td><code>decode=</code></td>
+<td>The rule from decisions to scores</td>
+<td>A function of the tree, the decisions of one document and the setting</td>
+</tr>
+<tr>
+<td><code>sampler=</code></td>
+<td>The draw of training items</td>
+<td>A function of the gold labels, the tree, the config and a random generator</td>
+</tr>
+<tr>
+<td><code>loss=</code></td>
+<td>The training loss</td>
+<td>A function of logits, targets and mask</td>
+</tr>
+<tr>
+<td><code>encoder=</code></td>
+<td>The dense encoder of the relevance presets</td>
+<td>An object with <code>encode(texts)</code></td>
+</tr>
+</tbody>
+</table>
+<p>An explainer is passed to <code>explain(method=...)</code>, and an augmentation changes the training
+documents before <code>finetune</code>.</p>
+<h3 id="a-scorer">A scorer<a class="headerlink" href="#a-scorer" title="Permanent link">&para;</a></h3>
+<p>A scorer returns one score between 0 and 1 for every label of every pass. This one has no
+weights. It scores a label by the words it shares with the document.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hmlc</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">words</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="k">return</span> <span class="nb">set</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[a-z]+"</span><span class="p">,</span> <span class="n">text</span><span class="o">.</span><span class="n">lower</span><span class="p">()))</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="k">class</span><span class="w"> </span><span class="nc">WordScorer</span><span class="p">:</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="sd">"""A stand-in for GLiClass: a label scores by the words it shares with the document.</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="sd">    A label whose own name shares a word scores 0.9, one whose listed children do scores 0.6,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="sd">    and any other 0.02.</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="sd">    """</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">max_length</span> <span class="o">=</span> <span class="n">label_budget</span> <span class="o">=</span> <span class="mi">1024</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="nd">@property</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">model</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>        <span class="k">return</span> <span class="bp">self</span>  <span class="c1"># the walk switches the model to evaluation mode</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">eval</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="k">return</span> <span class="bp">self</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">label_tokens</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">):</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">label</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cut_texts</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">texts</span><span class="p">):</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">texts</span><span class="p">),</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">())</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">texts</span><span class="p">]</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">passes</span><span class="p">):</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>        <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>        <span class="k">for</span> <span class="n">text</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">passes</span><span class="p">:</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>            <span class="n">row</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>            <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">labels</span><span class="p">:</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>                <span class="n">name</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">children</span> <span class="o">=</span> <span class="n">label</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">" &gt; "</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">" ("</span><span class="p">)</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>                <span class="k">if</span> <span class="n">words</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">words</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>                    <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>                <span class="k">elif</span> <span class="n">words</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">words</span><span class="p">(</span><span class="n">children</span><span class="p">):</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>                    <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">0.6</span><span class="p">)</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>                <span class="k">else</span><span class="p">:</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>                    <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">0.02</span><span class="p">)</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>        <span class="k">return</span> <span class="n">rows</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>
+<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>
+<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>
+<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a><span class="n">data</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_example</span><span class="p">()</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">HierarchicalGLiClass</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">scorer</span><span class="o">=</span><span class="n">WordScorer</span><span class="p">(),</span> <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a><span class="n">model</span><span class="o">.</span><span class="n">tune_threshold</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a><span class="n">text</span> <span class="o">=</span> <span class="s2">"Quantum physics"</span>
+<a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a><span class="n">prediction</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">trace</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a><span class="nb">print</span><span class="p">(</span><span class="n">prediction</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span>
 </code></pre></div>
-<p><code>before</code> and <code>after</code> count nodes with positive support. <code>added</code> counts accepted additions.
-Inspect the records for parent ID, group, origin, source split, transformation, seed, confidence,
-producer, revision and rejection. A dry run keeps the original corpus.
-Pass every held-out split and a <code>groups</code> mapping from document IDs to shared sources.
-Use stable IDs and group related versions before splitting. Exact text checks cannot identify paraphrases.</p>
-<p>Train with <code>model.fit(view.corpus, dev=data.dev)</code>.
-Top-level labels are complete at level one only. Deeper labels remain unknown.
-Only hierarchical GLiClass with its built-in sampler supports this training view.
-For <code>origin="pseudo"</code> supply the frozen teacher as <code>producer</code> and its <code>revision</code>,
-a confidence and an explicit acceptance minimum. For <code>origin="synthetic"</code> provide the generator
-and any available revision. Flag examples conditioned on privileged gold labels as <code>privileged=True</code>.
-They require explicit opt-in. Generation and teacher inference are outside the library.
-Measure against equal-volume duplication on the same draw. Synthetic results can go either way.</p>
-<h2 id="training-state">Training state<a class="headerlink" href="#training-state" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">options</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">preset</span><span class="o">=</span><span class="s2">"paper-full-v1"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">checkpoint</span><span class="o">=</span><span class="s2">"run.pt"</span><span class="p">)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">HierarchicalGLiClass</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="n">dev</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># After an interruption, construct a new model with the same options and resume=True.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>('S', 'SP', 'SPQ')
 </code></pre></div>
-<p>The trainer plans each epoch with a copy of the actual random stream.
-An optional <code>max_items</code> cap above <code>small_data</code> keeps at least one sampled item per document
-or raises an error. Zero disables it. The final partial update weights each microbatch by
-its item count in that group. Gradient clipping, optimiser and schedule each advance once.
-Nonfinite loss, out-of-memory errors and interruption stop the fit.
-Restart files are optional and can be large. Each completed update replaces the previous snapshot.
-Resume uses the same ordered data, settings, scorer type, device and plan.
-The snapshot holds model and optimiser state, schedule, counters and random streams.
-Use built-in sampling and losses for restart. Save the finished model separately.</p>
-<p>To initialise from compatible prior training, fit and save a GLiClass model on a permitted
-source taxonomy. Pass the resulting local <code>model/</code> subfolder as the new constructor's <code>model</code>
-argument. Fit and tune afresh on the target taxonomy. Keep source and evaluation documents apart.
-The encoder and tokenizer transfer. The old thresholds and class inventory stay behind.</p>
-<h2 id="replace-one-component">Replace one component<a class="headerlink" href="#replace-one-component" title="Permanent link">&para;</a></h2>
-<p>The example uses a deterministic word-overlap scorer to demonstrate the protocol.
-It has no trainable weights. Keep the built-in backbone for the sampler example.
-A custom training scorer must implement differentiable <code>logits</code> and expose a trainable module.
-A decoder receives the tree, local decisions and one candidate setting.
-A custom explainer receives original text, target and traced prediction.
-Returning signed spans with source offsets allows the same rendering and export.
-Use <code>augment</code> or your own transformation before calling <code>fit</code>.
-Custom decoders cannot be serialised.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="sd">"""Replace each strategy separately using the bundled taxonomy and no downloads."""</span>
+<p>To train with a scorer of your own, it must also offer <code>logits(texts, labels)</code> with gradients, a
+<code>device</code>, a trainable <code>model</code> and <code>save(folder)</code>. <code>hmlc.backbones.gliclass.GLiClassScorer</code> is the
+built-in one.</p>
+<h3 id="a-decoder">A decoder<a class="headerlink" href="#a-decoder" title="Permanent link">&para;</a></h3>
+<p>A decoder turns the recorded decisions of one document into node scores. This one follows only
+the best child of every node.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.inference</span><span class="w"> </span><span class="kn">import</span> <span class="n">replay</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hmlc</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.augmentation</span><span class="w"> </span><span class="kn">import</span> <span class="n">Addition</span><span class="p">,</span> <span class="n">augment</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.explainability</span><span class="w"> </span><span class="kn">import</span> <span class="n">Evidence</span><span class="p">,</span> <span class="n">Span</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.inference</span><span class="w"> </span><span class="kn">import</span> <span class="n">replay</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.methods.hierarchical_gliclass.items</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_items</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">decode</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">decisions</span><span class="p">,</span> <span class="n">setting</span><span class="p">):</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="sd">"""Follow only the best child of every node, with the tuned expand threshold."""</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="k">return</span> <span class="n">replay</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">decisions</span><span class="p">,</span> <span class="n">setting</span><span class="p">[</span><span class="s2">"expand_threshold"</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">data</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_example</span><span class="p">()</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">top</span> <span class="o">=</span> <span class="n">Addition</span><span class="p">(</span><span class="n">hmlc</span><span class="o">.</span><span class="n">LabelledDocument</span><span class="p">(</span><span class="s2">"u"</span><span class="p">,</span> <span class="s2">"A new theory of light."</span><span class="p">,</span> <span class="p">{</span><span class="s2">"S"</span><span class="p">}),</span> <span class="n">origin</span><span class="o">=</span><span class="s2">"top"</span><span class="p">)</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">view</span> <span class="o">=</span> <span class="n">augment</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="p">[</span><span class="n">top</span><span class="p">],</span> <span class="n">held_out</span><span class="o">=</span><span class="p">[</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">])</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">control</span> <span class="o">=</span> <span class="n">augment</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="n">duplicate</span><span class="o">=</span><span class="n">view</span><span class="o">.</span><span class="n">added</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">corpus</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">control</span><span class="o">.</span><span class="n">corpus</span><span class="p">)</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="k">class</span><span class="w"> </span><span class="nc">WordScorer</span><span class="p">:</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span><span class="sd">"""An inference-only lexical stand-in. The output is a rule score."""</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">max_length</span> <span class="o">=</span> <span class="n">label_budget</span> <span class="o">=</span> <span class="mi">1024</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="nd">@property</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">model</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>        <span class="k">return</span> <span class="bp">self</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">eval</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>        <span class="k">return</span> <span class="bp">self</span>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">label_tokens</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">label</span><span class="p">):</span>
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">label</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">cut_texts</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">texts</span><span class="p">):</span>
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">texts</span><span class="p">),</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">split</span><span class="p">())</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">texts</span><span class="p">]</span>
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">passes</span><span class="p">):</span>
-<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>        <span class="k">return</span> <span class="p">[</span>
-<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>            <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span><span class="p">]</span>
-<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>            <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">passes</span>
-<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>        <span class="p">]</span>
-<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>
-<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>
-<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a><span class="k">def</span><span class="w"> </span><span class="nf">decode</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">decisions</span><span class="p">,</span> <span class="n">setting</span><span class="p">):</span>
-<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a><span class="w">    </span><span class="sd">"""Expand at most one child, keeping the tuned path cutoff."""</span>
-<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>    <span class="k">return</span> <span class="n">replay</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">decisions</span><span class="p">,</span> <span class="n">setting</span><span class="p">[</span><span class="s2">"expand_threshold"</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a>
-<a id="__codelineno-2-45" name="__codelineno-2-45" href="#__codelineno-2-45"></a>
-<a id="__codelineno-2-46" name="__codelineno-2-46" href="#__codelineno-2-46"></a><span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="n">tree</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">rng</span><span class="p">):</span>
-<a id="__codelineno-2-47" name="__codelineno-2-47" href="#__codelineno-2-47"></a><span class="w">    </span><span class="sd">"""Remove wrong-parent sampling while retaining the configured loss mask."""</span>
-<a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a>    <span class="k">return</span> <span class="n">build_items</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="n">tree</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">mask_loss</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">mask_loss</span><span class="p">)</span>
-<a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a>
-<a id="__codelineno-2-50" name="__codelineno-2-50" href="#__codelineno-2-50"></a>
-<a id="__codelineno-2-51" name="__codelineno-2-51" href="#__codelineno-2-51"></a><span class="k">def</span><span class="w"> </span><span class="nf">literal</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">prediction</span><span class="p">):</span>
-<a id="__codelineno-2-52" name="__codelineno-2-52" href="#__codelineno-2-52"></a><span class="w">    </span><span class="sd">"""Locate a literal name. This diagnostic makes no causal claim."""</span>
-<a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a>    <span class="n">name</span> <span class="o">=</span> <span class="n">prediction</span><span class="o">.</span><span class="n">taxonomy</span><span class="o">.</span><span class="n">name</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
-<a id="__codelineno-2-54" name="__codelineno-2-54" href="#__codelineno-2-54"></a>    <span class="n">start</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-<a id="__codelineno-2-55" name="__codelineno-2-55" href="#__codelineno-2-55"></a>    <span class="n">spans</span> <span class="o">=</span> <span class="p">()</span> <span class="k">if</span> <span class="n">start</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="p">(</span><span class="n">Span</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">name</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">),)</span>
-<a id="__codelineno-2-56" name="__codelineno-2-56" href="#__codelineno-2-56"></a>    <span class="k">return</span> <span class="n">Evidence</span><span class="p">(</span><span class="s2">"literal"</span><span class="p">,</span> <span class="n">spans</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"name match"</span><span class="p">)</span>
-<a id="__codelineno-2-57" name="__codelineno-2-57" href="#__codelineno-2-57"></a>
-<a id="__codelineno-2-58" name="__codelineno-2-58" href="#__codelineno-2-58"></a>
-<a id="__codelineno-2-59" name="__codelineno-2-59" href="#__codelineno-2-59"></a><span class="k">def</span><span class="w"> </span><span class="nf">classify</span><span class="p">(</span><span class="o">**</span><span class="n">options</span><span class="p">):</span>
-<a id="__codelineno-2-60" name="__codelineno-2-60" href="#__codelineno-2-60"></a>    <span class="k">return</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">HierarchicalGLiClass</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">scorer</span><span class="o">=</span><span class="n">WordScorer</span><span class="p">(),</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span><span class="o">.</span><span class="n">tune</span><span class="p">(</span>
-<a id="__codelineno-2-61" name="__codelineno-2-61" href="#__codelineno-2-61"></a>        <span class="n">data</span><span class="o">.</span><span class="n">dev</span>
-<a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a>    <span class="p">)</span>
-<a id="__codelineno-2-63" name="__codelineno-2-63" href="#__codelineno-2-63"></a>
-<a id="__codelineno-2-64" name="__codelineno-2-64" href="#__codelineno-2-64"></a>
-<a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a><span class="n">text</span> <span class="o">=</span> <span class="s2">"Quantum physics"</span>
-<a id="__codelineno-2-66" name="__codelineno-2-66" href="#__codelineno-2-66"></a><span class="n">model</span> <span class="o">=</span> <span class="n">classify</span><span class="p">()</span>
-<a id="__codelineno-2-67" name="__codelineno-2-67" href="#__codelineno-2-67"></a><span class="n">p</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">trace</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-2-68" name="__codelineno-2-68" href="#__codelineno-2-68"></a><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">explain</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="s2">"SPQ"</span><span class="p">,</span> <span class="n">prediction</span><span class="o">=</span><span class="n">p</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">literal</span><span class="p">))</span>
-<a id="__codelineno-2-69" name="__codelineno-2-69" href="#__codelineno-2-69"></a><span class="nb">print</span><span class="p">(</span><span class="n">classify</span><span class="p">(</span><span class="n">decode</span><span class="o">=</span><span class="n">decode</span><span class="p">)</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">text</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
-<a id="__codelineno-2-70" name="__codelineno-2-70" href="#__codelineno-2-70"></a><span class="c1"># Construction stays lazy. Fit this one on fully labelled data with a trainable scorer.</span>
-<a id="__codelineno-2-71" name="__codelineno-2-71" href="#__codelineno-2-71"></a><span class="n">trainable</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">HierarchicalGLiClass</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">sampler</span><span class="o">=</span><span class="n">sample</span><span class="p">)</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">narrow</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">HierarchicalGLiClass</span><span class="p">(</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">scorer</span><span class="o">=</span><span class="n">WordScorer</span><span class="p">(),</span> <span class="n">decode</span><span class="o">=</span><span class="n">decode</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">False</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">)</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">narrow</span><span class="o">.</span><span class="n">tune_threshold</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">both</span> <span class="o">=</span> <span class="s2">"Physics and biology"</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">both</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">scores</span><span class="p">),</span> <span class="s2">"nodes scored,"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">narrow</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">both</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">scores</span><span class="p">),</span> <span class="s2">"with the decoder"</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="experimental-contextual-messages">Experimental contextual messages<a class="headerlink" href="#experimental-contextual-messages" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.experimental</span><span class="w"> </span><span class="kn">import</span> <span class="n">message_model</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">parent</span> <span class="o">=</span> <span class="n">message_model</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">arm</span><span class="o">=</span><span class="s2">"parent"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"edge"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">local</span> <span class="o">=</span> <span class="n">message_model</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">arm</span><span class="o">=</span><span class="s2">"local"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"edge"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>8 nodes scored, 6 with the decoder
 </code></pre></div>
-<p>Both models start with zero residuals and leave root decisions unchanged.
-Both compute a detached extra sibling competition during training.
-The parent variant uses the contextual embedding of the parent from that competition.
-The local control uses the current document state. During inference the walk caches the actual
-visited parent by document and node. These models require static descriptions.
-Use the same data, optimiser, seed and decoding to compare them.
-Small CPU checks establish the mechanics. The evidence for a quality gain is mixed.</p>
+<p>A model with a custom decoder cannot be saved, because a function is not stored in a model
+folder. The built-in decoders are settings: <code>decoder="relative"</code> and <code>decoder="expected_hf1"</code>.</p>
+<h3 id="an-explainer">An explainer<a class="headerlink" href="#an-explainer" title="Permanent link">&para;</a></h3>
+<p>An explainer returns evidence of your own for one node, as spans of the original text.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.explainability</span><span class="w"> </span><span class="kn">import</span> <span class="n">Evidence</span><span class="p">,</span> <span class="n">Span</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">literal</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">prediction</span><span class="p">):</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="sd">"""Mark the name of the node where the text spells it out. This makes no causal claim."""</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">name</span> <span class="o">=</span> <span class="n">prediction</span><span class="o">.</span><span class="n">taxonomy</span><span class="o">.</span><span class="n">name</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">start</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">spans</span> <span class="o">=</span> <span class="p">()</span> <span class="k">if</span> <span class="n">start</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="p">(</span><span class="n">Span</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">name</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">),)</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="k">return</span> <span class="n">Evidence</span><span class="p">(</span><span class="s2">"literal"</span><span class="p">,</span> <span class="n">spans</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"name match"</span><span class="p">)</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">explanation</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">explain</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="s2">"SPQ"</span><span class="p">,</span> <span class="n">prediction</span><span class="o">=</span><span class="n">prediction</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">literal</span><span class="p">)</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">explanation</span><span class="o">.</span><span class="n">evidence</span><span class="o">.</span><span class="n">method</span><span class="p">,</span> <span class="n">explanation</span><span class="o">.</span><span class="n">spans</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>literal (Span(start=0, end=15, effect=1.0),)
+</code></pre></div>
+<p>The decision, the edges and the rendering of the explanation stay the same.</p>
+<h3 id="a-sampler-and-a-loss">A sampler and a loss<a class="headerlink" href="#a-sampler-and-a-loss" title="Permanent link">&para;</a></h3>
+<p>A sampler returns the training items of an epoch. It must draw only from the random generator
+it is given, so that a run can be planned and repeated. This one leaves out the wrong branches.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.methods.hierarchical_gliclass.items</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_items</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.methods.hierarchical_gliclass.label_texts</span><span class="w"> </span><span class="kn">import</span> <span class="n">LabelTexts</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.methods.hierarchical_gliclass.tree</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChunkTree</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="n">tree</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">rng</span><span class="p">):</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">    </span><span class="sd">"""The built-in items without wrong branches, keeping the configured loss mask."""</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="k">return</span> <span class="n">build_items</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="n">tree</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">mask_loss</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">mask_loss</span><span class="p">)</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="n">trainable</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">HierarchicalGLiClass</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">sampler</span><span class="o">=</span><span class="n">sample</span><span class="p">)</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="n">tree</span> <span class="o">=</span> <span class="n">ChunkTree</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">LabelTexts</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="s2">"static"</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">label</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">label</span><span class="o">.</span><span class="n">split</span><span class="p">()),</span> <span class="mi">1000</span><span class="p">)</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="n">gold</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="o">.</span><span class="n">gold</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">sample</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="n">tree</span><span class="p">,</span> <span class="n">trainable</span><span class="o">.</span><span class="n">config</span><span class="p">,</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">1</span><span class="p">))),</span> <span class="s2">"items without wrong branches"</span><span class="p">)</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">build_items</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="n">tree</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">1</span><span class="p">))),</span> <span class="s2">"items with two per document"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>44 items without wrong branches
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>72 items with two per document
+</code></pre></div>
+<p>An item is a tuple of the document index, the children scored together, their label tokens and
+their targets. A loss is a function <code>(logits, targets, mask) -&gt; loss</code>;
+<code>hmlc.methods.hierarchical_gliclass.losses</code> holds the built-in ones.</p>
+<p>A run with a custom sampler or loss cannot write restart points, and documents with partial
+labels need the built-in sampler.</p>
+<h3 id="an-augmentation">An augmentation <a id="augment-a-training-split"></a><a class="headerlink" href="#an-augmentation" title="Permanent link">&para;</a></h3>
+<p><code>augment</code> builds a new training corpus from the original and your additions. It keeps a record
+of every addition, and it refuses documents that also appear in a held-out split.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.augmentation</span><span class="w"> </span><span class="kn">import</span> <span class="n">Addition</span><span class="p">,</span> <span class="n">augment</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">addition</span> <span class="o">=</span> <span class="n">Addition</span><span class="p">(</span><span class="n">hmlc</span><span class="o">.</span><span class="n">LabelledDocument</span><span class="p">(</span><span class="s2">"u"</span><span class="p">,</span> <span class="s2">"A new theory of light."</span><span class="p">,</span> <span class="p">{</span><span class="s2">"S"</span><span class="p">}),</span> <span class="n">origin</span><span class="o">=</span><span class="s2">"top"</span><span class="p">)</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">held_out</span> <span class="o">=</span> <span class="p">[</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">]</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">plan</span> <span class="o">=</span> <span class="n">augment</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="p">[</span><span class="n">addition</span><span class="p">],</span> <span class="n">held_out</span><span class="o">=</span><span class="n">held_out</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nb">print</span><span class="p">(</span><span class="n">plan</span><span class="o">.</span><span class="n">before</span><span class="p">,</span> <span class="s2">"nodes with training documents before,"</span><span class="p">,</span> <span class="n">plan</span><span class="o">.</span><span class="n">after</span><span class="p">,</span> <span class="s2">"after"</span><span class="p">)</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">view</span> <span class="o">=</span> <span class="n">augment</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="p">[</span><span class="n">addition</span><span class="p">],</span> <span class="n">held_out</span><span class="o">=</span><span class="n">held_out</span><span class="p">)</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="n">control</span> <span class="o">=</span> <span class="n">augment</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="n">duplicate</span><span class="o">=</span><span class="n">view</span><span class="o">.</span><span class="n">added</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">corpus</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">control</span><span class="o">.</span><span class="n">corpus</span><span class="p">))</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">records</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">origin</span><span class="p">,</span> <span class="n">view</span><span class="o">.</span><span class="n">records</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">rejection</span><span class="p">,</span> <span class="n">view</span><span class="o">.</span><span class="n">corpus</span><span class="p">[</span><span class="s2">"u"</span><span class="p">]</span><span class="o">.</span><span class="n">observed_depth</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>13 nodes with training documents before, 13 after
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>14 15 15
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>top None 1
+</code></pre></div>
+<ul>
+<li><code>origin="top"</code> marks labels that are complete on the first level only. The document is
+  trained with <code>observed_depth=1</code>, so nothing below level 1 counts as a negative.</li>
+<li><code>origin="pseudo"</code> marks labels predicted by a model. Name the model as <code>producer</code>, its
+  <code>revision</code> and a <code>confidence</code>; additions below <code>minimum</code> are rejected.</li>
+<li><code>origin="synthetic"</code> marks generated texts. Name the generator as <code>producer</code>. A text
+  generated from the true labels of a document must carry <code>privileged=True</code> and is rejected
+  unless you allow it.</li>
+<li><code>duplicate=n</code> draws <code>n</code> original documents again. Compare an augmentation with this control
+  of equal size, since more training steps alone can change a result.</li>
+</ul>
+<p>Pass every held-out split, and a <code>groups</code> mapping from document ids to a shared source, such as
+editions of one work. Exact text checks cannot find paraphrases. Train with
+<code>model.finetune(view.corpus, dev=data.dev)</code>: an augmented corpus needs a separate development set,
+and only the hierarchical GLiClass trains on documents with an observed depth. HMLC generates
+nothing itself.</p>
+<h2 id="restart-points">Restart points <a id="training-state"></a><a class="headerlink" href="#restart-points" title="Permanent link">&para;</a></h2>
+<!-- not run: downloads the model weights -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">options</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">preset</span><span class="o">=</span><span class="s2">"paper-full-v1"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">checkpoint</span><span class="o">=</span><span class="s2">"run.pt"</span><span class="p">)</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">HierarchicalGLiClass</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">model</span><span class="o">.</span><span class="n">finetune</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="n">dev</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># After an interruption: the same options with resume=True.</span>
+</code></pre></div>
+<p>With <code>checkpoint=</code>, training writes a restart point after every optimiser step: the weights,
+the optimiser, the schedule, the counters and the random streams. Each one replaces the last.
+The file is about three times the size of the weights, because the optimiser keeps two values
+per weight, so plan for the time each write takes with a large model. <code>resume=True</code> continues
+a run with the same ordered documents, settings, scorer and device, and refuses any other
+before training starts. A finished model is saved separately with <code>model.save</code>.</p>
+<p>A training run that fails, runs out of memory or is interrupted leaves a model that refuses to
+predict and to be saved. Its weights are those of the broken run, and a second <code>finetune</code> on
+the same model would continue from them. Resume the run from its restart point, or build a new
+model and fine-tune that. A run that is interrupted later, while it tunes the threshold,
+leaves a trained model without tuned settings: call <code>tune_threshold</code> on it.</p>
+<p>To start from earlier training, fine-tune and save a hierarchical GLiClass on another
+taxonomy, then pass the <code>model/</code> subfolder of the saved folder as <code>model=</code> to <code>load_model</code>. The
+encoder and the tokenizer transfer. The thresholds and the nodes do not: fine-tune again.</p>
+<p>A subclass of a method overrides <code>finetune</code> and <code>tune_threshold</code>. An override of the earlier
+names <code>fit</code> and <code>tune</code> is not called by HMLC, and defining one warns.</p>
+<h2 id="experimental-parts">Experimental parts <a id="experimental-contextual-messages"></a><a class="headerlink" href="#experimental-parts" title="Permanent link">&para;</a></h2>
+<p><code>hmlc.experimental</code> holds parts that may change or go without notice. <code>message_model</code> builds a
+hierarchical GLiClass with a small adapter that passes a state from the parent decision to the
+decisions below it (<code>arm="parent"</code>), and a control without that state (<code>arm="local"</code>). Compare
+both on the same documents, seed and budget. The evidence for a gain is mixed.</p>
 
 
 

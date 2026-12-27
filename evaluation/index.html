@@ -6,24 +6,24 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Assign documents to the nodes of a taxonomy, with one API for training, prediction and evaluation.">
+        <meta name="description" content="Hierarchical multilabel text classification in Python: inference, fine-tuning and explanation with one API.">
       
       
       
         <link rel="canonical" href="https://julianschelb.github.io/hmlc/evaluation/">
       
       
-        <link rel="prev" href="../data-format/">
+        <link rel="prev" href="../decisions/">
       
       
-        <link rel="next" href="../decisions/">
+        <link rel="next" href="../calibration/">
       
       
         
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -290,6 +290,60 @@
       
   
   
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
   
   
     <li class="md-nav__item">
@@ -300,7 +354,7 @@
   <span class="md-ellipsis">
     
   
-    Getting Started
+    Start Offline
   
 
     
@@ -312,9 +366,66 @@
     </li>
   
 
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
     
-      
-      
+  
+    Use Your Own Data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../growing-taxonomies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Growing Taxonomies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
   
   
   
@@ -327,7 +438,7 @@
   <span class="md-ellipsis">
     
   
-    Choosing a Method
+    Choose and Train a Model
   
 
     
@@ -336,6 +447,256 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Read the Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Decision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-metrics-by-hand" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The metrics, by hand
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluate-a-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Evaluate a model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compare-two-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compare two methods
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluate-prediction-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Evaluate prediction files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keep-the-splits-apart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep the splits apart
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acceptance Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and Extensions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -362,10 +723,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -383,8 +744,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -632,297 +993,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../growing-taxonomies/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Growing Taxonomies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../data-format/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Data Format
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Evaluation
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Evaluation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#the-threshold" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The Threshold
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#the-metrics" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The Metrics
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#training-frequency-bands" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Training-Frequency Bands
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#comparing-methods" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Comparing Methods
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#paired-development-estimates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Paired development estimates
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../decisions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Inspect a Decision
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../calibration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Acceptance Policies
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../extensions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Training and Extensions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../migration/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Migration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../examples/" class="md-nav__link">
         
   
@@ -992,10 +1062,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_14" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -1013,8 +1083,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_14">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1171,34 +1241,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../api/components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Research Components
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../api/registry/" class="md-nav__link">
         
   
@@ -1220,9 +1262,92 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Errors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1281,10 +1406,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-threshold" class="md-nav__link">
+  <a href="#the-metrics-by-hand" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The Threshold
+        The metrics, by hand
       
     </span>
   </a>
@@ -1292,10 +1417,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-metrics" class="md-nav__link">
+  <a href="#evaluate-a-model" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The Metrics
+        Evaluate a model
       
     </span>
   </a>
@@ -1303,10 +1428,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#training-frequency-bands" class="md-nav__link">
+  <a href="#compare-two-methods" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Training-Frequency Bands
+        Compare two methods
       
     </span>
   </a>
@@ -1314,10 +1439,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#comparing-methods" class="md-nav__link">
+  <a href="#evaluate-prediction-files" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Comparing Methods
+        Evaluate prediction files
       
     </span>
   </a>
@@ -1325,10 +1450,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#paired-development-estimates" class="md-nav__link">
+  <a href="#keep-the-splits-apart" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Paired development estimates
+        Keep the splits apart
       
     </span>
   </a>
@@ -1356,62 +1481,179 @@
 
 
 <h1 id="evaluation">Evaluation<a class="headerlink" href="#evaluation" title="Permanent link">&para;</a></h1>
-<p>HMLC evaluates with the protocol of the paper. The code is a line-by-line port of the research
-evaluator, and a test checks that both give the same numbers.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">report</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">test</span><span class="p">)</span>       <span class="c1"># or evaluate(predictions, test)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="p">)</span>
+<p>HMLC evaluates the way the paper does: one threshold tuned on development documents, then
+hierarchical F1 and macro F1 on test documents. This page computes the metrics by hand once,
+evaluates a model, and compares two methods on the same documents.</p>
+<h2 id="the-metrics-by-hand">The metrics, by hand <a id="the-metrics"></a><a class="headerlink" href="#the-metrics-by-hand" title="Permanent link">&para;</a></h2>
+<p>Take two documents. The first is about quantum physics and the prediction stops one level
+early. The second is about music and the prediction names literature instead.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hmlc</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">data</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_example</span><span class="p">()</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">gold</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">Corpus</span><span class="o">.</span><span class="n">from_records</span><span class="p">(</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="p">[</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"..."</span><span class="p">,</span> <span class="s2">"labels"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"S"</span><span class="p">,</span> <span class="s2">"SP"</span><span class="p">,</span> <span class="s2">"SPQ"</span><span class="p">]},</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"..."</span><span class="p">,</span> <span class="s2">"labels"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"AM"</span><span class="p">]},</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="p">],</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">taxonomy</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">predictions</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">Predictions</span><span class="p">(</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="p">[</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">],</span> <span class="p">[{</span><span class="s2">"SP"</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">},</span> <span class="p">{</span><span class="s2">"AL"</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">}],</span> <span class="n">taxonomy</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.5</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="p">)</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">report</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">predictions</span><span class="p">,</span> <span class="n">gold</span><span class="p">)</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="nb">print</span><span class="p">(</span><span class="n">predictions</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">h_precision</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">h_recall</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">hf1</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
 </code></pre></div>
-<h2 id="the-threshold">The Threshold<a class="headerlink" href="#the-threshold" title="Permanent link">&para;</a></h2>
-<p>A method gives every node a score. One global threshold, tuned on the development documents for
-hierarchical F1, turns the scores into a prediction. The candidates are 0.01 to 0.99 in steps of
-0.01, plus eight small values for methods whose scores are not probabilities. A node is predicted if
-its score reaches the threshold, and all its ancestors are added.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">threshold</span><span class="p">,</span> <span class="n">dev_hf1</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">tune_threshold</span><span class="p">(</span><span class="n">dev_predictions</span><span class="p">,</span> <span class="n">dev</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[('S', 'SP'), ('A', 'AL')]
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>0.75 0.6 0.6667
 </code></pre></div>
-<h2 id="the-metrics">The Metrics<a class="headerlink" href="#the-metrics" title="Permanent link">&para;</a></h2>
+<p>Both sides are compared after ancestors are added, as pairs of a document and a node. Document
+<code>a</code> has two correct pairs (<code>S</code>, <code>SP</code>) and misses one (<code>SPQ</code>). Document <code>b</code> has one correct pair
+(<code>A</code>), one wrong pair (<code>AL</code>) and misses one (<code>AM</code>). Over both documents that is 3 correct, 1
+wrong and 2 missed pairs.</p>
 <ul>
-<li><strong>Hierarchical F1 (hF1)</strong> is the main metric. It is the F1 over the (document, node) pairs of
-  the predicted and gold sets after all ancestors are added, counted over all documents together.
-  It is dominated by the frequent nodes near the top of the taxonomy. <strong>hP</strong> and <strong>hR</strong> are its
-  precision and recall.</li>
-<li><strong>Macro F1</strong> is the mean F1 over all nodes that occur in the gold labels. It gives deep and rare
-  nodes the same weight as frequent ones. The report also gives it per level.</li>
-<li><strong>Inconsistency</strong> is the share of documents whose thresholded prediction contains a node without
-  its parent, before the ancestors are added. Methods that multiply decisions along the path, or
-  that pass scores up the taxonomy, have none.</li>
+<li><strong>Hierarchical precision (hP)</strong> is 3 / (3 + 1) = 75%.</li>
+<li><strong>Hierarchical recall (hR)</strong> is 3 / (3 + 2) = 60%.</li>
+<li><strong>Hierarchical F1 (hF1)</strong> is their harmonic mean, 66.7%. It is the main metric. Frequent nodes
+  near the top of the taxonomy dominate it, because they occur in many pairs.</li>
+<li><strong>Macro F1</strong> is the mean F1 over all nodes that occur in the gold labels. It gives a rare, deep
+  node the same weight as a frequent one. The report also gives it per level.</li>
+<li><strong>Inconsistency</strong> is the share of documents whose prediction contained a node without its
+  parent before ancestors were added.</li>
 </ul>
-<p>hF1 and macro F1 are computed after the ancestors are added, so an inconsistent prediction is not
-penalised twice.</p>
-<h2 id="training-frequency-bands">Training-Frequency Bands<a class="headerlink" href="#training-frequency-bands" title="Permanent link">&para;</a></h2>
-<p>With the training documents known, the report also scores the nodes by how many training documents
-they have: none, 1 to 9, 10 to 99, and 100 or more. Each band has a precision, a recall and an F1
-at the threshold, and an average precision (AP) that needs no threshold. The first band shows
-whether a method can find nodes it was never trained on.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">report</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">predictions</span><span class="p">,</span> <span class="n">test</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="n">train</span><span class="p">)</span>   <span class="c1"># a fitted model knows its counts</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">report</span><span class="o">.</span><span class="n">bands</span><span class="p">[</span><span class="s2">"0"</span><span class="p">]</span><span class="o">.</span><span class="n">recall</span>
+<p>A <code>Report</code> stores the metrics as proportions between 0 and 1. Printing it shows percentages.</p>
+<h2 id="evaluate-a-model">Evaluate a model <a id="the-threshold"></a> <a id="training-frequency-bands"></a><a class="headerlink" href="#evaluate-a-model" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">model</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="s2">"name-match"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">)</span><span class="o">.</span><span class="n">finetune</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="n">dev</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">report</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">)</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="comparing-methods">Comparing Methods<a class="headerlink" href="#comparing-methods" title="Permanent link">&para;</a></h2>
-<p><code>Report.compare</code> runs a paired bootstrap over the documents (1,000 resamples). It gives the
-difference of hF1, of macro F1 and of the F1 of every band, with 95% intervals.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">other_report</span><span class="p">))</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">hmlc</span><span class="o">.</span><span class="n">compare</span><span class="p">([</span><span class="n">model_a</span><span class="p">,</span> <span class="n">model_b</span><span class="p">],</span> <span class="n">test</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="n">train</span><span class="p">,</span> <span class="n">dev</span><span class="o">=</span><span class="n">dev</span><span class="p">))</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Report: NameMatch on 8 documents, threshold 0.0001 (tuned on dev), scores in %
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>               hP     hR    hF1   macro F1
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>overall     100.0   28.0   43.8       25.6
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>macro F1 per level
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  level 1      54.3   (2 nodes)
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  level 2      30.0   (5 nodes)
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  level 3      14.3   (7 nodes)
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>F1 per training-frequency band
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>  0 documents     66.7   (precision 100.0, recall 50.0, AP 50.0; 2 gold pairs)
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>  1 to 9          45.5   (precision 100.0, recall 29.4, AP 29.4; 17 gold pairs)
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>  10 to 99        28.6   (precision 100.0, recall 16.7, AP 16.7; 6 gold pairs)
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>inconsistency 25.0%, 0.9 predicted nodes per document, 75.0% of documents without a prediction
 </code></pre></div>
-<h2 id="paired-development-estimates">Paired development estimates<a class="headerlink" href="#paired-development-estimates" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">cross_fit</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">held</span> <span class="o">=</span> <span class="n">cross_fit</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">held</span><span class="o">.</span><span class="n">settings</span><span class="p">)</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">held</span><span class="o">.</span><span class="n">report</span><span class="p">)</span>
+<p>The model was tuned on the development documents by <code>finetune</code>, and the report says so in its first
+line. The name matcher is precise and finds little: every label it assigns is right
+(hP 100%), and it finds 28% of the gold pairs (hR). It gives no prediction at all for 75% of the
+eight test documents.</p>
+<p><strong>The threshold.</strong> A method gives every node a score, and one threshold turns scores into
+labels. <code>finetune</code> and <code>tune_threshold</code> choose it on the development documents for the best hF1, from a fixed
+grid: 0.01 to 0.99 in steps of 0.01, and a few smaller values for methods whose scores are not
+probabilities. A node whose score equals the threshold is predicted.</p>
+<p><strong>Training-frequency bands.</strong> A fine-tuned model knows how many training documents each node has.
+The report then scores the nodes in four groups: no training document, 1 to 9, 10 to 99, and
+100 or more. The first band shows whether a method finds nodes it was never trained on. Each
+band has a precision, a recall and an F1 at the threshold, and an average precision (AP) that
+needs no threshold.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">bands</span><span class="p">[</span><span class="s2">"0"</span><span class="p">]</span><span class="o">.</span><span class="n">recall</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">report</span><span class="o">.</span><span class="n">bands</span><span class="p">[</span><span class="s2">"0"</span><span class="p">]</span><span class="o">.</span><span class="n">gold</span><span class="p">)</span>
 </code></pre></div>
-<p>Use fixed GLiClass weights and specify the decoder in advance.
-Alternate positions define two folds. Each fold repeats the full setting and threshold
-search on the opposite fold. The pooled decisions are binary and retain the original IDs.
-Use <code>held.settings</code> for the two actual thresholds. Reserve the test set for final evaluation.</p>
-<p>Report metrics are proportions and the terminal displays percentages.
-Macro F1 excludes nodes with no gold support. A document bootstrap varies documents,
-keeping the fit, seed and draw fixed. It does not estimate variation across runs.
-Pair reports only with identical IDs, gold labels, text versions and ordered taxonomy.
-Use <code>report.to_dict()["provenance"]</code> for the split, hashes, settings and elapsed time.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>0.5 2
+</code></pre></div>
+<h2 id="compare-two-methods">Compare two methods <a id="comparing-methods"></a><a class="headerlink" href="#compare-two-methods" title="Permanent link">&para;</a></h2>
+<p>Compare methods on the same test documents, each tuned on the same development documents.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">prior</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="s2">"label-prior"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">)</span><span class="o">.</span><span class="n">finetune</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="n">dev</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">other</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">prior</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">)</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">difference</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">resamples</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">13</span><span class="p">)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">difference</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>NameMatch minus LabelPrior on 8 documents
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>paired bootstrap over documents, 1,000 resamples, 95% intervals, in points
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>                       difference   interval
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>hF1                          -0.1   [-47.2, +34.7]
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>macro F1                     +5.7   [-30.3, +19.3]
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>band 0 documents            +66.7   [+0.0, +100.0]
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>band 1 to 9                 +10.4   [-37.9, +42.1]
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>band 10 to 99               -57.1   [-93.3, -4.5]
+</code></pre></div>
+<p><code>compare</code> runs a paired bootstrap: it draws the test documents again and again with
+replacement and recomputes both reports on every draw. The interval describes how the
+difference varies with the choice of test documents. It does not describe how it varies between
+training runs, seeds or draws of training data. With eight synthetic documents the interval is
+wide, and the example establishes nothing about either method.</p>
+<p>Two reports can be paired only if they cover the same documents with the same gold labels and
+the same ordered taxonomy. <code>compare</code> checks this and raises an error otherwise.
+The band rows also need the same training counts in both reports. If the counts differ, or one
+report has none, <code>compare</code> warns and leaves the band rows out.</p>
+<p><code>hmlc.compare</code> does the same for several methods at once, fine-tunes those that are not ready
+yet, and prints one table.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">methods</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name match"</span><span class="p">:</span> <span class="n">model</span><span class="p">,</span> <span class="s2">"label prior"</span><span class="p">:</span> <span class="n">prior</span><span class="p">}</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">hmlc</span><span class="o">.</span><span class="n">compare</span><span class="p">(</span><span class="n">methods</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">,</span> <span class="n">baseline</span><span class="o">=</span><span class="s2">"label prior"</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>8 documents, scores in %; arrows: the 95% interval of the paired bootstrap against label prior excludes 0 (no correction for multiple comparisons)
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>method            hP     hR      hF1   macro F1
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>name match     100.0   28.0   43.8       25.6
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>label prior     33.3   64.0   43.8       19.9
+</code></pre></div>
+<p>An arrow after an hF1 or a macro F1 marks a method whose 95% interval against the baseline
+excludes 0: ↑ for a larger score, ↓ for a smaller one. Here no interval excludes 0, so the table
+has no arrow. A comparison on a single document never draws one.</p>
+<h2 id="evaluate-prediction-files">Evaluate prediction files<a class="headerlink" href="#evaluate-prediction-files" title="Permanent link">&para;</a></h2>
+<p>Predictions of any tool can be evaluated, as long as they are in the
+<a href="../data-format/#prediction-files">prediction format</a>. Tune the threshold on the development
+predictions and apply it to the test predictions.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span><span class="o">.</span><span class="n">to_jsonl</span><span class="p">(</span><span class="s2">"predictions_dev.jsonl.gz"</span><span class="p">)</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">)</span><span class="o">.</span><span class="n">to_jsonl</span><span class="p">(</span><span class="s2">"predictions.jsonl.gz"</span><span class="p">)</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">dev_predictions</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">Predictions</span><span class="o">.</span><span class="n">read_jsonl</span><span class="p">(</span><span class="s2">"predictions_dev.jsonl.gz"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">)</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">threshold</span><span class="p">,</span> <span class="n">dev_hf1</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">tune_threshold</span><span class="p">(</span><span class="n">dev_predictions</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="n">test_predictions</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">Predictions</span><span class="o">.</span><span class="n">read_jsonl</span><span class="p">(</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>    <span class="s2">"predictions.jsonl.gz"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">taxonomy</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="p">)</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="nb">print</span><span class="p">(</span><span class="n">threshold</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">dev_hf1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">test_predictions</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">)</span><span class="o">.</span><span class="n">hf1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>0.0001 22.2
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>43.8
+</code></pre></div>
+<p>Predictions from a file know no training documents, so their report has no bands. Pass the
+training documents as <code>train=</code> to get them. <code>train</code> takes the same forms as in <code>finetune</code>, or a
+mapping from node id to a count.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">banded</span> <span class="o">=</span> <span class="n">hmlc</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">test_predictions</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">test</span><span class="p">,</span> <span class="n">train</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">train</span><span class="p">)</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nb">print</span><span class="p">({</span><span class="n">band</span><span class="p">:</span> <span class="n">scores</span><span class="o">.</span><span class="n">gold</span> <span class="k">for</span> <span class="n">band</span><span class="p">,</span> <span class="n">scores</span> <span class="ow">in</span> <span class="n">banded</span><span class="o">.</span><span class="n">bands</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>{'0': 2, '1-9': 17, '10-99': 6}
+</code></pre></div>
+<p><code>tune_threshold</code> and <code>finetune</code> warn when no threshold gives a single correct prediction on the
+development documents (dev hF1 0%). The threshold is then arbitrary. The usual cause is that the
+ids of the predictions or the labels do not match the documents.</p>
+<p>The command line does the same: <code>hmlc evaluate predictions.jsonl.gz test.jsonl --taxonomy
+taxonomy.tsv --dev-predictions predictions_dev.jsonl.gz --dev-gold dev.jsonl</code>.</p>
+<h2 id="keep-the-splits-apart">Keep the splits apart <a id="paired-development-estimates"></a><a class="headerlink" href="#keep-the-splits-apart" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Train on the training documents only.</li>
+<li>Choose everything else on the development documents: the threshold, the settings of a walk,
+  the decoder, and which method you report.</li>
+<li>Evaluate on the test documents once, at the end.</li>
+</ul>
+<p>A corpus read by <code>load_dataset</code> knows its split, and HMLC refuses to tune on test documents.
+It cannot check documents you load another way.</p>
+<p>To estimate a model on the development documents without tuning and testing on the same
+documents, cross-fit: <code>cross_fit</code> splits them into two folds and evaluates each fold with the
+settings chosen on the other. It works for the hierarchical, the zero-shot and the flat
+GLiClass. Their weights stay as they are.</p>
+<!-- not run: needs a GLiClass model -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">hmlc.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">cross_fit</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="n">held</span> <span class="o">=</span> <span class="n">cross_fit</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">dev</span><span class="p">)</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="nb">print</span><span class="p">(</span><span class="n">held</span><span class="o">.</span><span class="n">settings</span><span class="p">)</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="nb">print</span><span class="p">(</span><span class="n">held</span><span class="o">.</span><span class="n">report</span><span class="p">)</span>
+</code></pre></div>
+<p><code>report.to_dict()</code> exports every number, and its <code>provenance</code> entry records the split, the
+settings and digests of the inputs.</p>
 
 
 
