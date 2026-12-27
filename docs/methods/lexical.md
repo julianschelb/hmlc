@@ -16,7 +16,7 @@ import hmlc
 
 data = hmlc.load_example()
 model = hmlc.NameMatch(data.taxonomy)
-model.tune(data.dev)
+model.tune_threshold(data.dev)
 text = "Quantum physics describes how light interacts with matter."
 print(dict(model.predict(text)[0].scores))
 print(model.explain(text, node="SPQ").spans)
@@ -32,7 +32,7 @@ meant the node in training: the share of training documents containing the name 
 node, smoothed towards the share over all names.
 
 ```python
-trained = hmlc.NameMatch(data.taxonomy).fit(data.train, dev=data.dev)
+trained = hmlc.NameMatch(data.taxonomy).finetune(data.train, dev=data.dev)
 print(trained.stats)
 print(trained.explain("A history of science.", node="S").reason)
 ```
@@ -56,7 +56,7 @@ python -m pip install "hmlc[lexical]"
 
 <!-- not run: needs the lexical extra -->
 ```python
-model = hmlc.Annif(data.taxonomy).fit(data.train, dev=data.dev)
+model = hmlc.Annif(data.taxonomy).finetune(data.train, dev=data.dev)
 ```
 
 Annif tokenizes with NLTK and fetches its tokenizer data `punkt_tab` at first use if it is

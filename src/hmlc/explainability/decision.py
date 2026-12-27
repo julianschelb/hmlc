@@ -116,7 +116,7 @@ def explain(
 def _status(prediction: Prediction, node: str) -> str:
     """``"assigned"`` for a node at or above the threshold, ``"ancestor"`` for one that only
     ancestor closure added, ``"unselected"`` otherwise."""
-    if node in prediction.raw_labels:
+    if node in prediction.assigned_labels:
         return "assigned"
     if node in prediction.labels:
         return "ancestor"

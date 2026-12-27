@@ -17,8 +17,8 @@ import hmlc
 
 # 1. Two methods, each trained on train and tuned on dev.
 data = hmlc.load_example()
-model = hmlc.create("name-match", data.taxonomy).fit(data.train, dev=data.dev)
-reference = hmlc.create("label-prior", data.taxonomy).fit(data.train, dev=data.dev)
+model = hmlc.load_model("name-match", data.taxonomy).finetune(data.train, dev=data.dev)
+reference = hmlc.load_model("label-prior", data.taxonomy).finetune(data.train, dev=data.dev)
 
 # 2. A paired comparison on the test documents. The intervals are in points of hF1 and macro F1.
 scores = model.evaluate(data.test)
@@ -30,7 +30,7 @@ print("hF1 difference and interval, as proportions:", paired["hf1"])
 with TemporaryDirectory() as folder:
     # 3. A saved model gives the same scores after loading.
     model.save(folder)
-    restored = hmlc.load(folder)
+    restored = hmlc.load_model(folder)
     assert restored.predict_scores(data.test) == model.predict_scores(data.test)
 
     # 4. A node added after training is scored at once, because the matcher reads its name.

@@ -19,7 +19,17 @@ The package covers three tasks with one interface:
 - **Explanation.** See why a node was assigned or missed: the decisions along its path and the
   sentences that moved its score.
 
-Twenty methods share this interface.
+Twenty methods share this interface:
+
+| Step | Call |
+|---|---|
+| Load a method, or a model you saved | `hmlc.load_model("hierarchical-gliclass", taxonomy)`, `hmlc.load_model("my-model/")` |
+| Fine-tune it on labelled documents | `model.finetune(train, dev=dev)` |
+| Tune its threshold without training | `model.tune_threshold(dev)` |
+| Predict | `model.predict(texts)` |
+| Explain a decision | `model.explain(text, node="AMJ")` |
+| Evaluate | `model.evaluate(test)` |
+| Save | `model.save("my-model/")` |
 
 ## Quick start
 
@@ -35,8 +45,8 @@ Try the built-in name matcher on the example taxonomy. It runs offline, without 
 import hmlc
 
 data = hmlc.load_example()
-model = hmlc.create("name-match", data.taxonomy)
-model.tune(data.dev)
+model = hmlc.load_model("name-match", data.taxonomy)
+model.tune_threshold(data.dev)
 
 text = "How jazz shaped American poetry"
 prediction = model.predict(text)[0]
@@ -60,7 +70,7 @@ Two candidates give five labels: each brings its ancestors, and both paths start
 The last line shows the characters that matched *Jazz*.
 A score of 1 records that a name matched. It does not measure certainty.
 
-## Hierarchical GLiClass
+## Fine-tune the hierarchical GLiClass
 
 GLiClass scores the children of each node as it walks down the taxonomy.
 You can predict with pretrained weights or fine-tune the model on labelled documents.
@@ -68,9 +78,14 @@ This example runs on a CPU and downloads the Edge weights on first use unless al
 
 <!-- not run: downloads the Edge weights -->
 ```python
-model = hmlc.HierarchicalGLiClass(data.taxonomy, model="edge", device="cpu", epochs=1)
-model.fit(data.train, dev=data.dev)
-print(hmlc.evaluate(model, data.test))
+model = hmlc.load_model(
+    "hierarchical-gliclass", data.taxonomy, model="edge", device="cpu", epochs=1
+)
+model.finetune(data.train, dev=data.dev)
+print(model.evaluate(data.test))
+
+model.save("my-model/")
+model = hmlc.load_model("my-model/")
 ```
 
 The optional methods need extras: `pip install "hmlc[lexical]"` for Annif and

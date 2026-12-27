@@ -19,7 +19,7 @@ import hmlc
 
 def main() -> None:
     data = hmlc.load_example()
-    model = hmlc.NameMatch(data.taxonomy).fit(data.train, dev=data.dev)
+    model = hmlc.NameMatch(data.taxonomy).finetune(data.train, dev=data.dev)
     with tempfile.TemporaryDirectory() as tmp:
         dev_file, test_file = (
             Path(tmp) / "predictions_dev.jsonl.gz",

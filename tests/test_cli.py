@@ -102,7 +102,7 @@ def test_version(capsys):
 def test_help_shows_examples(capsys):
     with pytest.raises(SystemExit):
         main(["--help"])
-    assert "hmlc train label-prior --data my-data/ --out prior/" in capsys.readouterr().out
+    assert "hmlc finetune label-prior --data my-data/ --out prior/" in capsys.readouterr().out
 
 
 def test_train_checks_the_output_folder_before_it_trains(tmp_path, monkeypatch, capsys):

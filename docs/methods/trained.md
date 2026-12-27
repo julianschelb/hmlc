@@ -6,7 +6,7 @@ the frequent nodes well, but cannot score a node that had no training document o
 ```python
 from hmlc import ConditionalBert, FlatBert, Hydra, LabelPrior
 
-model = Hydra(taxonomy).fit(train, dev=dev)
+model = Hydra(taxonomy).finetune(train, dev=dev)
 ```
 
 - **`FlatBert`** has one sigmoid per node; it is the reference of the paper's experiments.

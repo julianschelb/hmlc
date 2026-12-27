@@ -57,7 +57,7 @@ class Corpus(Sequence[Document]):
         add_ancestors: Add missing ancestors to the labels instead of raising.
         source_split: The split the documents come from, if known: ``"train"``, ``"dev"``,
             ``"test"`` (set by ``load_dataset``) or ``"augmented"`` (set by ``augment``).
-            ``fit`` and ``tune`` use it to refuse test documents; subsets keep it.
+            ``finetune`` and ``tune_threshold`` use it to refuse test documents; subsets keep it.
 
     Raises:
         CorpusError: If two documents share an id.

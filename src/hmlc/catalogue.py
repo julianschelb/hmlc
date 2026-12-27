@@ -66,7 +66,7 @@ class MethodInfo:
 
     @property
     def trains(self) -> bool:
-        """Whether ``fit`` passes training documents to the method: trained and few-shot methods
+        """Whether ``finetune`` passes training documents to the method: trained and few-shot methods
         learn from them, and combinations pass them to their members."""
         return self.kind != "zero-shot"
 

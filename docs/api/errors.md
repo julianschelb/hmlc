@@ -8,7 +8,7 @@ document, file, line or node concerned and ends with what to do.
 import hmlc
 
 try:
-    hmlc.create("hydar", hmlc.load_example().taxonomy)
+    hmlc.load_model("hydar", hmlc.load_example().taxonomy)
 except hmlc.HMLCError as error:
     print(type(error).__name__, isinstance(error, LookupError))
     print(error)

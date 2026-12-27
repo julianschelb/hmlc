@@ -1,7 +1,7 @@
 # methods/llm/rag.py
 """The LLM walk with retrieved training documents and node descriptions in every prompt (few-shot).
 
-``fit`` indexes the training documents with bge-m3 (the first 512 tokens), and the LLM writes one
+``finetune`` indexes the training documents with bge-m3 (the first 512 tokens), and the LLM writes one
 sentence per node from its name, its path and up to three training documents (the description).
 Every prompt of a document then starts with its five most similar training documents and their
 most specific label paths, and every option carries its description. The walk, the answer grammar,

@@ -24,7 +24,8 @@ def main() -> None:
     a = ap.parse_args()
 
     data = hmlc.load_dataset(a.folder) if a.folder else hmlc.load_example()
-    model = hmlc.ZeroShotGLiClass(data.taxonomy, preset=a.preset, device=a.device).tune(data.dev)
+    model = hmlc.load_model("zero-shot-gliclass", data.taxonomy, preset=a.preset, device=a.device)
+    model.tune_threshold(data.dev)
     print(model, model.settings)
     print(hmlc.evaluate(model, data.test, train=data.train))
     print(model.predict(["Black holes bend the light of the stars behind them."])[0])

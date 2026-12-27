@@ -1,7 +1,7 @@
 # inputs.py
 """The one layer that turns every accepted input into a ``Corpus``.
 
-``fit``, ``tune``, ``predict`` and ``evaluate`` accept a string, a list of strings, a list of dicts,
+``finetune``, ``tune_threshold``, ``predict`` and ``evaluate`` accept a string, a list of strings, a list of dicts,
 a pandas DataFrame, the path of a JSONL file, a ``Document``, or a
 ``Corpus``. ``as_corpus`` converts them all, so that method code only ever
 sees a corpus, and it checks labels against the model's taxonomy before any model is loaded.

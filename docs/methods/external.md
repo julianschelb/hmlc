@@ -7,7 +7,7 @@ the same interface as every other method.
 ```python
 from hmlc import HiLL
 
-model = HiLL(taxonomy).fit(train, dev=dev)
+model = HiLL(taxonomy).finetune(train, dev=dev)
 predictions = model.predict(["A study of the gaps between consecutive primes."])
 model.save("hill-model/")
 ```
@@ -37,7 +37,7 @@ If you already have a checkout and an environment, register them instead:
 hmlc external register hill --code-dir ~/src/HILL --python ~/envs/hill/bin/python
 ```
 
-The checkout must be at the pinned commit, with our patches applied. Without an environment, `fit`
+The checkout must be at the pinned commit, with our patches applied. Without an environment, `finetune`
 raises an `ExternalMethodError` that names the setup command.
 
 | Method | Original code | Commit | Python | Licence |
@@ -51,7 +51,7 @@ Check the licence of the original code before you use a method in your work.
 
 ## How it works
 
-`fit` writes the taxonomy, the training documents and the development documents in the
+`finetune` writes the taxonomy, the training documents and the development documents in the
 [data format](../data-format.md) to a temporary folder. It then runs our driver in the method's
 environment. The driver trains the method, saves the model and
 scores the development documents. HMLC tunes the threshold on these scores. `predict` runs the
@@ -82,7 +82,7 @@ in-batch clustering, as in the paper's runs.
 ```python
 from hmlc import MatchXML
 
-model = MatchXML(taxonomy, tree="learned", encoder="deepset/gbert-base").fit(train, dev=dev)
+model = MatchXML(taxonomy, tree="learned", encoder="deepset/gbert-base").finetune(train, dev=dev)
 ```
 
 The `device` argument picks the GPU: `HiLL(taxonomy, device="cuda:1")` runs the driver on the second

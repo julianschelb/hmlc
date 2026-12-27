@@ -38,7 +38,7 @@ class Member:
     def __init__(self, uses_callbacks):
         self.uses_callbacks, self.is_fitted, self.received = uses_callbacks, False, None
 
-    def fit(self, train, dev, callbacks=()):
+    def finetune(self, train, dev, callbacks=()):
         self.received = tuple(callbacks)
 
 

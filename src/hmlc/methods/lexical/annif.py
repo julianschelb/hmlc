@@ -75,7 +75,7 @@ class Annif(Classifier):
     def __init__(self, taxonomy: Taxonomy, config: AnnifConfig | None = None, **kwargs: Any):
         super().__init__(taxonomy, config, **kwargs)
         self.workdir: Path | None = None
-        """The Annif projects and their data: a temporary folder after ``fit``, the model folder's
+        """The Annif projects and their data: a temporary folder after ``finetune``, the model folder's
         ``annif/`` after ``load``."""
         self.variant = "omikuji"
         self.variants = list(VARIANTS)
@@ -85,7 +85,7 @@ class Annif(Classifier):
 
     def _work(self) -> Path:
         if self.workdir is None:
-            raise NotFittedError("Annif is not trained yet: call fit(train, dev=...) first.")
+            raise NotFittedError("Annif is not trained yet: call finetune(train, dev=...) first.")
         return self.workdir
 
     def _annif(self, *args: str) -> None:

@@ -15,8 +15,8 @@ import hmlc
 
 # 1. The example data: 15 nodes on 3 levels, with a few short documents per split.
 data = hmlc.load_example()
-model = hmlc.create("name-match", data.taxonomy)
-model.tune(data.dev)
+model = hmlc.load_model("name-match", data.taxonomy)
+model.tune_threshold(data.dev)
 print("threshold tuned on the development documents:", model.threshold)
 
 # 2. A sentence about jazz and poetry belongs under Music and under Literature.
@@ -33,5 +33,5 @@ print(model.explain(text, node="AMJ"))  # the last line gives the matched charac
 # 4. No match gives no candidates. Overlapping names both match, and closure adds Science.
 assert model.predict("No match here.")[0].top(3) == []
 physics = model.predict("Quantum physics describes how light interacts with matter.")[0]
-assert physics.raw_labels == ("SP", "SPQ") and physics.labels == ("S", "SP", "SPQ")
+assert physics.assigned_labels == ("SP", "SPQ") and physics.labels == ("S", "SP", "SPQ")
 print(physics)

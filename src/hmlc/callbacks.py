@@ -9,7 +9,7 @@ Example:
     ```python
     from hmlc.callbacks import EarlyStopping, PrintMetrics
 
-    model.fit(train, dev=dev, callbacks=[PrintMetrics(), EarlyStopping(patience=3)])
+    model.finetune(train, dev=dev, callbacks=[PrintMetrics(), EarlyStopping(patience=3)])
     ```
 """
 

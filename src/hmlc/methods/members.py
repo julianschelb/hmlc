@@ -31,7 +31,7 @@ def fit_members(
     """
     for member in members:
         if not member.is_fitted:
-            member.fit(train, dev, callbacks=callbacks if member.uses_callbacks else ())
+            member.finetune(train, dev, callbacks=callbacks if member.uses_callbacks else ())
 
 
 def save_members(members: Sequence[Any], folder: Path) -> None:

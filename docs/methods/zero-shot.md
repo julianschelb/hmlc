@@ -6,8 +6,8 @@ still help: about 200 of them tune the threshold.
 ```python
 from hmlc import EmbeddingSimilarity, ZeroShotGLiClass
 
-model = ZeroShotGLiClass(taxonomy).tune(dev)
-model = EmbeddingSimilarity(taxonomy).tune(dev)
+model = ZeroShotGLiClass(taxonomy).tune_threshold(dev)
+model = EmbeddingSimilarity(taxonomy).tune_threshold(dev)
 ```
 
 ## ZeroShotGLiClass
@@ -33,6 +33,6 @@ A model other than bge-m3 needs its own revision:
 
 ## Comparing <a id="comparison-scope"></a>
 
-To see what training adds, predict with `HierarchicalGLiClass` before `fit`: it uses the label
+To see what training adds, predict with `HierarchicalGLiClass` before `finetune`: it uses the label
 texts of the trained model. `ZeroShotGLiClass` uses the paths alone, so it also changes the
 label text.

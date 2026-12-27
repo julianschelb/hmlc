@@ -1108,6 +1108,32 @@ command line), and their findings were fixed in the same way.
   - The transformers engine passes ``past_key_values``, which transformers announces to remove.
   - The provenance lines of the module docstrings name files of the research repository.
 
+### Names of the Main Steps (27 Dec 2026)
+
+The main steps read as what they do, and the guides use these names only:
+
+- ``hmlc.load_model(name, taxonomy)`` loads a method, and ``hmlc.load_model(folder)`` a saved
+  model. One function for both follows the habit of the Hugging Face libraries, where a name
+  and a folder are loaded alike. A method name needs a taxonomy and a folder brings its own, so
+  the two cannot be confused, and each wrong combination has its own message.
+- ``model.finetune(train, dev=dev)`` trains and then tunes the threshold. The word fits the
+  recommended method and the encoder baselines, which start from pretrained weights. The
+  methods without them, such as the label prior, learn from the training documents alone
+  under the same verb, so that every method keeps one interface.
+- ``model.tune_threshold(dev)`` chooses the threshold and the inference settings and changes no
+  weights. It has the name of ``hmlc.tune_threshold`` for prediction files, which does the same.
+- ``prediction.assigned_labels`` are the labels before their ancestors; the candidates among
+  them have the status ``"assigned"``. "raw" now only means "before normalisation"
+  (``raw_scores``).
+- ``hmlc.load_taxonomy(path)`` reads a taxonomy file, next to ``load_dataset`` and
+  ``load_example``.
+- The command is ``hmlc finetune``.
+
+The earlier names (``create``, ``load``, ``fit``, ``tune``, ``raw_labels``, ``hmlc train``) are
+aliases without a warning and are tested against the new names. The sections above were written
+before this change and use the earlier names. The key ``raw_labels`` of exported predictions
+and the class names of the errors (``NotFittedError``) are unchanged.
+
 ## 15. Parity
 
 ### Check 2: Evaluation Parity on the Pilot's Development Predictions (7 Dec 2026)

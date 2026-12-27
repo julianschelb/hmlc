@@ -9,9 +9,10 @@ Example:
     ```python
     import hmlc
 
-    print(hmlc.list_methods())                       # the table, as `hmlc methods` prints it
-    Hydra = hmlc.get_method("hydra")            # the class
-    model = hmlc.create("label-prior", taxonomy)
+    print(hmlc.list_methods())                        # the table, as `hmlc methods` prints it
+    model = hmlc.load_model("label-prior", taxonomy)  # a method, by its name
+    model = hmlc.load_model("my-model/")              # a saved model, by its folder
+    Hydra = hmlc.get_method("hydra")                  # the class of a method
     ```
 """
 
@@ -19,10 +20,11 @@ from __future__ import annotations
 
 import functools
 from collections.abc import Iterator, Sequence
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, overload
 
 from hmlc.catalogue import CATALOGUE, MethodInfo
-from hmlc.errors import MethodNotAvailableError, did_you_mean
+from hmlc.errors import ConfigError, MethodNotAvailableError, ModelFolderError, did_you_mean
 from hmlc.recommended import RECOMMENDED
 
 if TYPE_CHECKING:
@@ -69,8 +71,67 @@ def get_method(name: str) -> type[Classifier]:
     return method_info(name).load()
 
 
-def create(name: str, taxonomy: Taxonomy, **kwargs: Any) -> Classifier:
-    """A new model of a method: ``create("hydra", taxonomy, epochs=5)``."""
+def load_model(
+    name_or_path: str | Path, taxonomy: Taxonomy | str | Path | None = None, **settings: Any
+) -> Classifier:
+    """Load a model: a method by its name, or a saved model by its folder.
+
+    ```python
+    model = hmlc.load_model("hierarchical-gliclass", taxonomy)  # a method, for your taxonomy
+    model = hmlc.load_model("my-model/")                        # a model you saved
+    ```
+
+    A method needs the taxonomy it works on. Pretrained weights are downloaded when the model
+    first needs them, not here. A saved model brings its taxonomy, its settings and its
+    threshold.
+
+    Args:
+        name_or_path: The name of a method, as ``hmlc.list_methods()`` shows it, or the folder
+            that ``model.save`` wrote.
+        taxonomy: The taxonomy of a method, or the path of its file. Leave it out for a saved
+            model.
+        **settings: For a method, its settings and runtime choices, such as ``model="edge"`` or
+            ``device="cpu"``. For a saved model, the runtime choices of ``Classifier.load``.
+
+    Returns:
+        The model.
+
+    Raises:
+        ConfigError: For a method without a taxonomy, or a saved model with one.
+        MethodNotAvailableError: For an unknown method.
+        ModelFolderError: For a folder that holds no saved model.
+    """
+    from hmlc.methods.persistence import model_metadata
+
+    name, path = str(name_or_path), Path(name_or_path)
+    is_method = name in _aliases()
+    is_saved = path.is_dir() and model_metadata(path).is_file()
+    if taxonomy is not None:
+        if is_saved and not is_method:
+            raise ConfigError(
+                f"{path} is a saved model, which brings its own taxonomy. Load it with "
+                f"hmlc.load_model({name!r}), without a taxonomy."
+            )
+        return create(name, taxonomy, **settings)
+    if is_method and not is_saved:
+        raise ConfigError(
+            f"{name!r} is a method and needs the taxonomy it works on: "
+            f"hmlc.load_model({name!r}, taxonomy). A saved model is loaded by its folder alone."
+        )
+    if not path.exists():
+        names = [m.name for m in CATALOGUE]
+        raise ModelFolderError(
+            f"{name} is neither the folder of a saved model nor a method."
+            f"{did_you_mean(name, names)} A method also needs its taxonomy: "
+            "hmlc.load_model(name, taxonomy). `hmlc methods` lists the methods."
+        )
+    from hmlc.methods.base import load
+
+    return load(path, **settings)
+
+
+def create(name: str, taxonomy: Taxonomy | str | Path, **kwargs: Any) -> Classifier:
+    """A new model of a method; the earlier name of ``load_model(name, taxonomy)``."""
     return get_method(name)(taxonomy, **kwargs)
 
 

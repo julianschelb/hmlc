@@ -1,5 +1,24 @@
 # Migration
 
+## Names of the main steps <a id="names"></a>
+
+Since 0.2.0 the main steps have names that say what they do. The earlier names keep working,
+give the same results and do not warn. The guides use the new names.
+
+| Before | Now |
+|---|---|
+| `hmlc.create("name-match", taxonomy)` | `hmlc.load_model("name-match", taxonomy)` |
+| `hmlc.load("my-model/")` | `hmlc.load_model("my-model/")` |
+| `model.fit(train, dev=dev)` | `model.finetune(train, dev=dev)` |
+| `model.tune(dev)` | `model.tune_threshold(dev)` |
+| `prediction.raw_labels` | `prediction.assigned_labels` |
+| `Taxonomy.from_tsv("taxonomy.tsv")` | also `hmlc.load_taxonomy("taxonomy.tsv")` |
+| the command `hmlc train` | the command `hmlc finetune` |
+
+`finetune` trains a method on labelled documents and then tunes its threshold. `tune_threshold`
+only chooses the threshold and the inference settings, without changing any weights. Exported
+predictions keep the key `raw_labels`.
+
 ## From Shelver to HMLC <a id="package-name"></a>
 
 The package was called Shelver before its first release, 0.1.0. Only the names changed.
@@ -20,7 +39,7 @@ Environments of the out-of-process methods that were set up before the rename ar
 `~/.cache/shelver/external/`. Move that folder to `~/.cache/hmlc/external/`, or set
 `HMLC_EXTERNAL_HOME` to it.
 
-`hmlc.load` reads existing folders with `shelver.json`. New saves write `hmlc.json`.
+`hmlc.load_model` reads existing folders with `shelver.json`. New saves write `hmlc.json`.
 Save to a new folder to keep a copy for older installations.
 Set `HMLC_EXTERNAL_HOME` to your previous external environment directory to reuse it.
 The previous `SHELVER_EXTERNAL_HOME` setting still works when the new one is unset.
@@ -43,7 +62,7 @@ research code that left out the last, shorter update of an epoch.
 | Partial groups update once with actual item weights | Final short batches contribute to training. A failed fit stops and cannot be saved |
 | Loss and wrong-parent masks are separate | Unsupported nodes can compete at inference. Partial records need an explicit observed depth |
 | GLiClass score caps break ties by ID | A tie crossing the cap can retain a different candidate. `top(0)` returns an empty list |
-| Known evaluation splits cannot fit settings | `fit`, `tune` and `tune_threshold` refuse a corpus that `load_dataset` read as the test split. Documents passed as a path, as records or as a new `Corpus` carry no split and are not checked |
+| Known evaluation splits cannot fit settings | `finetune` and `tune_threshold` (earlier `fit` and `tune`) and `hmlc.tune_threshold` refuse a corpus that `load_dataset` read as the test split. Documents passed as a path, as records or as a new `Corpus` carry no split and are not checked |
 | Paired reports check ordered taxonomy, input versions and gold | Re-evaluate on matching documents before computing a paired interval |
 
 ## Folders and exports
@@ -88,7 +107,7 @@ These changes correct results that were wrong without any sign of it, or make an
 | `EarlyStopping` starts afresh for every training run | One callback object can serve several models and the members of a combination |
 | The LLM engine can be named as a keyword | `LLMTraversal(taxonomy, backend="transformers")` sets the engine. Before, it failed at the first prediction |
 | Retrieval leaves out only the query itself | A training document that merely shares an automatic id with the query stays among its neighbours |
-| `hmlc train` and `save` check the target first | A file, a folder with other content, the current folder or a place without write permission is refused before training and before anything is written |
+| `hmlc finetune` and `save` check the target first | A file, a folder with other content, the current folder or a place without write permission is refused before training and before anything is written |
 | A taxonomy table must give each node one parent | `Taxonomy.from_frame` refuses a node that appears with two different parents. Before, the last row won |
 | `top` must be at least 1 | `predict(..., top=0)` and a negative value raise a `ConfigError`. Before, a negative value dropped the last nodes without a word |
 | A fit that is refused leaves the model as it was | A restart point that does not fit the run, or a wrong callback, is refused before training starts. A fitted model stays usable |

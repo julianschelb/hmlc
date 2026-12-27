@@ -54,7 +54,7 @@ do not shorten it. Run the tests after each structural change.
   entry on its own indented line as `name: description`.
 - Config fields carry an attribute docstring (a string literal right below the field), which
   mkdocstrings shows.
-- Runnable examples in fenced code blocks; inline code in double backticks (``model.fit()``), not
+- Runnable examples in fenced code blocks; inline code in double backticks (``model.finetune()``), not
   Sphinx roles.
 
 ## Naming and Typing

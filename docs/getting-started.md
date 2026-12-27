@@ -60,8 +60,8 @@ of a method.
 ## Classify a document
 
 ```python
-model = hmlc.create("name-match", taxonomy)
-model.tune(data.dev)
+model = hmlc.load_model("name-match", taxonomy)
+model.tune_threshold(data.dev)
 
 text = "How jazz shaped American poetry"
 prediction = model.predict(text)[0]
@@ -74,9 +74,9 @@ Prediction('1', 5 labels at threshold 0.0001)
   + 1.00  AMJ  Arts > Music > Jazz
 ```
 
-`hmlc.create` builds a method by its registry name. `tune` chooses the decision threshold on the
-development documents. `predict` accepts one text or many and always returns one prediction per
-document, so `[0]` takes the first.
+`hmlc.load_model` loads a method by its name, for the taxonomy you give it. `tune_threshold`
+chooses the decision threshold on the development documents. `predict` accepts one text or many
+and always returns one prediction per document, so `[0]` takes the first.
 
 ## Candidates, decisions and labels
 
@@ -85,7 +85,7 @@ A prediction answers three different questions.
 ```python
 for candidate in prediction.top(2):
     print(candidate.node, candidate.path, candidate.score, candidate.status)
-print("reached the threshold:", prediction.raw_labels)
+print("reached the threshold:", prediction.assigned_labels)
 print("labels:", prediction.labels)
 ```
 
@@ -99,7 +99,7 @@ labels: ('A', 'AL', 'AM', 'ALP', 'AMJ')
 - **Candidates** are the nodes the method kept, best first: those with a positive score, up to
   the cap on retained nodes. `top(2)` returns the two best.
   A candidate can lie below the threshold. Its status is then `candidate`.
-- **Decisions** compare each score with the threshold. `raw_labels` holds the nodes whose own
+- **Decisions** compare each score with the threshold. `assigned_labels` holds the nodes whose own
   score reaches it. Their status is `assigned`.
 - **Labels** add every ancestor of those nodes. Labels in a taxonomy are *ancestor-closed*:
   a document about jazz is also about music and about the arts.
@@ -123,7 +123,7 @@ Predicted labels A, AL, AM, ALP, AMJ.
 The last line gives the matched characters: `text[4:8]` is `'jazz'`. The name matcher looks for
 the names of the nodes in the text, and before training every match scores 1. The score records
 that a name occurred. It does not measure certainty: a text about parking near a jazz club would
-score 1 as well. After `fit` on labelled documents, a match scores the smoothed share of
+score 1 as well. After `finetune` on labelled documents, a match scores the smoothed share of
 training documents with that name that carry the node. A score is a method's own measure, and only the
 tuned threshold turns it into a decision.
 
@@ -145,7 +145,7 @@ A model that was never tuned uses the default threshold of its method and says s
 ```python
 import warnings
 
-untuned = hmlc.create("name-match", taxonomy)
+untuned = hmlc.load_model("name-match", taxonomy)
 with warnings.catch_warnings(record=True) as caught:
     warnings.simplefilter("always")
     untuned.predict(text)
@@ -153,7 +153,7 @@ print(caught[0].message)
 ```
 
 ```text
-NameMatch uses its default threshold 0.5, which is not tuned. Tune it with model.tune(dev) on about 200 labelled documents.
+NameMatch uses its default threshold 0.5, which is not tuned. Tune it with model.tune_threshold(dev) on about 200 labelled documents.
 ```
 
 ## Input that cannot be read

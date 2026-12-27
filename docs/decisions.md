@@ -11,8 +11,8 @@ score. That part is an estimate and is marked as one.
 import hmlc
 
 data = hmlc.load_example()
-model = hmlc.create("name-match", data.taxonomy)
-model.tune(data.dev)
+model = hmlc.load_model("name-match", data.taxonomy)
+model.tune_threshold(data.dev)
 
 text = "How jazz shaped American poetry"
 decision = model.explain(text, node="AMJ")
@@ -59,7 +59,7 @@ import re
 --8<-- "examples/extensions.py:scorer"
 
 walker = hmlc.HierarchicalGLiClass(data.taxonomy, scorer=WordScorer(), progress=False)
-walker.tune(data.dev)
+walker.tune_threshold(data.dev)
 
 text = "The weather was fine. Quantum physics explains the laser. We had lunch."
 prediction = walker.predict(text, threshold=0.3, trace=True)[0]
@@ -103,7 +103,7 @@ holds the scores before that division.
 normed = hmlc.HierarchicalGLiClass(
     data.taxonomy, scorer=WordScorer(), progress=False, per_doc_norm=(True,)
 )
-normed.tune(data.dev)
+normed.tune_threshold(data.dev)
 candidate = normed.predict(text, threshold=0.85, trace=True)[0].top(3)[-1]
 print(candidate.node, round(candidate.raw_score, 3), round(candidate.score, 2), candidate.status)
 ```

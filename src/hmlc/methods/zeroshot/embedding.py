@@ -11,7 +11,7 @@ Example:
     ```python
     from hmlc import EmbeddingSimilarity
 
-    model = EmbeddingSimilarity(taxonomy).tune(dev)
+    model = EmbeddingSimilarity(taxonomy).tune_threshold(dev)
     model.predict(["Black holes bend the light of the stars behind them."])
     ```
 """

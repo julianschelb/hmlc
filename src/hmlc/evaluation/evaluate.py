@@ -6,7 +6,7 @@ Example:
     import hmlc
 
     data = hmlc.load_example()
-    model = hmlc.LabelPrior(data.taxonomy).fit(data.train, dev=data.dev)
+    model = hmlc.LabelPrior(data.taxonomy).finetune(data.train, dev=data.dev)
     report = hmlc.evaluate(model, data.test)
     print(report)                      # hP, hR, hF1, macro F1, per level, per band
     ```
@@ -175,7 +175,7 @@ def training_counts(train: Any, taxonomy: Taxonomy) -> Counter[str]:
     """Training documents per node, from a mapping of counts or from documents in any form.
 
     A mapping whose values are all whole numbers is read as counts. Anything else is read as
-    documents, so a path, a list of records or a DataFrame work as they do for ``fit``.
+    documents, so a path, a list of records or a DataFrame work as they do for ``finetune``.
     """
     if isinstance(train, Corpus):
         return train.label_counts()
@@ -311,7 +311,7 @@ def compare(
     reports = []
     for _, method in items:
         if not isinstance(method, Predictions) and not getattr(method, "is_fitted", True):
-            method.fit(train, dev)
+            method.finetune(train, dev)
         reports.append(evaluate(method, test_corpus, train=counts))
     comparisons = {
         name: report.compare(reports[base], resamples=resamples, seed=seed)

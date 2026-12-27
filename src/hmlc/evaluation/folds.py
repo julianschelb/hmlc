@@ -70,10 +70,10 @@ def cross_fit(model: Classifier, dev: Any) -> CrossFit:
         split = copy.copy(model)
         split.settings = {}
         split.threshold_tuned = False
-        split.tune(corpus[1 - fold :: 2])
+        split.tune_threshold(corpus[1 - fold :: 2])
         settings.append(dict(split.settings))
         for p in split.predict(corpus[fold::2]):
-            rows[p.id] = dict.fromkeys(p.raw_labels, 1.0)
+            rows[p.id] = dict.fromkeys(p.assigned_labels, 1.0)
     binary = Predictions(
         corpus.ids, [rows[i] for i in corpus.ids], taxonomy=model.taxonomy, threshold=0.5
     )

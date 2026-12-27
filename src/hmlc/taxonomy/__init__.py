@@ -4,6 +4,7 @@
 Exports:
 
 - ``Taxonomy``: the tree, its queries, closure and growth;
+- ``load_taxonomy``: read a taxonomy from its TSV file;
 - ``Node``: one node;
 - ``ROOT``: the id of the implicit root;
 - ``TSV_HEADER``: the columns of the research TSV format.
@@ -12,8 +13,24 @@ Exports:
 is built from.
 """
 
+from pathlib import Path
+
 from hmlc.taxonomy.readers import TSV_HEADER
 from hmlc.taxonomy.tree import Node, Taxonomy
 from hmlc.taxonomy.validation import ROOT
 
-__all__ = ["ROOT", "TSV_HEADER", "Node", "Taxonomy"]
+
+def load_taxonomy(path: str | Path) -> Taxonomy:
+    """Read a taxonomy from its TSV file: ``taxonomy = hmlc.load_taxonomy("taxonomy.tsv")``.
+
+    The file has one row per node with the columns ``node``, ``parent``, ``level`` and ``name``;
+    see ``Taxonomy.from_tsv``. A taxonomy from a DataFrame, edges or paths is built with
+    ``Taxonomy.from_frame``, ``from_edges`` or ``from_paths``.
+
+    Raises:
+        TaxonomyError: For a file that is no valid taxonomy; the message names the line.
+    """
+    return Taxonomy.from_tsv(path)
+
+
+__all__ = ["ROOT", "TSV_HEADER", "Node", "Taxonomy", "load_taxonomy"]

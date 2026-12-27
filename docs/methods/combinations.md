@@ -4,9 +4,9 @@
 from hmlc import Fusion, Hybrid, Hydra, HierarchicalGLiClass, LLMTraversal, NameMatch
 
 hybrid = Hybrid(taxonomy, trained=Hydra(taxonomy), zero_shot=LLMTraversal(taxonomy))
-hybrid.fit(train, dev=dev)
+hybrid.finetune(train, dev=dev)
 fusion = Fusion(taxonomy, members=[HierarchicalGLiClass(taxonomy), NameMatch(taxonomy)])
-fusion.fit(train, dev=dev)
+fusion.finetune(train, dev=dev)
 ```
 
 - **`Hybrid`** takes the trained method's score for nodes with enough training documents and the
@@ -23,6 +23,6 @@ fusion.fit(train, dev=dev)
   documents have seen them, so give the fusion development documents of its own.
 - A combination scores a node added later only as far as its members do. Build the members on
   the taxonomy object of the combination, as above, so `model.taxonomy.add_node` reaches all of
-  them. A member built on another taxonomy object keeps it. After `hmlc.load`, the members with
+  them. A member built on another taxonomy object keeps it. After `hmlc.load_model`, the members with
   an equal taxonomy share the object of the combination again.
 - Compare a combination with its best single member on the same documents.

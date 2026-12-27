@@ -1,16 +1,17 @@
 # Methods
 
-Every method in HMLC has the same interface: `fit`, `tune`, `predict`, `predict_scores`,
-`explain`, `evaluate`, `save` and `load`. Each one has a config whose fields are its settings,
-and every field is also a keyword of the constructor.
+Every method in HMLC has the same interface: `finetune`, `tune_threshold`, `predict`,
+`predict_scores`, `explain`, `evaluate` and `save`, and `hmlc.load_model` loads any of them.
+Each one has a config whose fields are its settings, and every field is also a keyword of
+`load_model` and of the constructor.
 
 ```python
 import hmlc
 
 data = hmlc.load_example()
-model = hmlc.LabelPrior(data.taxonomy, seed=3)   # settings as keywords
-model.fit(data.train, dev=data.dev)              # train, then tune the threshold on dev
-model.tune(data.dev)                             # tune again, for example on new documents
+model = hmlc.load_model("label-prior", data.taxonomy, seed=3)  # settings as keywords
+model.finetune(data.train, dev=data.dev)  # train, then tune the threshold on dev
+model.tune_threshold(data.dev)  # tune again, for example on new documents
 print(model)
 ```
 

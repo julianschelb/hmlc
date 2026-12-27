@@ -126,7 +126,7 @@ Every method accepts the same inputs: one text, a list of texts, a list of recor
 a `Document`, a `Corpus` or the path of a JSONL file.
 
 ```python
-model = hmlc.create("name-match", data.taxonomy).fit(data.train, dev=data.dev)
+model = hmlc.load_model("name-match", data.taxonomy).finetune(data.train, dev=data.dev)
 print(model.predict("A lecture on physics.")[0].labels)
 print(model.predict("my-data/test.jsonl").ids)
 print(model.predict(hmlc.Document("q1", "physics.jsonl")).ids)
@@ -152,7 +152,7 @@ and to train on development documents.
 
 ```python
 try:
-    model.tune(data.test)
+    model.tune_threshold(data.test)
 except hmlc.CorpusError as error:
     print(error)
 ```
@@ -216,7 +216,7 @@ exports.
 
 `model.save("my-model/")` writes a folder with `hmlc.json` (the method, its settings, the
 threshold and the training documents per node), `taxonomy.tsv`, and the weights of a method that
-has any. `hmlc.load("my-model/")` reads it back. Folders written under the old name Shelver still
+has any. `hmlc.load_model("my-model/")` reads it back. Folders written under the old name Shelver still
 load.
 
 ## Next step

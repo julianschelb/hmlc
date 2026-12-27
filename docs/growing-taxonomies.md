@@ -9,7 +9,7 @@ node to the taxonomy of a model that is already trained.
 import hmlc
 
 data = hmlc.load_example()
-model = hmlc.create("name-match", data.taxonomy).fit(data.train, dev=data.dev)
+model = hmlc.load_model("name-match", data.taxonomy).finetune(data.train, dev=data.dev)
 
 text = "A lecture on cosmology and the early universe."
 print(model.predict(text)[0].labels)
@@ -33,7 +33,7 @@ so once and gives the node no score.
 import warnings
 
 fresh = hmlc.load_example()
-prior = hmlc.create("label-prior", fresh.taxonomy).fit(fresh.train, dev=fresh.dev)
+prior = hmlc.load_model("label-prior", fresh.taxonomy).finetune(fresh.train, dev=fresh.dev)
 prior.taxonomy.add_node("SPC", parent="SP", name="Cosmology")
 with warnings.catch_warnings(record=True) as caught:
     warnings.simplefilter("always")
@@ -55,7 +55,7 @@ Three things to know:
 - A model keeps the taxonomy object you gave it, and `add_node` changes that object. Every
   model built on the same object sees the new node, and so do the members of a combination
   that were built on it. Pass `taxonomy.copy()` to keep models apart.
-- A saved model stores its taxonomy with the added nodes. After `hmlc.load`, add further nodes
+- A saved model stores its taxonomy with the added nodes. After `hmlc.load_model`, add further nodes
   with `model.taxonomy.add_node`. Do not edit `taxonomy.tsv` in the folder: `load` refuses a
   folder whose taxonomy changed.
 - For the hierarchical GLiClass, a new child changes the label text of its parent, which lists
@@ -72,7 +72,7 @@ hidden = ["AMJ"]
 train = fresh.train.without_labels(hidden)
 dev = fresh.dev.without_labels(hidden)
 
-model = hmlc.create("name-match", fresh.taxonomy.without(hidden)).fit(train, dev=dev)
+model = hmlc.load_model("name-match", fresh.taxonomy.without(hidden)).finetune(train, dev=dev)
 model.taxonomy.add_node("AMJ", parent="AM", name="Jazz")
 print(model.predict("A jazz trio recorded the album in a single afternoon.")[0].labels)
 ```

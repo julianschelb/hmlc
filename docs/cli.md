@@ -1,11 +1,11 @@
 # CLI reference
 
-The `hmlc` command trains, predicts and evaluates without writing Python.
+The `hmlc` command fine-tunes, predicts, explains and evaluates without writing Python.
 
 ```bash
-hmlc --help          # the commands, with examples
+hmlc --help            # the commands, with examples
 hmlc --version
-hmlc train --help    # the options of one command
+hmlc finetune --help   # the options of one command
 ```
 
 Results go to standard output, and progress and errors to standard error. The exit code is 0 on
@@ -24,14 +24,15 @@ hmlc methods --available
 hmlc methods --family zero-shot
 ```
 
-## `hmlc train`
+## `hmlc finetune`
 
-Trains a method, or tunes a zero-shot method, and saves the model.
+Fine-tunes a method on labelled documents, or tunes the threshold of a method that needs no
+training, and saves the model. `hmlc train` is the earlier name of this command and still works.
 
 ```bash
-hmlc train label-prior --data my-data/ --out prior/
-hmlc train label-prior --taxonomy taxonomy.tsv --train train.jsonl --dev dev.jsonl --out prior/
-hmlc train label-prior --data my-data/ --out prior/ --set seed=3
+hmlc finetune label-prior --data my-data/ --out prior/
+hmlc finetune label-prior --taxonomy taxonomy.tsv --train train.jsonl --dev dev.jsonl --out prior/
+hmlc finetune label-prior --data my-data/ --out prior/ --set seed=3
 ```
 
 `--set NAME=VALUE` changes a setting and can be repeated; values are read as JSON, so lists and

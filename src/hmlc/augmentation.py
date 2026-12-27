@@ -9,7 +9,7 @@ explicit duplication may repeat a document. The control samples originals with r
 texts and groups of the held-out splits. It then decides every addition on its own
 (``_rejection``, then the label check against the taxonomy) and records the decision. Last it
 draws the duplicates of the volume control. The original corpus is never changed; the result is
-a new corpus marked as ``"augmented"``, which ``fit`` accepts only with a separate development
+a new corpus marked as ``"augmented"``, which ``finetune`` accepts only with a separate development
 set.
 """
 

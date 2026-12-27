@@ -29,10 +29,10 @@ def main() -> None:
     data = hmlc.load_dataset(a.folder) if a.folder else hmlc.load_example()
     train = data.train.sample(min(a.size, len(data.train)), seed=a.seed)
     model = hmlc.recommended(data.taxonomy, model=a.model, device=a.device)
-    model.fit(train, dev=data.dev)
+    model.finetune(train, dev=data.dev)
     print(model)
 
-    prior = hmlc.LabelPrior(data.taxonomy).fit(train, dev=data.dev)
+    prior = hmlc.LabelPrior(data.taxonomy).finetune(train, dev=data.dev)
     methods = {"hierarchical GLiClass": model, "label prior": prior}
     print(hmlc.compare(methods, data.test, train=train, baseline=1))
 

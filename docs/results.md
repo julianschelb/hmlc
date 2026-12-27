@@ -7,7 +7,7 @@ and reloads a model. It uses the name matcher, so it runs offline.
 import hmlc
 
 data = hmlc.load_example()
-model = hmlc.create("name-match", data.taxonomy).fit(data.train, dev=data.dev)
+model = hmlc.load_model("name-match", data.taxonomy).finetune(data.train, dev=data.dev)
 predictions = model.predict(data.test)
 print(model)
 print(predictions)
@@ -100,7 +100,7 @@ No export contains the text of a document.
 
 ```python
 model.save("my-model")
-restored = hmlc.load("my-model")
+restored = hmlc.load_model("my-model")
 print(restored)
 print(restored.predict_scores(data.test) == model.predict_scores(data.test))
 ```

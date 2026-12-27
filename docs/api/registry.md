@@ -1,7 +1,9 @@
 # Registry
 
-The registry finds a method by name and builds it. `hmlc.list_methods` is
-`hmlc.registry.methods` under its public name.
+`hmlc.load_model` loads a method by its name or a saved model by its folder.
+`hmlc.list_methods` is `hmlc.registry.methods` under its public name.
+
+::: hmlc.registry.load_model
 
 ::: hmlc.registry.methods
 

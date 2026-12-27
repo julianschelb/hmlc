@@ -121,7 +121,7 @@ class Hybrid(Classifier):
     Example:
         ```python
         model = Hybrid(taxonomy, trained=Hydra(taxonomy), zero_shot=ZeroShotGLiClass(taxonomy))
-        model.fit(train, dev=dev)
+        model.finetune(train, dev=dev)
         ```
     """
 

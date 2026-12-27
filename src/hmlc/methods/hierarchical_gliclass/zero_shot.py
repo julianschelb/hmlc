@@ -10,7 +10,7 @@ Example:
     ```python
     from hmlc import ZeroShotGLiClass
 
-    model = ZeroShotGLiClass(taxonomy, model="edge").tune(dev)
+    model = ZeroShotGLiClass(taxonomy, model="edge").tune_threshold(dev)
     model.predict(["Black holes bend the light of the stars behind them."])
     ```
 """

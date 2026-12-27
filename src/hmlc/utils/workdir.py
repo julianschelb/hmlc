@@ -3,7 +3,7 @@
 
 Annif and the out-of-process methods write their trained models into a temporary folder that
 ``save`` copies into the model folder. The folder is removed when the model object goes away, so
-that every ``fit`` does not leave a folder behind.
+that every ``finetune`` does not leave a folder behind.
 """
 
 from __future__ import annotations

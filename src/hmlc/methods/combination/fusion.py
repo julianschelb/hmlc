@@ -103,7 +103,7 @@ class Fusion(Classifier):
     Example:
         ```python
         model = Fusion(taxonomy, members=[HierarchicalGLiClass(taxonomy), Annif(taxonomy)])
-        model.fit(train, dev=dev)
+        model.finetune(train, dev=dev)
         ```
     """
 
@@ -279,7 +279,9 @@ class Fusion(Classifier):
 
     def _score(self, corpus: Corpus, *, top: int) -> list[dict[str, float]]:
         if not self.models:
-            raise NotFittedError("Fusion is not tuned yet: call fit(train, dev=...) or tune(dev).")
+            raise NotFittedError(
+                "Fusion is not tuned yet: call finetune(train, dev=...) or tune_threshold(dev)."
+            )
         x, docs, nodes = self._features(corpus)
         mean = (
             np.mean([m.predict_proba(x)[:, 1] for m in self.models], axis=0)

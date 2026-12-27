@@ -12,8 +12,8 @@ cannot score, and the saved model folder (``hmlc.methods.persistence``).
 The life of a model, in the order of the sections of ``Classifier``:
 
 1. **Construction** resolves the config from a preset and keyword settings.
-2. **Training:** ``fit`` converts the inputs, holds out a development set if none is given,
-   trains (``_train``) and then calls ``tune``, which chooses the inference settings and the
+2. **Training:** ``finetune`` converts the inputs, holds out a development set if none is given,
+   trains (``_train``) and then calls ``tune_threshold``, which chooses the inference settings and the
    threshold on the development set (``_tune``).
 3. **Prediction:** ``predict`` scores documents (``_score``) and attaches the threshold;
    ``explain`` reads one decision from a prediction; ``evaluate`` compares with gold labels.
@@ -89,7 +89,7 @@ class Classifier(ABC):
         threshold: The decision threshold: tuned on dev, or the method's default before tuning.
         threshold_tuned: Whether the threshold was tuned.
         settings: The tuned inference settings, with the threshold and the dev hF1.
-        label_counts: Training documents per node, after ``fit`` with training documents.
+        label_counts: Training documents per node, after ``finetune`` with training documents.
         trained_on: The number of training documents, if trained.
         tuned_on: The number of development documents of the last tuning.
         history: One dict per epoch of the last training.
@@ -107,7 +107,7 @@ class Classifier(ABC):
     default_threshold: ClassVar[float] = 0.5
     summary_fields: ClassVar[tuple[str, ...]] = ()
     uses_callbacks: ClassVar[bool] = False
-    """Whether training calls the callbacks of ``fit`` (or passes them to the members)."""
+    """Whether training calls the callbacks of ``finetune`` (or passes them to the members)."""
     accepts_partial_labels: ClassVar[bool] = False
     """Whether training accepts documents labelled only down to an ``observed_depth``."""
 
@@ -157,7 +157,7 @@ class Classifier(ABC):
 
     @property
     def trains(self) -> bool:
-        """Whether ``fit`` passes training documents to the method (see ``MethodInfo.trains``)."""
+        """Whether ``finetune`` passes training documents to the method (see ``MethodInfo.trains``)."""
         return self.info.trains
 
     @property
@@ -167,8 +167,14 @@ class Classifier(ABC):
 
     # ---------- Training ----------
 
-    def fit(self, train: Any = None, dev: Any = None, *, callbacks: Sequence[Any] = ()) -> Self:
-        """Train on labelled documents and tune on development documents.
+    def finetune(
+        self, train: Any = None, dev: Any = None, *, callbacks: Sequence[Any] = ()
+    ) -> Self:
+        """Fine-tune the model on labelled documents and tune its threshold on development documents.
+
+        A method with pretrained weights continues from them. A method without them, such as the
+        label prior, learns from the training documents alone. ``fit`` is the earlier name of
+        this method.
 
         1. The inputs are converted and checked against the taxonomy.
         2. Without ``dev``, a method that uses training documents holds out 10% of them (at most
@@ -176,7 +182,7 @@ class Classifier(ABC):
            documents, which it does not learn from.
         3. A method that uses training documents trains; the training documents per node are
            stored for the frequency bands of a report.
-        4. ``tune`` chooses the inference settings and the threshold on ``dev``.
+        4. ``tune_threshold`` chooses the inference settings and the threshold on ``dev``.
 
         Args:
             train: Labelled training documents, in any accepted form.
@@ -202,7 +208,7 @@ class Classifier(ABC):
         if callbacks and not self.uses_callbacks:
             warnings.warn(
                 f"{type(self).__name__} trains without epochs and does not call the callbacks "
-                "of fit.",
+                "of finetune.",
                 HMLCWarning,
                 stacklevel=2,
             )
@@ -212,8 +218,12 @@ class Classifier(ABC):
         if train_corpus is not None:
             self.label_counts = train_corpus.label_counts()
         if dev_corpus is not None:
-            self.tune(dev_corpus)
+            self.tune_threshold(dev_corpus)
         return self
+
+    def fit(self, train: Any = None, dev: Any = None, *, callbacks: Sequence[Any] = ()) -> Self:
+        """The earlier name of ``finetune``."""
+        return self.finetune(train, dev, callbacks=callbacks)
 
     def _fit_corpora(self, train: Any, dev: Any) -> tuple[Corpus | None, Corpus | None]:
         """The training and development documents of a fit, converted and checked.
@@ -236,7 +246,9 @@ class Classifier(ABC):
                 "Partial labels require hierarchical-gliclass and a separate, fully labelled dev set."
             )
         if train_corpus is None and self.requires_training:
-            raise LabelError(f"{name} learns from labelled documents: pass fit(train, dev=...).")
+            raise LabelError(
+                f"{name} learns from labelled documents: pass finetune(train, dev=...)."
+            )
         if dev is not None:
             dev_corpus: Corpus | None = as_corpus(
                 dev, taxonomy=self.taxonomy, labelled=True, what="development set"
@@ -290,8 +302,12 @@ class Classifier(ABC):
         )
         return rest, dev
 
-    def tune(self, dev: Any, **overrides: Any) -> Self:
-        """Choose the inference settings and the decision threshold on development documents.
+    def tune_threshold(self, dev: Any, **overrides: Any) -> Self:
+        """Choose the decision threshold and the inference settings on development documents.
+
+        The weights do not change. ``finetune`` calls this after training, so call it yourself
+        only for a model you use without training, or to tune again on other documents.
+        ``tune`` is the earlier name of this method.
 
         A method with a ``dev_max`` setting tunes on the first ``dev_max`` documents. If tuning
         fails, the model keeps its config, settings and threshold.
@@ -351,6 +367,10 @@ class Classifier(ABC):
             len(dev_corpus),
         )
         return self
+
+    def tune(self, dev: Any, **overrides: Any) -> Self:
+        """The earlier name of ``tune_threshold``."""
+        return self.tune_threshold(dev, **overrides)
 
     # ---------- Prediction ----------
 
@@ -634,7 +654,7 @@ class Classifier(ABC):
             )
         if self.requires_training and self.trained_on is None:
             raise NotFittedError(
-                f"{type(self).__name__} is not trained yet: call fit(train, dev=...) first."
+                f"{type(self).__name__} is not trained yet: call finetune(train, dev=...) first."
             )
 
     def _prepare_input(self, docs: Any) -> Corpus:
@@ -649,7 +669,7 @@ class Classifier(ABC):
             self._warned.add("threshold")
             warnings.warn(
                 f"{name} uses its default threshold {self.threshold:.3g}, which is not tuned. "
-                "Tune it with model.tune(dev) on about 200 labelled documents.",
+                "Tune it with model.tune_threshold(dev) on about 200 labelled documents.",
                 HMLCWarning,
                 stacklevel=4,
             )
@@ -707,7 +727,7 @@ def load(
     encoder: Any = None,
     progress: bool = True,
 ) -> Classifier:
-    """Load any saved model: ``model = hmlc.load("my-model/")``.
+    """Load any saved model from its folder; ``hmlc.load_model("my-model/")`` does the same.
 
     The arguments are those of ``Classifier.load``. Only load folders you trust: a folder holds
     model weights.

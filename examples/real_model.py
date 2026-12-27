@@ -22,11 +22,11 @@ model = hmlc.HierarchicalGLiClass(
 )
 doc = data.dev[0]
 print("Before training", model.predict(doc)[0].top(3))
-model.fit(data.train, dev=data.dev)
+model.finetune(data.train, dev=data.dev)
 print(hmlc.evaluate(model, data.test))
 with TemporaryDirectory() as folder:
     model.save(folder)
-    restored = hmlc.load(folder, device="cpu", progress=False)
+    restored = hmlc.load_model(folder, device="cpu", progress=False)
     result = restored.predict([doc], trace=True)[0]
     print(result.top(3))
     explanation = restored.explain(doc, node="SPA", method="sentence", prediction=result)

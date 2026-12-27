@@ -2,31 +2,34 @@
 """HMLC: assign documents to the nodes of a taxonomy.
 
 HMLC bundles the methods of the paper *Multilabel Hierarchical Classification for Taxonomy
-Population* behind one API. Training, prediction, evaluation, saving and loading work the same way
-for every method.
+Population* behind one API. Every method is loaded, fine-tuned, used, explained, evaluated and
+saved in the same way.
 
 ```python
 import hmlc
 
 data = hmlc.load_example()
-model = hmlc.LabelPrior(data.taxonomy).fit(data.train, dev=data.dev)
+model = hmlc.load_model("label-prior", data.taxonomy)
+model.finetune(data.train, dev=data.dev)
 predictions = model.predict(["Black holes bend the light of the stars behind them."])
 print(predictions[0].top(3))
 print(hmlc.evaluate(model, data.test))
+model.save("my-model/")
+model = hmlc.load_model("my-model/")
 ```
 
 Exports:
 
-- Data: ``Taxonomy``, ``Node``, ``ROOT``, ``Document``, ``LabelledDocument``, ``Corpus``,
-  ``Dataset``, ``load_dataset``, ``load_example``;
+- Data: ``Taxonomy``, ``Node``, ``ROOT``, ``load_taxonomy``, ``Document``, ``LabelledDocument``,
+  ``Corpus``, ``Dataset``, ``load_dataset``, ``load_example``;
 - Predictions: ``Prediction``, ``Predictions``, ``Candidate``, ``Explanation``;
 - Methods: ``Classifier``, ``FlatGLiClass``, ``HierarchicalGLiClass``, ``HierarchicalGLiClassEnsemble``,
   ``ZeroShotGLiClass``, ``EmbeddingSimilarity``, ``FlatBert``, ``ConditionalBert``, ``Hydra``,
   ``LLMTraversal``, ``LLMRetrievalTraversal``, ``LLMAgent``, ``NameMatch``, ``Annif``,
   ``Hybrid``, ``Fusion``, ``HiLL``, ``Radar``, ``UniDEC``, ``MatchXML``, ``LabelPrior``, each with
-  its config, and ``Config``, ``Runtime``, ``load``. A method is imported on first use;
-- Registry: ``list_methods``, ``get_method``, ``create``, ``MethodInfo``, ``recommended``,
-  ``RECOMMENDED``;
+  its config, and ``Config``, ``Runtime``. A method is imported on first use;
+- Registry: ``load_model``, ``list_methods``, ``get_method``, ``MethodInfo``, ``recommended``,
+  ``RECOMMENDED``, and the earlier names ``create`` and ``load``;
 - Evaluation: ``evaluate``, ``tune_threshold``, ``compare``, ``Report``, ``Comparison``,
   ``ComparisonTable``;
 - Errors: ``HMLCError`` and its subclasses, ``HMLCWarning``.
@@ -72,9 +75,9 @@ from hmlc.methods import EXPORTS as _METHOD_EXPORTS
 from hmlc.methods import Classifier, load
 from hmlc.predictions import Candidate, Prediction, Predictions
 from hmlc.recommended import RECOMMENDED
-from hmlc.registry import create, get_method, recommended
+from hmlc.registry import create, get_method, load_model, recommended
 from hmlc.registry import methods as list_methods
-from hmlc.taxonomy import ROOT, Node, Taxonomy
+from hmlc.taxonomy import ROOT, Node, Taxonomy, load_taxonomy
 
 logging.getLogger("hmlc").addHandler(logging.NullHandler())
 
@@ -176,6 +179,8 @@ __all__ = [
     "load",
     "load_dataset",
     "load_example",
+    "load_model",
+    "load_taxonomy",
     "recommended",
     "tune_threshold",
     "AgentConfig",

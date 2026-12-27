@@ -21,8 +21,8 @@ a trained model, and then the full list of methods.
 import hmlc
 
 data = hmlc.load_example()
-model = hmlc.create("name-match", data.taxonomy)
-model.tune(data.dev)
+model = hmlc.load_model("name-match", data.taxonomy)
+model.tune_threshold(data.dev)
 print(model.predict("How jazz shaped American poetry")[0].labels)
 ```
 
@@ -35,26 +35,31 @@ print(model.predict("How jazz shaped American poetry")[0].labels)
 ### Pretrained GLiClass
 
 Without training documents, the hierarchical GLiClass uses the pretrained weights and recognises
-nodes by their names. `tune` chooses the settings of the walk and the threshold on development
-documents.
+nodes by their names. `tune_threshold` chooses the settings of the walk and the threshold on
+development documents. It does not change the weights.
 
 <!-- not run: downloads the Edge weights -->
 ```python
-model = hmlc.HierarchicalGLiClass(data.taxonomy, model="edge", device="cpu")
-model.tune(data.dev)
+model = hmlc.load_model("hierarchical-gliclass", data.taxonomy, model="edge", device="cpu")
+model.tune_threshold(data.dev)
 print(model.predict("How jazz shaped American poetry")[0])
 ```
 
 ### Fine-tuned GLiClass
 
-`fit` trains on the training documents and then tunes on the development documents.
+`finetune` trains on the training documents and then tunes the threshold on the development
+documents.
 
 <!-- not run: downloads the Edge weights -->
 ```python
-model = hmlc.HierarchicalGLiClass(data.taxonomy, model="edge", device="cpu", epochs=1)
-model.fit(data.train, dev=data.dev)
-print(hmlc.evaluate(model, data.test))
+model = hmlc.load_model(
+    "hierarchical-gliclass", data.taxonomy, model="edge", device="cpu", epochs=1
+)
+model.finetune(data.train, dev=data.dev)
+print(model.evaluate(data.test))
 model.save("my-model/")
+
+model = hmlc.load_model("my-model/")
 ```
 
 On the example dataset this runs on a CPU in well under a minute once the weights are cached.
@@ -64,12 +69,12 @@ step through the method.
 
 ### The reference preset
 
-`hmlc.HierarchicalGLiClass(taxonomy)` and `hmlc.recommended(taxonomy)` use the preset
-`recommended`, which may point to other settings in a later version. Name a versioned preset to
-keep a study fixed.
+`hmlc.load_model("hierarchical-gliclass", taxonomy)` and `hmlc.recommended(taxonomy)` use the
+preset `recommended`, which may point to other settings in a later version. Name a versioned
+preset to keep a study fixed.
 
 ```python
-model = hmlc.HierarchicalGLiClass(data.taxonomy, preset="paper-full-v1")
+model = hmlc.load_model("hierarchical-gliclass", data.taxonomy, preset="paper-full-v1")
 print(model.config.model, model.config.max_items, model.config.mask_loss)
 print(model.config == hmlc.recommended(data.taxonomy).config)
 ```
@@ -79,8 +84,8 @@ large 0 True
 True
 ```
 
-Constructing a model loads nothing. The weights are loaded at the first `fit`, `tune` or
-`predict`.
+`load_model` with a method name downloads nothing. The weights are loaded at the first
+`finetune`, `tune_threshold` or `predict`.
 
 ### A matched comparison <a id="research-options"></a>
 
@@ -90,7 +95,7 @@ seed and the budget.
 | Question | Compare the hierarchical GLiClass with |
 |---|---|
 | What does the walk add? | `FlatGLiClass`, the same model trained with the same number of passes and scored without a walk |
-| What does training add? | The same constructor before `fit`, tuned on the same development documents |
+| What does training add? | The same constructor before `finetune`, tuned on the same development documents |
 | What do the children in the label texts add? | The preset `matched-names` |
 | Does it beat a simple reference? | `label-prior` and `name-match` |
 
@@ -166,8 +171,8 @@ radar                           generative   trained               required     
 - **new nodes** says whether the method scores a node that was added after training.
 - **extra** names the extra to install, or `own environment`.
 
-A method is built by its registry name, `hmlc.create("hydra", taxonomy)`, or by its class,
-`hmlc.Hydra(taxonomy)`. The class name and the research names of the paper's code, such as
+A method is loaded by its registry name, `hmlc.load_model("hydra", taxonomy)`, or built from
+its class, `hmlc.Hydra(taxonomy)`. The class name and the research names of the paper's code, such as
 `hgli` or `qwen_rag`, work as registry names too.
 
 | Family | Methods | Page |
@@ -191,7 +196,7 @@ A method is built by its registry name, `hmlc.create("hydra", taxonomy)`, or by 
 | Nodes are added after training | `hierarchical-gliclass` or a zero-shot method | A method with one output per node cannot score a new node. |
 | You must be able to explain every label | `name-match` | Every label goes back to characters in the text. |
 
-Every method supports `fit` or `tune`, `predict`, `explain` with `method="decision"`,
+Every method supports `finetune` or `tune_threshold`, `predict`, `explain` with `method="decision"`,
 `evaluate`, `save` and `load`. The estimated effects of sentences
 ([Inspect a decision](decisions.md)) exist for `hierarchical-gliclass`, `zero-shot-gliclass`
 and `flat-gliclass` with a single walk.

@@ -10,6 +10,8 @@ of level 1.
 
 ::: hmlc.taxonomy.Taxonomy
 
+::: hmlc.taxonomy.load_taxonomy
+
 ::: hmlc.taxonomy.Node
 
 ## Documents and corpora

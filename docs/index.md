@@ -19,6 +19,16 @@ Twenty methods share this interface.
 The recommended one, the hierarchical GLiClass, also scores nodes with few or no training
 documents, because it reads the names of the nodes.
 
+| Step | Call |
+|---|---|
+| Load a method, or a model you saved | `hmlc.load_model("hierarchical-gliclass", taxonomy)`, `hmlc.load_model("my-model/")` |
+| Fine-tune it on labelled documents | `model.finetune(train, dev=dev)` |
+| Tune its threshold without training | `model.tune_threshold(dev)` |
+| Predict | `model.predict(texts)` |
+| Explain a decision | `model.explain(text, node="AMJ")` |
+| Evaluate | `model.evaluate(test)` |
+| Save | `model.save("my-model/")` |
+
 ## Install
 
 HMLC needs Python 3.11 to 3.14.
@@ -38,8 +48,8 @@ The name matcher runs offline on the example taxonomy that ships with HMLC.
 import hmlc
 
 data = hmlc.load_example()
-model = hmlc.create("name-match", data.taxonomy)
-model.tune(data.dev)
+model = hmlc.load_model("name-match", data.taxonomy)
+model.tune_threshold(data.dev)
 
 text = "How jazz shaped American poetry"
 prediction = model.predict(text)[0]

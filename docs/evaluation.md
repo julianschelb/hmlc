@@ -52,7 +52,7 @@ A `Report` stores the metrics as proportions between 0 and 1. Printing it shows 
 ## Evaluate a model <a id="the-threshold"></a> <a id="training-frequency-bands"></a>
 
 ```python
-model = hmlc.create("name-match", data.taxonomy).fit(data.train, dev=data.dev)
+model = hmlc.load_model("name-match", data.taxonomy).finetune(data.train, dev=data.dev)
 report = hmlc.evaluate(model, data.test)
 print(report)
 ```
@@ -76,13 +76,13 @@ F1 per training-frequency band
 inconsistency 25.0%, 0.9 predicted nodes per document, 75.0% of documents without a prediction
 ```
 
-The model was tuned on the development documents by `fit`, and the report says so in its first
+The model was tuned on the development documents by `finetune`, and the report says so in its first
 line. The name matcher is precise and finds little: every label it assigns is right
 (hP 100%), and it finds 28% of the gold pairs (hR). It gives no prediction at all for 75% of the
 eight test documents.
 
 **The threshold.** A method gives every node a score, and one threshold turns scores into
-labels. `fit` and `tune` choose it on the development documents for the best hF1, from a fixed
+labels. `finetune` and `tune_threshold` choose it on the development documents for the best hF1, from a fixed
 grid: 0.01 to 0.99 in steps of 0.01, and a few smaller values for methods whose scores are not
 probabilities. A node whose score equals the threshold is predicted.
 
@@ -105,7 +105,7 @@ print(round(report.bands["0"].recall, 2), report.bands["0"].gold)
 Compare methods on the same test documents, each tuned on the same development documents.
 
 ```python
-prior = hmlc.create("label-prior", data.taxonomy).fit(data.train, dev=data.dev)
+prior = hmlc.load_model("label-prior", data.taxonomy).finetune(data.train, dev=data.dev)
 other = hmlc.evaluate(prior, data.test)
 difference = report.compare(other, resamples=1000, seed=13)
 print(difference)
@@ -179,7 +179,7 @@ print(round(100 * hmlc.evaluate(test_predictions, data.test).hf1, 1))
 ```
 
 Predictions from a file know no training documents, so their report has no bands. Pass the
-training documents as `train=` to get them. `train` takes the same forms as in `fit`, or a
+training documents as `train=` to get them. `train` takes the same forms as in `finetune`, or a
 mapping from node id to a count.
 
 ```python
@@ -191,7 +191,7 @@ print({band: scores.gold for band, scores in banded.bands.items()})
 {'0': 2, '1-9': 17, '10-99': 6}
 ```
 
-`tune_threshold` and `fit` warn when no threshold gives a single correct prediction on the
+`tune_threshold` and `finetune` warn when no threshold gives a single correct prediction on the
 development documents (dev hF1 0%). The threshold is then arbitrary. The usual cause is that the
 ids of the predictions or the labels do not match the documents.
 

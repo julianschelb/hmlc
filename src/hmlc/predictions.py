@@ -17,8 +17,8 @@ Example:
     import hmlc
 
     data = hmlc.load_example()
-    model = hmlc.create("name-match", data.taxonomy)
-    model.tune(data.dev)
+    model = hmlc.load_model("name-match", data.taxonomy)
+    model.tune_threshold(data.dev)
     predictions = model.predict(["How jazz shaped American poetry"])
     predictions[0].labels      # ('A', 'AL', 'AM', 'ALP', 'AMJ')
     predictions[0].top(2)      # the two best candidates, with names, paths and status
@@ -166,14 +166,22 @@ class Prediction:
             "scores": dict(self.scores),
             "candidates": [c.to_dict() for c in self.top(None)],
             "labels": list(self.labels) if self.threshold is not None else None,
-            "raw_labels": list(self.raw_labels) if self.threshold is not None else None,
+            "raw_labels": list(self.assigned_labels) if self.threshold is not None else None,
         }
 
     @property
-    def raw_labels(self) -> tuple[str, ...]:
-        """The nodes whose own score reaches the threshold, before ancestors are added."""
+    def assigned_labels(self) -> tuple[str, ...]:
+        """The nodes whose own score reaches the threshold, before their ancestors are added.
+
+        These are the candidates with the status ``"assigned"``. ``labels`` adds their ancestors.
+        """
         threshold = self._threshold()
         return tuple(n for n, s in self.scores.items() if s >= threshold and n in self.taxonomy)
+
+    @property
+    def raw_labels(self) -> tuple[str, ...]:
+        """The earlier name of ``assigned_labels``."""
+        return self.assigned_labels
 
     @property
     def labels(self) -> tuple[str, ...]:
@@ -181,7 +189,7 @@ class Prediction:
 
         Ordered by level, then by score, best first.
         """
-        closed = self.taxonomy.close(self.raw_labels)
+        closed = self.taxonomy.close(self.assigned_labels)
         return tuple(
             sorted(closed, key=lambda n: (self.taxonomy.level(n), -self.scores.get(n, 0.0), n))
         )
@@ -189,7 +197,7 @@ class Prediction:
     @property
     def is_consistent(self) -> bool:
         """Whether the nodes at or above the threshold already contain all their parents."""
-        return self.taxonomy.is_closed(self.raw_labels)
+        return self.taxonomy.is_closed(self.assigned_labels)
 
     def top(self, k: int | None = 5) -> list[Candidate]:
         """The ``k`` best candidates (all for ``None``), best first.
@@ -201,7 +209,7 @@ class Prediction:
             return []
         has_threshold = self.threshold is not None
         labels = set(self.labels) if has_threshold else set()
-        assigned = set(self.raw_labels) if has_threshold else set()
+        assigned = set(self.assigned_labels) if has_threshold else set()
         raw_scores = self.raw_scores or {}
         out = []
         for node, score in self.scores.items():
@@ -259,7 +267,7 @@ class Prediction:
     def _threshold(self) -> float:
         if self.threshold is None:
             raise NotFittedError(
-                f"the prediction for {self.id!r} has no threshold. Tune one with model.tune(dev) "
+                f"the prediction for {self.id!r} has no threshold. Tune one with model.tune_threshold(dev) "
                 "or hmlc.tune_threshold, or set one with with_threshold(0.5)."
             )
         return self.threshold

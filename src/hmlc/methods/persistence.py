@@ -198,7 +198,7 @@ def load(cls: type[Classifier], path: str | Path, **runtime: Any) -> Classifier:
     if cls is not Classifier and not issubclass(method, cls):
         raise ModelFolderError(
             f"{folder} holds a {method.__name__} model, not a {cls.__name__}. Load it with "
-            f"{method.__name__}.load or hmlc.load."
+            f"{method.__name__}.load or hmlc.load_model."
         )
     taxonomy = _read_taxonomy(folder, state)
     _check_config_and_identity(folder, state)

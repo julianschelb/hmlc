@@ -7,7 +7,9 @@ which method suits which situation.
 ## Interface
 
 `Classifier` is the interface of every method, `Config` the base of every config, and `Runtime`
-holds the choices that do not change what a model learns.
+holds the choices that do not change what a model learns. The verbs of a model are `finetune`,
+`tune_threshold`, `predict`, `explain`, `evaluate` and `save`. `fit` and `tune` are the earlier
+names of the first two.
 
 ::: hmlc.methods.base.Classifier
 
@@ -135,7 +137,7 @@ their environments, as `hmlc external` does on the command line.
 
 ## Callbacks
 
-Objects passed to `fit(callbacks=[...])`. The methods that train in epochs call them after
+Objects passed to `finetune(callbacks=[...])`. The methods that train in epochs call them after
 every epoch.
 
 ::: hmlc.callbacks

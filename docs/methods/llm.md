@@ -8,10 +8,10 @@ item is the decision score of the child, and a node scores the product along its
 ```python
 from hmlc import LLMAgent, LLMRetrievalTraversal, LLMTraversal
 
-model = LLMTraversal(taxonomy).tune(dev)                       # Qwen3-30B-A3B, zero-shot
-model = LLMTraversal(taxonomy, model="mistral").tune(dev)      # Mistral-Small-3.2-24B
-model = LLMRetrievalTraversal(taxonomy).fit(train, dev=dev)    # with retrieved examples
-model = LLMAgent(taxonomy).fit(train, dev=dev)                 # with tools
+model = LLMTraversal(taxonomy).tune_threshold(dev)                   # Qwen3-30B-A3B, zero-shot
+model = LLMTraversal(taxonomy, model="mistral").tune_threshold(dev)  # Mistral-Small-3.2-24B
+model = LLMRetrievalTraversal(taxonomy).finetune(train, dev=dev)     # with retrieved examples
+model = LLMAgent(taxonomy).finetune(train, dev=dev)                  # with tools
 ```
 
 - **`LLMTraversal`** is zero-shot.

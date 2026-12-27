@@ -102,7 +102,7 @@ def sample(gold, tree, config, rng):
 
 def classify(**options):
     model = hmlc.HierarchicalGLiClass(data.taxonomy, scorer=WordScorer(), **options)
-    return model.tune(data.dev)
+    return model.tune_threshold(data.dev)
 
 
 # 1. The scorer replaces the decision model; the walk, the tuning and the trace stay the same.

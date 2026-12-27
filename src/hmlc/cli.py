@@ -1,15 +1,15 @@
 # cli.py
 """The command-line tool of HMLC.
 
-The commands are ``hmlc methods``, ``train``, ``predict``, ``explain``, ``evaluate`` and
-``external``. Results go to standard output and errors to standard error. The exit code is 0 on
+The commands are ``hmlc methods``, ``finetune``, ``predict``, ``explain``, ``evaluate`` and
+``external``; ``train`` is the earlier name of ``finetune``. Results go to standard output and errors to standard error. The exit code is 0 on
 success and 2 for a wrong command line, a file that is missing or cannot be written, and an
 error HMLC raises on purpose.
 
 Examples:
     ```bash
     hmlc methods
-    hmlc train label-prior --data my-data/ --out prior/
+    hmlc finetune label-prior --data my-data/ --out prior/
     hmlc predict prior/ new.jsonl --out predictions.jsonl.gz
     hmlc evaluate prior/ my-data/test.jsonl
     hmlc evaluate predictions.jsonl.gz test.jsonl --taxonomy taxonomy.tsv \\
@@ -36,7 +36,7 @@ from hmlc.predictions import TOP_NODES
 
 EXAMPLES = """examples:
   hmlc methods
-  hmlc train label-prior --data my-data/ --out prior/
+  hmlc finetune label-prior --data my-data/ --out prior/
   hmlc predict prior/ new.jsonl --out predictions.jsonl.gz
   hmlc evaluate prior/ my-data/test.jsonl
   hmlc explain prior/ "A text about jazz." --node AMJ
@@ -61,7 +61,7 @@ def _methods(args: argparse.Namespace) -> int:
     return 0
 
 
-def _train(args: argparse.Namespace) -> int:
+def _finetune(args: argparse.Namespace) -> int:
     from hmlc.corpus import Corpus
     from hmlc.datasets import load_dataset
     from hmlc.methods.persistence import check_target
@@ -85,7 +85,7 @@ def _train(args: argparse.Namespace) -> int:
     cls = get_method(args.method)
     overrides = dict(_setting(s) for s in args.set)
     model = cls(taxonomy, preset=args.preset, device=args.device, **overrides)
-    model.fit(train, dev)
+    model.finetune(train, dev)
     folder = model.save(args.out)
     print(model)
     print(f"saved to {folder}")
@@ -198,7 +198,10 @@ def build_parser() -> argparse.ArgumentParser:
     """The argument parser of the ``hmlc`` command."""
     parser = argparse.ArgumentParser(
         prog="hmlc",
-        description="Assign documents to the nodes of a taxonomy: train, predict, evaluate.",
+        description=(
+            "Hierarchical multilabel text classification: fine-tune a model on a taxonomy, "
+            "predict, explain and evaluate."
+        ),
         epilog=EXAMPLES,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -213,7 +216,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--family", help="only one family, such as zero-shot")
     p.set_defaults(func=_methods)
 
-    p = sub.add_parser("train", help="train or tune a method and save the model")
+    p = sub.add_parser(
+        "finetune",
+        aliases=["train"],
+        help="fine-tune a method, or tune one that needs no training, and save the model",
+    )
     p.add_argument("method", help="a registry name, such as hierarchical-gliclass")
     p.add_argument("--data", help="a dataset folder with taxonomy.tsv, train.jsonl, dev.jsonl")
     p.add_argument("--taxonomy", help="taxonomy.tsv (instead of --data, or to override it)")
@@ -225,7 +232,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--set", action="append", default=[], metavar="NAME=VALUE", help="a setting; repeatable"
     )
     p.add_argument("--device", default="auto")
-    p.set_defaults(func=_train)
+    p.set_defaults(func=_finetune)
 
     p = sub.add_parser("predict", help="score documents with a saved model")
     p.add_argument("model", help="the folder of a saved model")

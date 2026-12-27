@@ -10,7 +10,7 @@ Example:
     import hmlc
 
     data = hmlc.load_example()
-    prior = hmlc.LabelPrior(data.taxonomy).fit(data.train, dev=data.dev)
+    prior = hmlc.LabelPrior(data.taxonomy).finetune(data.train, dev=data.dev)
     print(hmlc.evaluate(prior, data.test))
     ```
 """

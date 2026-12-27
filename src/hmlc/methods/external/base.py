@@ -1,7 +1,7 @@
 # methods/external/base.py
 """Out-of-process methods: original research code in its own environment, behind the common interface.
 
-``fit`` writes the documents in the research format to a temporary folder and runs the method's
+``finetune`` writes the documents in the research format to a temporary folder and runs the method's
 driver in its environment (``hmlc external setup``): our research driver trains, keeps the
 epoch with the best dev hF1 and saves the model. ``predict`` runs the driver again to rebuild the
 model and score new documents. Data passes through the files of the research format, so the
@@ -77,7 +77,7 @@ class ExternalMethod(Classifier):
     def __init__(self, taxonomy: Taxonomy, config: ExternalConfig | None = None, **kwargs: Any):
         super().__init__(taxonomy, config, **kwargs)
         self.model_dir: Path | None = None
-        """The trained model and the driver's training log: a temporary folder after ``fit``,
+        """The trained model and the driver's training log: a temporary folder after ``finetune``,
         the model folder's ``external/`` after ``load``."""
         self._dev: dict[str, dict[str, float]] = {}
         self._dev_texts: dict[str, str] = {}
@@ -168,7 +168,7 @@ class ExternalMethod(Classifier):
     def _score(self, corpus: Corpus, *, top: int) -> list[dict[str, float]]:
         if self.model_dir is None:
             raise NotFittedError(
-                f"{type(self).__name__} is not trained yet: call fit(train, dev=...) first."
+                f"{type(self).__name__} is not trained yet: call finetune(train, dev=...) first."
             )
         with tempfile.TemporaryDirectory() as tmp:
             src, out = Path(tmp) / "docs.jsonl", Path(tmp) / "predictions.jsonl.gz"

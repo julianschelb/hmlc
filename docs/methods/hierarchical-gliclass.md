@@ -26,7 +26,7 @@ import hmlc
 data = hmlc.load_example()
 taxonomy = data.taxonomy
 model = hmlc.HierarchicalGLiClass(taxonomy, scorer=WordScorer(), progress=False)
-model.tune(data.dev)
+model.tune_threshold(data.dev)
 ```
 
 **Label texts.** The model never sees a node id. It sees a label text: the path of the node and,
@@ -92,7 +92,7 @@ at *Arts*, whose path score of 0.02 lies below the expand threshold of 0.05. A n
 never scored is not evidence against it. [Inspect a decision](../decisions.md) reads these
 records in full.
 
-**Tuning.** `tune` walks the development documents once with the loosest setting and records
+**Tuning.** `tune_threshold` walks the development documents once with the loosest setting and records
 every decision. It then replays the walk for every combination of expand threshold and child
 limit, with and without dividing the scores of a document by its best score, and keeps the
 combination and the decision threshold with the best hF1 on the development documents.
@@ -201,30 +201,30 @@ print({key: budget[key] for key in ("epochs", "items_per_epoch", "steps")})
 {'epochs': 3, 'items_per_epoch': 72, 'steps': 27}
 ```
 
-After a real `fit`, the same numbers are in `model.budget`, and `model.history` holds one record
+After a real `finetune`, the same numbers are in `model.budget`, and `model.history` holds one record
 per epoch with its training loss.
 
-## Train the real model
+## Fine-tune the real model
 
 <!-- not run: downloads the Edge weights -->
 ```python
-model = hmlc.HierarchicalGLiClass(taxonomy, model="edge", device="cpu", epochs=1)
-model.fit(data.train, dev=data.dev)
-print(hmlc.evaluate(model, data.test))
+model = hmlc.load_model("hierarchical-gliclass", taxonomy, model="edge", device="cpu", epochs=1)
+model.finetune(data.train, dev=data.dev)
+print(model.evaluate(data.test))
 model.save("my-model/")
 ```
 
 | Question | Answer |
 |---|---|
 | Which weights? | `model="large"` (the default, about 439 million parameters), `"base"` (187 million) or `"edge"` (32 million), each at a pinned revision. `language="multi"` selects the multilingual family. |
-| When are they downloaded? | At the first call that needs scores: `fit`, `tune` or `predict`. The constructor loads nothing. Later runs use the Hugging Face cache. Set `HF_HUB_OFFLINE=1` to forbid downloads. |
+| When are they downloaded? | At the first call that needs scores: `finetune`, `tune_threshold` or `predict`. The constructor loads nothing. Later runs use the Hugging Face cache. Set `HF_HUB_OFFLINE=1` to forbid downloads. |
 | Which hardware? | Edge trains on a CPU for a tutorial. Large needs a GPU for real data. `device="auto"` uses a GPU if there is one. |
 | How long does it train? | 3 epochs up to 2,000 training documents and 1 above, unless you set `epochs`. |
 | What changes the budget? | `epochs`, `batch_size`, `grad_accum`, `negatives` (wrong branches per document) and `max_items` (a cap on the items of an epoch above `small_data` documents; 0 means no cap). |
 | What does a model start from? | `HierarchicalGLiClass(taxonomy)` uses the preset `recommended`, which is `paper-full-v1`. Name a versioned preset to keep a study fixed. |
 | What if training stops? | A fit that fails or is interrupted while it trains leaves a model that cannot predict or be saved. Build a new model, or pass `checkpoint="run.pt"` to write a restart point after every update and `resume=True` to continue. See [Training and extensions](../extensions.md). |
 
-Without training documents, `model.tune(dev)` tunes the pretrained model, which then works as
+Without training documents, `model.tune_threshold(dev)` tunes the pretrained model, which then works as
 a zero-shot classifier with the same label texts.
 
 Choose the learning rate on development data for your language and training size. The default
@@ -240,7 +240,7 @@ decoders on one trained model.
 - **The bottom-up flow** first raises a parent to at least a fraction of its best child, from the
   deepest level up, and then computes the path scores. A strong signal deep in the tree can so
   reopen a branch that a weak decision near the top would have closed. Tune it with
-  `model.tune(dev, bottom_up=(0.6, 0.8, 1.0))`.
+  `model.tune_threshold(dev, bottom_up=(0.6, 0.8, 1.0))`.
 - `decoder="relative"` raises a child that scores close to its best sibling, and
   `decoder="expected_hf1"` picks the set of nodes with the best expected hF1 per document.
 
@@ -251,7 +251,7 @@ Compare two decoders on documents that neither was tuned on:
 from hmlc.evaluation import cross_fit
 
 top_down = cross_fit(model, data.dev)
-model.tune(data.dev, bottom_up=(0.6, 0.8, 1.0))
+model.tune_threshold(data.dev, bottom_up=(0.6, 0.8, 1.0))
 flow = cross_fit(model, data.dev)
 print(flow.report.compare(top_down.report, seed=13))
 ```
@@ -280,7 +280,7 @@ one, and keywords change single settings.
 | `zero-shot` | Paths without children as label texts |
 
 The presets with relevance, entry points or direct scores also load a dense encoder (bge-m3).
-`HierarchicalGLiClass.ensemble([first, second]).tune(dev)` averages the path scores of several
+`HierarchicalGLiClass.ensemble([first, second]).tune_threshold(dev)` averages the path scores of several
 trained models.
 
 Three kinds of nodes have no training documents, and all three can be scored once the walk

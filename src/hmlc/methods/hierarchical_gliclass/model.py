@@ -20,7 +20,7 @@ Example:
     from hmlc import HierarchicalGLiClass, load_example
 
     data = load_example()
-    model = HierarchicalGLiClass(data.taxonomy, model="edge").fit(data.train, dev=data.dev)
+    model = HierarchicalGLiClass(data.taxonomy, model="edge").finetune(data.train, dev=data.dev)
     print(model.predict(["Black holes bend the light of the stars behind them."])[0])
     ```
 """
@@ -87,7 +87,7 @@ Views = tuple[list[list[Decisions]], list[dict[str, float]] | None, float]
 class HierarchicalGLiClass(GLiClassWalker):
     """GLiClass fine-tuned on the walk through the taxonomy; the recommended method.
 
-    Without training documents, ``fit(dev=dev)`` tunes the pretrained model as a zero-shot
+    Without training documents, ``finetune(dev=dev)`` tunes the pretrained model as a zero-shot
     classifier with children-aware label texts.
 
     Args:
@@ -460,7 +460,7 @@ class HierarchicalGLiClass(GLiClassWalker):
     def ensemble(
         cls, models: Sequence[HierarchicalGLiClass], **kwargs: Any
     ) -> HierarchicalGLiClassEnsemble:
-        """Average the path scores of several models (pilot variant K2); tune it with ``tune(dev)``.
+        """Average the path scores of several models (pilot variant K2); tune it with ``tune_threshold(dev)``.
 
         Raises:
             ConfigError: Without models.

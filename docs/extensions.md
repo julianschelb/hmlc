@@ -21,11 +21,12 @@ All modules are under `hmlc.methods.hierarchical_gliclass` unless a full name is
 | Decoders | `decoding` | Other rules from decisions to scores, and the normalisation |
 | Tuning | `tuning.tune` | The best setting and threshold on development documents |
 | Trace | `inspection.record` | The edges of a walk, for explanations |
-| The method | `model.HierarchicalGLiClass` | Puts the parts together behind `fit`, `tune` and `predict` |
+| The method | `model.HierarchicalGLiClass` | Puts the parts together behind `finetune`, `tune_threshold` and `predict` |
 | Shared interface | `hmlc.methods.base.Classifier` | Inputs, hold-out, thresholds, saving and loading for every method |
 
 A prediction runs `Classifier.predict`, then the walk, the replay with the tuned setting, and
-the threshold. A fit runs `Classifier.fit`, then `training.train`, then `tune`.
+the threshold. A fine-tuning run goes through `Classifier.finetune`, then `training.train`, then
+`tune_threshold`.
 
 ## Replace one part <a id="replace-one-component"></a>
 
@@ -40,7 +41,7 @@ The parts below are passed to the constructor of `HierarchicalGLiClass`.
 | `encoder=` | The dense encoder of the relevance presets | An object with `encode(texts)` |
 
 An explainer is passed to `explain(method=...)`, and an augmentation changes the training
-documents before `fit`.
+documents before `finetune`.
 
 ### A scorer
 
@@ -56,7 +57,7 @@ import hmlc
 
 data = hmlc.load_example()
 model = hmlc.HierarchicalGLiClass(data.taxonomy, scorer=WordScorer(), progress=False)
-model.tune(data.dev)
+model.tune_threshold(data.dev)
 text = "Quantum physics"
 prediction = model.predict(text, threshold=0.3, trace=True)[0]
 print(prediction.labels)
@@ -83,7 +84,7 @@ from hmlc.inference import replay
 narrow = hmlc.HierarchicalGLiClass(
     data.taxonomy, scorer=WordScorer(), decode=decode, progress=False
 )
-narrow.tune(data.dev)
+narrow.tune_threshold(data.dev)
 both = "Physics and biology"
 print(len(model.predict(both)[0].scores), "nodes scored,", len(narrow.predict(both)[0].scores), "with the decoder")
 ```
@@ -184,7 +185,7 @@ top None 1
 
 Pass every held-out split, and a `groups` mapping from document ids to a shared source, such as
 editions of one work. Exact text checks cannot find paraphrases. Train with
-`model.fit(view.corpus, dev=data.dev)`: an augmented corpus needs a separate development set,
+`model.finetune(view.corpus, dev=data.dev)`: an augmented corpus needs a separate development set,
 and only the hierarchical GLiClass trains on documents with an observed depth. HMLC generates
 nothing itself.
 
@@ -194,7 +195,7 @@ nothing itself.
 ```python
 options = dict(preset="paper-full-v1", seed=13, checkpoint="run.pt")
 model = hmlc.HierarchicalGLiClass(data.taxonomy, **options)
-model.fit(data.train, dev=data.dev)
+model.finetune(data.train, dev=data.dev)
 # After an interruption: the same options with resume=True.
 ```
 
@@ -207,9 +208,9 @@ before training starts. A finished model is saved separately with `model.save`.
 
 A fit that fails, runs out of memory or is interrupted while it trains leaves a model that
 refuses to predict and to be saved. Its weights are those of the broken run, and a second
-`fit` on the same model would continue from them. Resume the run from its restart point, or
+`finetune` on the same model would continue from them. Resume the run from its restart point, or
 build a new model and fit that. A fit that is interrupted later, while it tunes, leaves a
-trained model without tuned settings: call `tune` on it.
+trained model without tuned settings: call `tune_threshold` on it.
 
 To start from earlier training, fit and save a hierarchical GLiClass on another taxonomy, then
 pass the `model/` subfolder of the saved folder as `model=` to a new constructor. The encoder
